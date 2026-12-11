@@ -39,7 +39,7 @@ export default function RawList() {
   const confirm = useConfirm();
 
   // Data fetching
-  const { data, isLoading, error } = useGetRawsQuery(searchParams);
+  const { data, isLoading, isFetching, isRefetching, error } = useGetRawsQuery(searchParams);
 
   // Mutations
   const { mutateAsync: deleteRaw } = useDeleteRawMutation();
@@ -163,7 +163,7 @@ export default function RawList() {
 
       {isAdmin && addRaw && <RawForm identifier="RAW" handleFormClose={() => setAddRaw(false)} />}
 
-      {isLoading ? (<RawListSkeleton count={3} />)
+      {(isLoading || isFetching || isRefetching) ? (<RawListSkeleton count={3} />)
         : error ? (
           <div className="surface p-8 text-center">
             <p className="font-display text-2xl text-ink">Failed to load RAWs.</p>

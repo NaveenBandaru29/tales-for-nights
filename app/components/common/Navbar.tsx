@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useSelector } from "react-redux";
-	import { RootState } from "../../store";
-	import { useHydrated } from "@/app/hooks/useHydrated";
+import { RootState } from "../../store";
+import { useHydrated } from "@/app/hooks/useHydrated";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "../auth/LoginButton";
@@ -155,21 +155,21 @@ export default function Navbar() {
 									type="button"
 									onClick={(e) => setUserMenuAnchor(e.currentTarget)}
 									aria-label="Account menu"
-								aria-haspopup="menu"
-								aria-expanded={Boolean(userMenuAnchor)}
-								className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-left transition-colors duration-200 ${userMenuAnchor
-									? "border-brass/50 bg-surface-2"
-									: "border-line bg-surface/70 hover:border-ink/25"
-									}`}
-							>
-								<UserAvatar initial={userInitial} />
-								<span className="hidden max-w-[8rem] truncate text-xs font-medium text-ink lg:block">{username}</span>
-								<ExpandMoreRounded
-									sx={{ fontSize: 18 }}
-									className={`text-muted transition-transform duration-200 ${userMenuAnchor ? "rotate-180" : ""}`}
-								/>
-							</button>
-						</CustomTooltip>
+									aria-haspopup="menu"
+									aria-expanded={Boolean(userMenuAnchor)}
+									className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-left transition-colors duration-200 ${userMenuAnchor
+										? "border-brass/50 bg-surface-2"
+										: "border-line bg-surface/70 hover:border-ink/25"
+										}`}
+								>
+									<UserAvatar initial={userInitial} />
+									<span className="hidden max-w-[8rem] truncate text-xs font-medium text-ink lg:block">{username}</span>
+									<ExpandMoreRounded
+										sx={{ fontSize: 18 }}
+										className={`text-muted transition-transform duration-200 ${userMenuAnchor ? "rotate-180" : ""}`}
+									/>
+								</button>
+							</CustomTooltip>
 
 							<Menu
 								anchorEl={userMenuAnchor}

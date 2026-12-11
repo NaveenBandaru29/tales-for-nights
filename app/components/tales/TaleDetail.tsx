@@ -20,7 +20,7 @@ interface TaleDetailProps {
 }
 
 export default function TaleDetail({ id }: TaleDetailProps) {
-  const { data, isLoading, error } = useGetTaleByIdQuery(id);
+  const { data, isLoading, error, isFetching, isRefetching } = useGetTaleByIdQuery(id);
   const { verified, user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
   const [mounted, setMounted] = useState(false);
@@ -34,7 +34,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
   const prevTale = isNewFormat ? data[0] : tale?.prevTale;
   const nextTale = isNewFormat ? data[2] : tale?.nextTale;
 
-  if (!mounted || isLoading || !(data?.length)) {
+  if (!mounted || isLoading || isFetching || isRefetching || !(data?.length)) {
     return <TaleDetailSkeleton />;
   }
 
@@ -188,13 +188,13 @@ export default function TaleDetail({ id }: TaleDetailProps) {
 
         {/* Footer actions */}
         <footer className="flex flex-col items-stretch gap-3 border-t border-line bg-surface-2 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
-                      <LinkButton href="/tales" variant="secondary">
-              <ArrowBackRounded
-                sx={{ fontSize: 18 }}
-                className="transition-transform duration-200 group-hover:-translate-x-0.5"
-              />
-              Back to all tales
-            </LinkButton>
+          <LinkButton href="/tales" variant="secondary">
+            <ArrowBackRounded
+              sx={{ fontSize: 18 }}
+              className="transition-transform duration-200 group-hover:-translate-x-0.5"
+            />
+            Back to all tales
+          </LinkButton>
 
           {isAdmin && (
             <LinkButton href={`/admin/edit/${tale._id}`} variant="primary">

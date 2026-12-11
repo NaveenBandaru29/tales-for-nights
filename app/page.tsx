@@ -1,5 +1,10 @@
 import Link from 'next/link';
 import LinkButton from '@/app/components/ui/LinkButton';
+// app/page.tsx
+import dynamic from 'next/dynamic';
+import { Fragment } from 'react';
+import { Metadata } from 'next';
+import HeaderTitle from './components/common/HeaderTitle';
 
 const sections = [
   {
@@ -18,6 +23,17 @@ const sections = [
     description: 'Unfiltered emotions, bitter truths, and sharp outbursts.',
   },
 ];
+
+export const metadata: Metadata = {
+  title: 'Scars - Stories of Love, Loss & Heartache',
+  description: 'Stories of love, loss, and the pain that never really fades. Explore emotional tales that resonate with the heart.',
+  keywords: ['stories', 'tales', 'scars', 'emotional stories', 'love stories', 'heartache'],
+  openGraph: {
+    title: 'Scars - Stories of Love, Loss & Heartache',
+    description: 'Stories of love, loss, and the pain that never really fades.',
+    type: 'website',
+  },
+};
 
 export default function HomePage() {
   return (
