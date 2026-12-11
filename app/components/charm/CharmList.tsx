@@ -132,8 +132,8 @@ const CharmList = () => {
 
     return (
         <div className="mx-auto w-full">
-            <div className="mb-6 flex gap-2 sm:gap-4">
-                {isAdmin && (
+            {isAdmin && (
+                <div className="mb-6 flex gap-2 sm:gap-4">
                     <Button
                         onClick={handleAddClick}
                         variant={addCharm ? 'danger' : 'primary'}
@@ -150,8 +150,8 @@ const CharmList = () => {
                             </>
                         )}
                     </Button>
-                )}
-            </div>
+                </div>
+            )}
 
             {isAdmin && addCharm && <RawForm identifier="CHARM" handleFormClose={() => setAddCharm(false)} />}
 
