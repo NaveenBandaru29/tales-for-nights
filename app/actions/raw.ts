@@ -47,3 +47,19 @@ export const deleteRaw = async (id: string) => {
   });
   return response.data;
 };
+
+export const getDeletedRaws = async () => {
+  const response = await apiRequest<{ success: boolean; data: Raw[] }>({
+    url: '/raw/deleted',
+    method: 'GET',
+  });
+  return response.data || [];
+};
+
+export const restoreRaw = async (id: string) => {
+  const response = await apiRequest<{ success: boolean; data: Raw }>({
+    url: `/raw/${id}/restore`,
+    method: 'PATCH',
+  });
+  return response.data;
+};

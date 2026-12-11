@@ -1,5 +1,5 @@
 // components/ThemeToggle.tsx
-import IconButton from '@mui/material/IconButton';
+import IconButton from '@/app/components/ui/IconButton';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import DarkModeIcon from '@mui/icons-material/DarkMode'; // Moon icon
 import LightModeIcon from '@mui/icons-material/LightMode'; // Sun icon
@@ -10,8 +10,8 @@ const ThemeToggle = () => {
 
     return (
         <CustomTooltip title={isDarkMode ? 'Toggle light mode' : 'Toggle dark mode'}>
-            <IconButton onClick={toggleDarkMode} color="inherit">
-                {isDarkMode ? <DarkModeIcon sx={{ color: "whitesmoke" }} /> : <LightModeIcon sx={{ color: "orange" }} />}
+            <IconButton onClick={toggleDarkMode} variant="ghost" aria-label="Toggle theme">
+                {isDarkMode ? <DarkModeIcon fontSize="small" /> : <LightModeIcon fontSize="small" />}
             </IconButton>
         </CustomTooltip>
     );

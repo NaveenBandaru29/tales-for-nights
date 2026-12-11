@@ -1,21 +1,10 @@
 // middleware.ts
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
-import { isAdmin, isAuthenticated } from './app/lib/jwt';
 
-export function proxy(request: NextRequest) {
-  const path = request.nextUrl.pathname;
-  // Admin routes protection
-  // if (path.startsWith('/admin')) {
-  //   if (!isAuthenticated(request)) {
-  //     return NextResponse.redirect(new URL('/login', request.url));
-  //   }
-    
-  //   if (!isAdmin(request)) {
-  //     return NextResponse.redirect(new URL('/', request.url));
-  //   }
-  // }
-  
+// The admin pages are guarded on the client (AuthGuard) and every write goes
+// through an API route that checks the admin role. The token lives in
+// localStorage, so middleware cannot read it here.
+export function proxy() {
   return NextResponse.next();
 }
 

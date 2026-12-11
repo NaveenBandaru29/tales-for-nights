@@ -5,6 +5,7 @@ export interface ITale extends Document {
   description: string;
   content: string;
   tags: string[];
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -17,6 +18,10 @@ const TaleSchema: Schema = new Schema(
     tags: {
       type: [String],
       default: [],
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
     },
   },
   { timestamps: true }

@@ -1,29 +1,78 @@
-// app/page.tsx
-import dynamic from 'next/dynamic';
-import { Fragment } from 'react';
-import HeaderTitle from './components/common/HeaderTitle';
+import Link from 'next/link';
+import LinkButton from '@/app/components/ui/LinkButton';
 
-const TalesList = dynamic(() => import('./components/tales/TalesList'));
+const sections = [
+  {
+    href: '/tales',
+    title: 'Tales',
+    description: 'Long stories of love, loss, and the pain that never really fades.',
+  },
+  {
+    href: '/charm',
+    title: 'Charm',
+    description: 'Short lines to say out loud, written to win a heart.',
+  },
+  {
+    href: '/raw',
+    title: 'Venom',
+    description: 'Unfiltered emotions, bitter truths, and sharp outbursts.',
+  },
+];
 
 export default function HomePage() {
   return (
-    <Fragment>
-      {/* <div className="flex flex-row justify-between items-center mb-2 sm:mb-4">
-        <div className="flex flex-col mb-4 sm:mb-0">
-          <h1 className="text-3xl font-extrabold tracking-tight dark:text-gray-100">
-            Tales
-          </h1>
-          <p className="text-sm font-mono text-gray-500 dark:text-gray-400 mt-1">
-            Stories of love, loss, and the pain that never really fades.
-          </p>
+    <div className="flex flex-col">
+      <section className="flex min-h-[58vh] flex-col justify-center py-6 sm:py-12">
+        <p className="rise eyebrow">Tales for nights</p>
+        <h1
+          className="rise mt-5 max-w-3xl font-display text-5xl leading-[1.02] text-ink sm:text-7xl"
+          style={{ animationDelay: '60ms' }}
+        >
+          Stories for the hours after midnight.
+        </h1>
+        <p
+          className="rise mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
+          style={{ animationDelay: '120ms' }}
+        >
+          A quiet shelf of long tales, raw confessions, and small charms.
+          Nothing loud. Read slowly.
+        </p>
+        <div
+          className="rise mt-9 flex flex-wrap items-center gap-3"
+          style={{ animationDelay: '180ms' }}
+        >
+          <LinkButton href="/tales" variant="primary">
+            Start reading
+          </LinkButton>
+          <LinkButton href="/charm" variant="secondary">
+            Read a charm
+          </LinkButton>
         </div>
-        <AudioPlayer source={"/theme.mp3"} />
-      </div> */}
-      <HeaderTitle
-        title='Tales'
-        subTitle='Stories of love, loss, and the pain that never really fades.'
-      />
-      <TalesList />
-    </Fragment>
+      </section>
+
+      <section className="grid gap-4 border-t border-line pt-8 sm:grid-cols-3 sm:pt-10">
+        {sections.map((section) => (
+          <Link
+            key={section.href}
+            href={section.href}
+            className="surface group flex flex-col justify-between gap-8 p-6 transition-colors duration-200 hover:bg-surface-2"
+          >
+            <div>
+              <h2 className="font-display text-2xl text-ink">{section.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                {section.description}
+              </p>
+            </div>
+            <span className="text-xs uppercase tracking-[0.16em] text-brass">
+              Open
+            </span>
+          </Link>
+        ))}
+      </section>
+
+      <p className="mt-16 font-display text-xl italic text-muted sm:mt-20">
+        I walk, I weep, I write.
+      </p>
+    </div>
   );
 }

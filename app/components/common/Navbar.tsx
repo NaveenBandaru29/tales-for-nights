@@ -2,259 +2,303 @@
 
 import Link from "next/link";
 import { useSelector } from "react-redux";
-import { RootState } from "../../store";
+	import { RootState } from "../../store";
+	import { useHydrated } from "@/app/hooks/useHydrated";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import LogoutButton from "../auth/LoginButton";
 import Image from "next/image";
-import { IconButton } from '@mui/material';
-import CustomTooltip from '@/app/components/ui/CustomTooltip';
-import { MenuRounded, CloseRounded } from "@mui/icons-material";
+import { Divider, Menu } from "@mui/material";
+import IconButton from "@/app/components/ui/IconButton";
+import { CloseRounded, MenuRounded } from "@mui/icons-material";
 import ThemeToggle from "./ThemeToggle";
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import DashboardIcon from '@mui/icons-material/Dashboard';
-import { useTheme } from "@/app/context/ThemeContext";
-import { motion, AnimatePresence } from "framer-motion";
+import CustomTooltip from "@/app/components/ui/CustomTooltip";
+import DashboardIcon from "@mui/icons-material/Dashboard";
+import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
+import { AnimatePresence, motion } from "framer-motion";
+
+const navLinks = [
+	{ label: "Tales", path: "/tales" },
+	{ label: "Charm", path: "/charm" },
+	{ label: "Venom", path: "/raw" },
+];
+
+const avatarClass = "grid shrink-0 place-items-center rounded-full bg-brass-soft font-semibold uppercase leading-none text-brass";
+
+function UserAvatar({ initial, size = "sm" }: { initial: string; size?: "sm" | "md" }) {
+	return (
+		<span className={`${avatarClass} ${size === "md" ? "h-9 w-9 text-sm" : "h-7 w-7 text-[11px]"}`}>
+			{initial}
+		</span>
+	);
+}
 
 export default function Navbar() {
-	const { isAuthenticated, user } = useSelector((state: RootState) => state.auth);
-	const [mounted, setMounted] = useState(false);
+	const hydrated = useHydrated();
+	const { verified, user } = useSelector((state: RootState) => state.auth);
 	const [isScrolled, setIsScrolled] = useState(false);
+	const [isMenuOpen, setIsMenuOpen] = useState(false);
+	const [userMenuAnchor, setUserMenuAnchor] = useState<null | HTMLElement>(null);
+	const pathname = usePathname();
+
+	const isSignedIn = hydrated && verified;
+	const isAdmin = isSignedIn && user?.isAdmin;
+	const username = user?.username || "Reader";
+	const userInitial = username.trim().charAt(0).toUpperCase() || "?";
+	const role = user?.isAdmin ? "Admin" : "Member";
 
 	useEffect(() => {
-		setMounted(true);
-		const handleScroll = () => {
-			setIsScrolled(window.scrollY > 10);
-		};
+		const handleScroll = () => setIsScrolled(window.scrollY > 10);
 		window.addEventListener("scroll", handleScroll, { passive: true });
 		handleScroll();
 		return () => window.removeEventListener("scroll", handleScroll);
 	}, []);
-	const [isMenuOpen, setIsMenuOpen] = useState(false);
-	const pathname = usePathname();
-	const { isDarkMode } = useTheme();
 
-	const navLinks = [
-		{ label: "Scars", path: "/", show: true },
-		{ label: "Charm", path: "/charm", show: true },
-		{ label: "Venom ☠️", path: "/raw", show: true },
-	];
-
-	const sideBarLinks = [
-		...navLinks,
-		{ label: "Admin Dashboard", path: "/admin", show: mounted && isAuthenticated && user?.isAdmin },
-	];
-
-	// Disable body scroll when menu is open
+	// Disable body scroll when the mobile menu is open
 	useEffect(() => {
-		if (isMenuOpen) {
-			document.body.style.overflow = 'hidden';
-		} else {
-			document.body.style.overflow = 'auto';
-		}
+		document.body.style.overflow = isMenuOpen ? "hidden" : "auto";
 		return () => {
-			document.body.style.overflow = 'auto';
+			document.body.style.overflow = "auto";
 		};
 	}, [isMenuOpen]);
 
 	// Close menu on route change
 	useEffect(() => {
 		setIsMenuOpen(false);
+		setUserMenuAnchor(null);
 	}, [pathname]);
 
-	const toggleMenu = () => {
-		setIsMenuOpen(!isMenuOpen);
-	};
+	const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+	const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+	const sideBarLinks = isAdmin
+		? [...navLinks, { label: "Admin Dashboard", path: "/admin" }]
+		: navLinks;
 
-	// Animation variants for the mobile sidebar
 	const sidebarVariants = {
-		open: { x: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 30 } },
-		closed: { x: '100%', transition: { type: 'spring' as const, stiffness: 300, damping: 30 } }
+		open: { x: 0, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
+		closed: { x: "100%", transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
 	};
 
 	const overlayVariants = {
 		open: { opacity: 1, transition: { duration: 0.3 } },
-		closed: { opacity: 0, transition: { duration: 0.3 } }
+		closed: { opacity: 0, transition: { duration: 0.3 } },
 	};
 
 	const itemVariants = {
-		open: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 300, damping: 24 } },
-		closed: { opacity: 0, y: 20, transition: { duration: 0.2 } }
+		open: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 24 } },
+		closed: { opacity: 0, y: 20, transition: { duration: 0.2 } },
 	};
 
 	return (
-		<header className="fixed top-0 inset-x-0 z-50 pointer-events-none flex flex-col items-center">
-			{/* Full-width background that fades in when scrolled */}
-			<motion.div
-				className="absolute top-0 inset-x-0 h-[64px] sm:h-[72px] bg-white/80 dark:bg-slate-900/80 backdrop-blur-lg shadow-sm border-b border-gray-200/50 dark:border-gray-800/50 pointer-events-auto"
-				initial={false}
-				animate={{ opacity: isScrolled ? 1 : 0 }}
-				transition={{ duration: 0.3, ease: "easeInOut" }}
-			/>
+		<header
+			className={`fixed inset-x-0 top-0 z-50 border-b transition-colors duration-300 ${isScrolled
+				? "border-line bg-paper/85 backdrop-blur-md"
+				: "border-transparent bg-transparent"
+				}`}
+		>
+			<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-[76px] sm:px-6">
 
-			{/* Content Container */}
-			<motion.div
-				className="relative w-full max-w-7xl pointer-events-auto"
-				initial={false}
-				animate={{ paddingTop: isScrolled ? "0px" : "12px" }}
-				transition={{ type: "spring", stiffness: 300, damping: 30 }}
-			>
-				{/* Floating Pill Background that fades out when scrolled */}
-				<motion.div
-					className="absolute inset-x-3 sm:inset-x-6 lg:inset-x-8 bottom-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl shadow-md border border-gray-200/50 dark:border-gray-700/50 rounded-2xl -z-10"
-					initial={false}
-					animate={{
-						top: isScrolled ? "0px" : "12px",
-						opacity: isScrolled ? 0 : 1,
-					}}
-					transition={{ duration: 0.3, ease: "easeInOut" }}
-				/>
+				{/* Logo */}
+				<Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Tales For Nights home">
+					<Image
+						src={"/TFN_LOGO.png"}
+						alt="Tales For Nights logo"
+						width={32}
+						height={32}
+						className="block h-8 w-8 rounded-full ring-1 ring-line transition-transform duration-300 group-hover:scale-105"
+					/>
+					<span className="flex flex-col leading-none">
+						<span className="whitespace-nowrap font-display text-lg tracking-tight text-ink">
+							Tales For Nights
+						</span>
+						<span className="mt-1 hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.18em] text-muted md:block">
+							I walk, I weep, I write
+						</span>
+					</span>
+				</Link>
 
-				<nav className="flex justify-between items-center h-[64px] sm:h-[72px] px-6 sm:px-10 lg:px-14">
-
-					{/* Logo */}
-					<Link href="/" className="flex items-center space-x-3 group">
-						<motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-							<Image
-								src={"/TFN_LOGO.png"}
-								alt="Tales For Nights logo"
-								width={36}
-								height={36}
-								className="rounded-full shadow-md"
-							/>
-						</motion.div>
-						<div className="flex flex-col">
-							<span className="text-lg font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-900 to-gray-600 dark:from-white dark:to-gray-400">
-								Tales For Nights
-							</span>
-							<span className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-medium">
-								I walk, I weep, I write
-							</span>
-						</div>
-					</Link>
-
-
-
-					{/* Desktop Right Actions */}
-					<div className="hidden sm:flex items-center gap-2">
-						{mounted && isAuthenticated && user?.isAdmin && (
-							<CustomTooltip title="Admin Dashboard">
-								<IconButton LinkComponent={Link} href="/admin" size="small">
-									<DashboardIcon sx={{ color: isDarkMode ? "#e2e8f0" : "#334155" }} />
-								</IconButton>
-							</CustomTooltip>
-						)}
-
-						<ThemeToggle />
-
-						{mounted && isAuthenticated && (
-							<div className="flex items-center gap-2 ml-2 pl-2 border-l border-gray-300 dark:border-gray-700">
-								<LogoutButton />
-								<CustomTooltip title={user?.isAdmin ? `Admin: ${user?.username}` : user?.username} arrow>
-									<motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }}>
-										<AccountCircleIcon sx={{ fontSize: 32, color: isDarkMode ? "#e2e8f0" : "#334155" }} />
-									</motion.div>
-								</CustomTooltip>
-							</div>
-						)}
-					</div>
-
-					{/* Mobile Menu Toggle & Theme Toggle */}
-					<div className="sm:hidden flex items-center space-x-2">
-						<ThemeToggle />
-						<IconButton onClick={toggleMenu} aria-label="Toggle navigation menu" size="small">
-							{isMenuOpen ? (
-								<CloseRounded sx={{ color: isDarkMode ? "#f8fafc" : "#0f172a", fontSize: 28 }} />
-							) : (
-								<MenuRounded sx={{ color: isDarkMode ? "#f8fafc" : "#0f172a", fontSize: 28 }} />
-							)}
-						</IconButton>
-					</div>
+				{/* Desktop section links */}
+				<nav className="hidden items-center gap-1 sm:flex" aria-label="Sections">
+					{navLinks.map((link) => (
+						<Link
+							key={link.path}
+							href={link.path}
+							className={`rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${isActive(link.path) ? "text-brass" : "text-muted hover:text-ink"
+								}`}
+						>
+							{link.label}
+						</Link>
+					))}
 				</nav>
 
-				{/* Mobile Menu Overlay & Content */}
-				<AnimatePresence>
-					{isMenuOpen && (
-						<>
-							{/* Backdrop */}
-							<motion.div
-								className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm sm:hidden"
-								variants={overlayVariants}
-								initial="closed"
-								animate="open"
-								exit="closed"
-								onClick={toggleMenu}
-							/>
-
-							{/* Sidebar */}
-							<motion.div
-								className="fixed right-0 top-0 h-[100dvh] w-3/4 max-w-sm z-50 bg-white dark:bg-slate-900 shadow-2xl border-l border-gray-200 dark:border-gray-800 sm:hidden flex flex-col"
-								variants={sidebarVariants}
-								initial="closed"
-								animate="open"
-								exit="closed"
-							>
-								{/* Mobile Header */}
-								<div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-800">
-									<span className="font-bold text-gray-800 dark:text-gray-200">Menu</span>
-									<IconButton onClick={toggleMenu} size="small">
-										<CloseRounded sx={{ color: isDarkMode ? "#f8fafc" : "#0f172a" }} />
-									</IconButton>
-								</div>
-
-								{/* Mobile Links */}
-								<div className="flex flex-col p-4 space-y-2 overflow-y-auto">
-									{sideBarLinks.map((link, i) => (
-										link.show && (
-											<motion.div
-												key={link.path}
-												variants={itemVariants}
-												initial="closed"
-												animate="open"
-												transition={{ delay: i * 0.05 }}
-											>
-												<Link
-													href={link.path}
-													className={`block px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 ${pathname === link.path
-														? "bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400"
-														: "text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-slate-800"
-														}`}
-													onClick={toggleMenu}
-												>
-													{link.label}
-												</Link>
-											</motion.div>
-										)
-									))}
-								</div>
-
-								{/* Mobile Footer (Auth) */}
-								{mounted && isAuthenticated && (
-									<motion.div
-										className="mt-auto p-4 border-t border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-slate-800/50"
-										initial={{ opacity: 0 }}
-										animate={{ opacity: 1 }}
-										transition={{ delay: 0.3 }}
-									>
-										<div className="flex items-center gap-3 mb-4 px-2">
-											<AccountCircleIcon sx={{ fontSize: 36, color: isDarkMode ? "#e2e8f0" : "#334155" }} />
-											<div className="flex flex-col">
-												<span className="text-xs text-gray-500 dark:text-gray-400">Signed in as</span>
-												<span className="font-bold text-sm text-gray-900 dark:text-white">
-													{user?.isAdmin ? "Admin: " : ""}{user?.username}
-												</span>
-											</div>
-										</div>
-										<div className="w-full" onClick={toggleMenu}>
-											<LogoutButton />
-										</div>
-									</motion.div>
-								)}
-							</motion.div>
-						</>
+				{/* Desktop right actions */}
+				<div className="hidden items-center gap-2 sm:flex">
+					{isAdmin && (
+						<Link
+							href="/admin"
+							className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 ${isActive("/admin")
+								? "border-brass/40 bg-brass-soft text-brass"
+								: "border-line text-muted hover:border-ink/25 hover:text-ink"
+								}`}
+						>
+							<DashboardIcon sx={{ fontSize: 16 }} />
+							<span className="hidden lg:inline">Dashboard</span>
+						</Link>
 					)}
-				</AnimatePresence>
-			</motion.div>
+
+					<ThemeToggle />
+
+					{isSignedIn && (
+						<div className="ml-1 border-l border-line pl-3">
+							<CustomTooltip title={userMenuAnchor ? '' : 'Account menu'}>
+								<button
+									type="button"
+									onClick={(e) => setUserMenuAnchor(e.currentTarget)}
+									aria-label="Account menu"
+								aria-haspopup="menu"
+								aria-expanded={Boolean(userMenuAnchor)}
+								className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-left transition-colors duration-200 ${userMenuAnchor
+									? "border-brass/50 bg-surface-2"
+									: "border-line bg-surface/70 hover:border-ink/25"
+									}`}
+							>
+								<UserAvatar initial={userInitial} />
+								<span className="hidden max-w-[8rem] truncate text-xs font-medium text-ink lg:block">{username}</span>
+								<ExpandMoreRounded
+									sx={{ fontSize: 18 }}
+									className={`text-muted transition-transform duration-200 ${userMenuAnchor ? "rotate-180" : ""}`}
+								/>
+							</button>
+						</CustomTooltip>
+
+							<Menu
+								anchorEl={userMenuAnchor}
+								open={Boolean(userMenuAnchor)}
+								onClose={() => setUserMenuAnchor(null)}
+								anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+								transformOrigin={{ vertical: "top", horizontal: "right" }}
+								slotProps={{
+									paper: {
+										sx: {
+											mt: 1,
+											minWidth: 240,
+											border: "1px solid var(--line)",
+											borderRadius: "12px",
+											backgroundColor: "var(--surface)",
+											backgroundImage: "none",
+											boxShadow: "0 16px 40px -12px rgba(0,0,0,0.35)",
+										},
+									},
+								}}
+							>
+								{/* A menu renders a <ul>, so the header is a <li>. */}
+								<li className="flex items-center gap-3 px-3.5 py-3">
+									<UserAvatar initial={userInitial} size="md" />
+									<div className="flex min-w-0 flex-col">
+										<span className="truncate text-sm font-medium text-ink">{username}</span>
+										<span className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">
+											{role}
+										</span>
+									</div>
+								</li>
+								<Divider sx={{ borderColor: "var(--line)" }} />
+								<LogoutButton variant="menu-item" onDone={() => setUserMenuAnchor(null)} />
+							</Menu>
+						</div>
+					)}
+				</div>
+
+				{/* Mobile menu toggle & theme toggle */}
+				<div className="flex items-center gap-1 sm:hidden">
+					<ThemeToggle />
+					<CustomTooltip title="Toggle navigation menu">
+						<IconButton onClick={toggleMenu} aria-label="Toggle navigation menu" variant="ghost">
+							{isMenuOpen ? <CloseRounded /> : <MenuRounded />}
+						</IconButton>
+					</CustomTooltip>
+				</div>
+			</div>
+
+			{/* Mobile menu overlay & content */}
+			<AnimatePresence>
+				{isMenuOpen && (
+					<>
+						<motion.div
+							className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm sm:hidden"
+							variants={overlayVariants}
+							initial="closed"
+							animate="open"
+							exit="closed"
+							onClick={toggleMenu}
+						/>
+
+						<motion.div
+							className="fixed right-0 top-0 z-50 flex h-[100dvh] w-3/4 max-w-sm flex-col border-l border-line bg-paper sm:hidden"
+							variants={sidebarVariants}
+							initial="closed"
+							animate="open"
+							exit="closed"
+						>
+							<div className="flex items-center justify-between border-b border-line p-4">
+								<span className="eyebrow">Menu</span>
+								<CustomTooltip title="Close menu">
+									<IconButton onClick={toggleMenu} size="sm" variant="ghost" aria-label="Close menu">
+										<CloseRounded />
+									</IconButton>
+								</CustomTooltip>
+							</div>
+
+							<div className="flex flex-col gap-1 overflow-y-auto p-3">
+								{sideBarLinks.map((link, i) => (
+									<motion.div
+										key={link.path}
+										variants={itemVariants}
+										initial="closed"
+										animate="open"
+										transition={{ delay: i * 0.05 }}
+									>
+										<Link
+											href={link.path}
+											className={`flex items-center justify-between rounded-lg px-4 py-3 text-base transition-colors duration-200 ${isActive(link.path)
+												? "bg-surface-2 text-ink"
+												: "text-muted hover:bg-surface-2 hover:text-ink"
+												}`}
+											onClick={toggleMenu}
+										>
+											{link.label}
+											{isActive(link.path) && <span className="h-1.5 w-1.5 rounded-full bg-brass" />}
+										</Link>
+									</motion.div>
+								))}
+							</div>
+
+							{/* Signed-in block */}
+							{isSignedIn && (
+								<motion.div
+									className="mt-auto border-t border-line p-4"
+									initial={{ opacity: 0 }}
+									animate={{ opacity: 1 }}
+									transition={{ delay: 0.3 }}
+								>
+									<div className="mb-4 flex items-center gap-3 rounded-xl border border-line bg-surface/60 p-3">
+										<UserAvatar initial={userInitial} size="md" />
+										<div className="flex min-w-0 flex-col">
+											<span className="text-[10px] uppercase tracking-[0.16em] text-muted">Signed in as</span>
+											<span className="truncate text-sm font-medium text-ink">{username}</span>
+										</div>
+										<span className="ml-auto rounded-full border border-brass/40 bg-brass-soft px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-brass">
+											{role}
+										</span>
+									</div>
+									<div onClick={toggleMenu} className="cursor-pointer">
+										<LogoutButton />
+									</div>
+								</motion.div>
+							)}
+						</motion.div>
+					</>
+				)}
+			</AnimatePresence>
 		</header>
 	);
 }

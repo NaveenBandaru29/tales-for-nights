@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { TaleFormData } from '@/app/types';
-import { createTale, updateTale, deleteTale } from '@/app/actions/tales';
+import { createTale, updateTale, deleteTale, restoreTale } from '@/app/actions/tales';
 
 export const useCreateTaleMutation = () => {
   const queryClient = useQueryClient();
@@ -33,6 +33,19 @@ export const useDeleteTaleMutation = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['tales'] });
       queryClient.invalidateQueries({ queryKey: ['tales', id] });
+      queryClient.invalidateQueries({ queryKey: ['tales', 'deleted'] });
+    },
+  });
+};
+
+export const useRestoreTaleMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => restoreTale(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['tales'] });
+      queryClient.invalidateQueries({ queryKey: ['tales', 'deleted'] });
     },
   });
 };

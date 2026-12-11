@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, createTheme, Tab, Tabs, ThemeProvider, Typography } from "@mui/material";
 import {
     LinkBubbleMenu,
@@ -15,7 +15,6 @@ import EditorMenuControls from "./EditorMenuControls";
 import dynamic from "next/dynamic";
 import { Loader } from "../../ui/Loader";
 import { useTheme } from "@/app/context/ThemeContext";
-// import EditorTextReadOnly from "./EditorTextReadOnly";
 const EditorTextReadOnly = dynamic(() => import("./EditorTextReadOnly"), { ssr: false, loading: () => <Loader loadingText="Loading..." /> })
 
 //
@@ -60,10 +59,19 @@ const TextEditor = React.memo(({ placeholder, content, setContent }: TextEditorP
             setContent(html); // Update external state with current editor content
         }
     }, [setContent]);
-    console.log(content, "76........");
+
+    // RichTextEditor only reads `content` on mount. When the value arrives later
+    // (tale data loads after mount), put it into the editor instead of dropping it.
+    // Skip while the user types so the cursor is never reset.
+    useEffect(() => {
+        const editor = rteRef.current?.editor;
+        if (!editor || editor.isFocused) return;
+        if (content === editor.getHTML()) return;
+        editor.commands.setContent(content ?? "", false);
+    }, [content]);
 
     return (
-        <div className="prose dark:prose-invert max-w-none">
+        <div className="editor-surface prose dark:prose-invert max-w-none">
             <RichTextEditor
                 ref={rteRef}
                 content={content}
@@ -109,9 +117,24 @@ const CustomEditor = ({
             createTheme({
                 palette: {
                     mode: isDarkMode ? "dark" : "light",
-                    secondary: {
-                        main: "#42B81A",
+                    primary: {
+                        main: isDarkMode ? "#d9a45f" : "#96662a",
                     },
+                    secondary: {
+                        main: isDarkMode ? "#d9a45f" : "#96662a",
+                    },
+                    background: {
+                        default: isDarkMode ? "#0e0d0b" : "#f4f1e9",
+                        paper: isDarkMode ? "#16140f" : "#fffdf8",
+                    },
+                    text: {
+                        primary: isDarkMode ? "#f3eee3" : "#1b1813",
+                        secondary: isDarkMode ? "#a49d8e" : "#6e675a",
+                    },
+                    divider: isDarkMode ? "#2c2820" : "#ded6c5",
+                },
+                typography: {
+                    fontFamily: "var(--font-outfit), ui-sans-serif, system-ui, sans-serif",
                 },
             }),
         [isDarkMode]
@@ -129,7 +152,7 @@ const CustomEditor = ({
     // If preview is disabled, render only the editor
     if (!showPreview) {
         return (
-            <div className="prose dark:prose-invert max-w-none">
+            <div className="overflow-hidden rounded-xl border border-line bg-surface">
                 <TextEditor placeholder={placeholder} content={content} setContent={setContent} />
             </div>
         );
@@ -138,8 +161,38 @@ const CustomEditor = ({
     // Tabbed view: Editor | Preview
     return (
         <ThemeProvider theme={theme}>
-            <Box sx={{ width: "100%" }}>
-                <Tabs value={tabIndex} onChange={handleTabChange} aria-label="Editor tabs">
+            <Box
+                sx={{
+                    width: "100%",
+                    overflow: "hidden",
+                    border: "1px solid var(--line)",
+                    borderRadius: "12px",
+                    backgroundColor: "var(--surface)",
+                }}
+            >
+                <Tabs
+                    value={tabIndex}
+                    onChange={handleTabChange}
+                    aria-label="Editor tabs"
+                    sx={{
+                        minHeight: 44,
+                        borderBottom: "1px solid var(--line)",
+                        "& .MuiTab-root": {
+                            minHeight: 44,
+                            fontSize: "0.75rem",
+                            letterSpacing: "0.14em",
+                            color: "var(--muted)",
+                            textTransform: "uppercase",
+                            fontWeight: 500,
+                        },
+                        "& .Mui-selected": {
+                            color: "var(--brass) !important",
+                        },
+                        "& .MuiTabs-indicator": {
+                            backgroundColor: "var(--brass)",
+                        },
+                    }}
+                >
                     <Tab label="Editor" id="tab-0" aria-controls="tab-panel-0" />
                     <Tab label="Preview" id="tab-1" aria-controls="tab-panel-1" />
                 </Tabs>

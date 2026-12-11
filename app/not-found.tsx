@@ -1,10 +1,16 @@
-import Link from 'next/link'
+import LinkButton from '@/app/components/ui/LinkButton'
 
 export default function NotFound() {
   return (
-    <div className='flex flex-col gap-2 justify-center items-center min-h-[80vh]'>
-      <h2 className='text-xl text-gray-800 dark:text-gray-50'>Sorry, Page Not Found 🥹</h2>
-      <Link href="/" className='text-white bg-blue-500 p-2 rounded'>Return Home</Link>
+    <div className="mx-auto flex min-h-[75vh] w-full max-w-md flex-col justify-center px-4 text-center">
+      <p className="eyebrow">Error 404</p>
+      <h2 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">This page is not found</h2>
+      <p className="mt-4 text-sm text-muted">The page may have moved, or the address is wrong.</p>
+      <div className="mt-8">
+        <LinkButton href="/" variant="primary">
+          Return Home
+        </LinkButton>
+      </div>
     </div>
   )
 }

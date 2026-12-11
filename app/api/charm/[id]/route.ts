@@ -9,11 +9,11 @@ export async function GET(request: NextRequest, { params }: any) {
         await connectToDatabase();
 
         const { id } = await params;
-        const charm = await Charm.findById(id);
+        const charm = await Charm.findOne({ _id: id, deletedAt: null });
 
         if (!charm) {
             return NextResponse.json(
-                { success: false, error: 'RAW not found' },
+                { success: false, error: 'Charm not found' },
                 { status: 404 }
             );
         }
@@ -53,15 +53,15 @@ export async function PUT(request: NextRequest, { params }: any) {
             );
         }
 
-        const updatedCharm = await Charm.findByIdAndUpdate(
-            id,
+        const updatedCharm = await Charm.findOneAndUpdate(
+            { _id: id, deletedAt: null },
             { content, pinned, tags },
             { new: true, runValidators: true }
         );
 
         if (!updatedCharm) {
             return NextResponse.json(
-                { success: false, error: 'RAW not found' },
+                { success: false, error: 'Charm not found' },
                 { status: 404 }
             );
         }
@@ -90,11 +90,15 @@ export async function DELETE(request: NextRequest, { params }: any) {
         await connectToDatabase();
 
         const { id } = await params;
-        const charm = await Charm.findByIdAndDelete(id);
+        const charm = await Charm.findOneAndUpdate(
+            { _id: id, deletedAt: null },
+            { deletedAt: new Date() },
+            { new: true }
+        );
 
         if (!charm) {
             return NextResponse.json(
-                { success: false, error: 'RAW not found' },
+                { success: false, error: 'Charm not found' },
                 { status: 404 }
             );
         }

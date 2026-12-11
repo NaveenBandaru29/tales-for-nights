@@ -10,27 +10,30 @@ interface HeaderTitleProps {
   title: string;
   subTitle: string;
   showAudioPlayer?: boolean;
+  actions?: React.ReactNode;
 }
 
-const HeaderTitle = ({ title, subTitle, showAudioPlayer = true }: HeaderTitleProps) => {
+const HeaderTitle = ({ title, subTitle, showAudioPlayer = true, actions }: HeaderTitleProps) => {
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: -10 }}
+      initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="flex flex-row justify-between items-center mb-6 sm:mb-8"
+      className="mb-8 flex flex-col gap-6 border-b border-line pb-7 sm:mb-10 sm:flex-row sm:items-end sm:justify-between sm:gap-8"
     >
       <div className="flex flex-col">
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-gray-900 via-blue-800 to-gray-900 dark:from-white dark:via-blue-300 dark:to-white pb-1 drop-shadow-sm">
+        <h1 className="font-display text-4xl leading-[1.05] text-ink sm:text-6xl">
           {title}
         </h1>
-        <p className="text-sm sm:text-base font-medium tracking-wide text-gray-500 dark:text-gray-400 mt-2">
+        <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
           {subTitle}
         </p>
       </div>
-      {showAudioPlayer && (
-        <div className="pl-4">
-          <AudioPlayer source={"/theme.mp3"} />
+      {(actions || showAudioPlayer) && (
+        <div className="shrink-0 flex items-center gap-3">
+          {actions}
+          {showAudioPlayer && <AudioPlayer source={"/theme.mp3"} />}
         </div>
       )}
     </motion.div>

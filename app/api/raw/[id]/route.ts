@@ -19,7 +19,7 @@ export async function GET(request: NextRequest, { params }: any) {
     await connectToDatabase();
 
     const { id } = await params;
-    const raw = await Raw.findById(id);
+    const raw = await Raw.findOne({ _id: id, deletedAt: null });
 
     if (!raw) {
       return NextResponse.json(
@@ -63,8 +63,8 @@ export async function PUT(request: NextRequest, { params }: any) {
       );
     }
 
-    const updatedRaw = await Raw.findByIdAndUpdate(
-      id,
+    const updatedRaw = await Raw.findOneAndUpdate(
+      { _id: id, deletedAt: null },
       { content, pinned, tags },
       { new: true, runValidators: true }
     );
@@ -100,7 +100,11 @@ export async function DELETE(request: NextRequest, { params }: any) {
     await connectToDatabase();
 
     const { id } = await params;
-    const raw = await Raw.findByIdAndDelete(id);
+    const raw = await Raw.findOneAndUpdate(
+      { _id: id, deletedAt: null },
+      { deletedAt: new Date() },
+      { new: true }
+    );
 
     if (!raw) {
       return NextResponse.json(

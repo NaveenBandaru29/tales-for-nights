@@ -17,12 +17,13 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build query
-    const query = search ? {
-      $or: [
+    const query: any = { deletedAt: null };
+    if (search) {
+      query.$or = [
         { content: { $regex: search, $options: "i" } }, // Case-insensitive content search
         { tags: { $regex: search, $options: "i" } }, // Case-insensitive tag search
-      ],
-    } : {};
+      ];
+    }
 
     // Execute query with pagination
     const raws = await Raw.find(query)

@@ -16,13 +16,13 @@ export async function GET(request: NextRequest) {
         const skip = (page - 1) * limit;
 
         // Execute query with pagination
-        const charms = await Charm.find()
+        const charms = await Charm.find({ deletedAt: null })
             .sort({ pinned: -1, createdAt: -1 })
             .skip(skip)
             .limit(limit);
 
         // Get total count for pagination
-        const total = await Charm.countDocuments();
+        const total = await Charm.countDocuments({ deletedAt: null });
 
         return NextResponse.json({
             success: true,

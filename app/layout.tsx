@@ -8,23 +8,30 @@ import { Suspense } from 'react';
 import { LazyLoader } from './components/ui/Loader';
 import dynamic from 'next/dynamic';
 import { ThemeProvider } from './context/ThemeContext';
+import { MuiThemeBridge } from './context/MuiThemeBridge';
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import TanstackProvider from './context/TanstackProvider';
-
-import { Meteors } from './components/ui/Meteors';
+import { ConfirmProvider } from './context/ConfirmProvider';
 
 const NavTags = dynamic(() => import('@/app/components/common/Navtags/NavTags'));
 
-import { Outfit } from 'next/font/google';
+import { Outfit, Instrument_Serif } from 'next/font/google';
 
-const outfit = Outfit({ 
+const outfit = Outfit({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-outfit',
 });
 
+const displaySerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  display: 'swap',
+  variable: '--font-display-serif',
+});
+
 export const metadata: Metadata = {
-  title: 'Tales For Nights 💤',
+  title: 'Tales For Nights',
   description: 'Dive into the world of tales which make you cry before bed',
 };
 
@@ -35,26 +42,34 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${outfit.className} ${outfit.variable} min-h-screen bg-white dark:bg-gray-900 transition-colors duration-500 ease-in-out`}>
-        {/* Global Animated Background */}
-        <div className="fixed inset-0 w-full h-full z-0 overflow-hidden pointer-events-none">
-          <Meteors number={30} />
-        </div>
-
+      <head>
+        {/* Set the saved theme before first paint so the shell does not flash light. */}
+        <script
+          id="theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d){document.documentElement.classList.add('dark')}}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className={`${outfit.variable} ${displaySerif.variable} min-h-screen bg-paper font-sans text-ink antialiased transition-colors duration-300`}>
         <Suspense fallback={<LazyLoader />}>
           <ReduxProvider>
             <TanstackProvider>
               <ThemeProvider>
-                <AuthProvider>
-                  <div className="flex flex-col min-h-screen relative z-10">
-                    <Navbar />
-                    <main className="container max-w-7xl mx-auto p-4 sm:p-8 flex-1 mt-16 relative z-10 bg-transparent">
-                      <NavTags />
-                      {children}
-                    </main>
-                    <Footer />
-                  </div>
-                </AuthProvider>
+                <MuiThemeBridge>
+                  <AuthProvider>
+                    <ConfirmProvider>
+                      <div className="flex min-h-screen flex-col">
+                        <Navbar />
+                        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
+                          <NavTags />
+                          {children}
+                        </main>
+                        <Footer />
+                      </div>
+                    </ConfirmProvider>
+                  </AuthProvider>
+                </MuiThemeBridge>
               </ThemeProvider>
             </TanstackProvider>
           </ReduxProvider>

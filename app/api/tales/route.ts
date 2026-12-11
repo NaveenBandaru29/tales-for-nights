@@ -7,16 +7,16 @@ import { isAdmin } from '../../lib/jwt';
 export async function GET(request: NextRequest) {
   try {
     await connectToDatabase();
-    console.log("Connected to db....")
     const searchParams = request.nextUrl.searchParams;
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '10');
 
     const skip = (page - 1) * limit;
-    const tales = await Tale.find().sort({ createdAt: -1 }).skip(skip).limit(limit);
+    const filter = { deletedAt: null };
+    const tales = await Tale.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
 
     // Get total count for pagination
-    const total = await Tale.countDocuments();
+    const total = await Tale.countDocuments(filter);
 
     return NextResponse.json({
       success: true,

@@ -1,7 +1,6 @@
 import React from 'react';
 import CreatableSelect from "react-select/creatable";
 import { CSSObjectWithLabel } from 'react-select';
-import { useTheme } from '@/app/context/ThemeContext';
 
 export interface OptionsType {
     label: string;
@@ -21,7 +20,6 @@ interface CreatableSelectProps {
 }
 
 const SelectField = (props: CreatableSelectProps) => {
-    const { isDarkMode } = useTheme();
 
     const {
         isClearable,
@@ -38,78 +36,102 @@ const SelectField = (props: CreatableSelectProps) => {
     const customStyles = {
         control: (styles: CSSObjectWithLabel, { isFocused }: any) => ({
             ...styles,
-            backgroundColor: isDarkMode ? '#2d3748' : '#ffffff',
-            borderColor: isDarkMode ? (isFocused ? '#63b3ed' : '#4a5568') : (isFocused ? '#007BFF' : '#ccc'),
-            borderRadius: '6px',
-            boxShadow: 'none',
+            backgroundColor: 'var(--surface)',
+            borderColor: isFocused ? 'var(--brass)' : 'var(--line)',
+            borderRadius: '8px',
+            minHeight: '42px',
+            boxShadow: isFocused ? '0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent)' : 'none',
             fontSize: '14px',
             '&:hover': {
-                borderColor: isDarkMode ? '#63b3ed' : '#007BFF',
+                borderColor: isFocused ? 'var(--brass)' : 'var(--muted)',
             },
         }),
         option: (styles: CSSObjectWithLabel, { isSelected, isFocused }: any) => ({
             ...styles,
             backgroundColor: isSelected
-                ? (isDarkMode ? '#4a5568' : '#0056b3')
+                ? 'var(--brass)'
                 : isFocused
-                    ? (isDarkMode ? '#4a5568' : '#e6f0ff')
+                    ? 'var(--surface-2)'
                     : 'transparent',
-            color: isSelected ? '#ffffff' : (isDarkMode ? '#e2e8f0' : '#333'),
-            padding: '10px 20px',
+            color: isSelected ? 'var(--paper)' : 'var(--ink)',
+            padding: '10px 16px',
             fontSize: '14px',
-            borderRadius: '4px',
-            '&:hover': {
-                backgroundColor: isSelected ? (isDarkMode ? '#3a445c' : '#004080') : (isDarkMode ? '#4a5568' : '#e6f0ff'),
+            cursor: 'pointer',
+            '&:active': {
+                backgroundColor: isSelected ? 'var(--brass)' : 'var(--surface-2)',
             },
         }),
         menu: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            backgroundColor: isDarkMode ? '#2d3748' : '#ffffff',
-            borderRadius: '6px',
-            boxShadow: '0 4px 10px rgba(0, 0, 0, 0.2)',
-            padding: '4px 0',
-            zIndex: 10,
+            backgroundColor: 'var(--surface)',
+            border: '1px solid var(--line)',
+            borderRadius: '8px',
+            boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)',
+            overflow: 'hidden',
+            zIndex: 20,
+        }),
+        menuList: (styles: CSSObjectWithLabel) => ({
+            ...styles,
+            padding: '4px',
         }),
         input: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#e2e8f0' : '#333',
+            color: 'var(--ink)',
             fontSize: '14px',
-            padding: '8px',
+            padding: '4px',
         }),
         placeholder: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#a0aec0' : '#999',
+            color: 'var(--muted)',
+            fontSize: '14px',
         }),
         singleValue: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#e2e8f0' : '#333',
-            backgroundColor: isDarkMode ? '#4a5568' : "#dbeafe",
-            borderRadius: '6px',
-            padding: '2px 8px',
+            color: 'var(--ink)',
         }),
         multiValue: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            backgroundColor: isDarkMode ? '#4a5568' : "#dbeafe",
-            borderRadius: '6px',
+            backgroundColor: 'var(--brass-soft)',
+            border: '1px solid var(--line)',
+            borderRadius: '999px',
         }),
         multiValueLabel: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#e2e8f0' : '#333',
+            color: 'var(--ink)',
+            fontSize: '12px',
+            paddingLeft: '8px',
         }),
         multiValueRemove: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#a0aec0' : '#999',
+            color: 'var(--muted)',
+            borderRadius: '999px',
             '&:hover': {
-                backgroundColor: isDarkMode ? '#3a445c' : '#e0e0e0',
-                color: isDarkMode ? '#e2e8f0' : '#333',
+                backgroundColor: 'var(--surface-2)',
+                color: 'var(--ink)',
             },
         }),
         clearIndicator: (styles: CSSObjectWithLabel) => ({
             ...styles,
-            color: isDarkMode ? '#e2e8f0' : '#999',
+            color: 'var(--muted)',
             '&:hover': {
-                color: isDarkMode ? '#cbd5e0' : '#007BFF',
+                color: 'var(--ink)',
             },
+        }),
+        dropdownIndicator: (styles: CSSObjectWithLabel) => ({
+            ...styles,
+            color: 'var(--muted)',
+            '&:hover': {
+                color: 'var(--ink)',
+            },
+        }),
+        indicatorSeparator: (styles: CSSObjectWithLabel) => ({
+            ...styles,
+            backgroundColor: 'var(--line)',
+        }),
+        noOptionsMessage: (styles: CSSObjectWithLabel) => ({
+            ...styles,
+            color: 'var(--muted)',
+            fontSize: '13px',
         }),
     };
 

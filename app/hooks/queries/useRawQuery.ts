@@ -1,24 +1,30 @@
 import { useQuery } from '@tanstack/react-query';
-import { useSelector } from 'react-redux';
-import { RootState } from '@/app/store';
 import { PaginationParams } from '@/app/types/Raw';
-import { getAllRaws, getRawById } from '@/app/actions/raw';
+import { getAllRaws, getRawById, getDeletedRaws } from '@/app/actions/raw';
 
-export const useGetRawsQuery = (params: PaginationParams) => {
-  const token = useSelector((state: RootState) => state.auth.token);
-
+export const useGetRawsQuery = (
+  params: PaginationParams,
+  options?: { enabled?: boolean }
+) => {
   return useQuery({
     queryKey: ['raws', params],
     queryFn: () => getAllRaws(params),
+    enabled: options?.enabled ?? true,
   });
 };
 
 export const useGetRawByIdQuery = (id: string, options?: { skip?: boolean }) => {
-  const token = useSelector((state: RootState) => state.auth.token);
-
   return useQuery({
     queryKey: ['raws', id],
     queryFn: () => getRawById(id),
     enabled: !!id && !options?.skip,
+  });
+};
+
+export const useGetDeletedRawsQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: ['raws', 'deleted'],
+    queryFn: () => getDeletedRaws(),
+    enabled,
   });
 };

@@ -1,25 +1,25 @@
-
 // app/api/auth/me/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { isAuthenticated } from '../../../lib/jwt';
+import { getUserFromRequest } from '../../../lib/jwt';
 
 export async function GET(request: NextRequest) {
   try {
-    const user = isAuthenticated(request);
-    
+    const user = getUserFromRequest(request);
+
     if (!user) {
       return NextResponse.json(
         { success: false, error: 'Not authenticated' },
         { status: 401 }
       );
     }
-    
-    // Don't send the password back to the client
-    // const { password, ...userWithoutPassword } = user;
-    
-    return NextResponse.json({ 
-      success: true, 
-      data: user 
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: user.userId,
+        username: user.username,
+        isAdmin: user.isAdmin,
+      },
     });
   } catch (error) {
     console.error('Auth check error:', error);

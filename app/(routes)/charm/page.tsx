@@ -1,4 +1,5 @@
 import CharmList from '@/app/components/charm/CharmList'
+import CharmRecycleBin from '@/app/components/charm/CharmRecycleBin'
 import HeaderTitle from '@/app/components/common/HeaderTitle'
 import React from 'react'
 
@@ -17,6 +18,7 @@ const CharmPage = () => {
       <HeaderTitle
         title='Charm'
         subTitle='Playful words and sweet nothings — little lines to win her heart.'
+        actions={<CharmRecycleBin />}
       />
       <CharmList />
     </div>

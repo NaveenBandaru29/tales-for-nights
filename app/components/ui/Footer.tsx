@@ -2,25 +2,14 @@ import React from 'react';
 
 const Footer = () => {
   return (
-    <footer className="w-full py-6 px-4 sm:px-6 bg-gray-100 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 transition-colors duration-500">
-      <div className="container mx-auto max-w-7xl flex flex-col sm:flex-row items-center justify-between text-center sm:text-left">
-        {/* Copyright Section */}
-        <p className="text-sm text-gray-600 dark:text-gray-400">
-          &copy; 2025 Tales For Nights, All Rights Reserved.
+    <footer className="w-full border-t border-line">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-2 px-4 py-8 text-center sm:flex-row sm:px-6 sm:text-left">
+        <p className="text-xs text-muted">
+          &copy; {new Date().getFullYear()} Tales For Nights, All Rights Reserved.
         </p>
-
-        {/* Optional: Add links for a more professional feel */}
-        {/* <div className="flex flex-wrap justify-center sm:justify-end gap-x-4 gap-y-2 mt-4 sm:mt-0">
-          <Link href="/about" className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
-            About Us
-          </Link>
-          <Link href="/privacy" className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
-            Privacy Policy
-          </Link>
-          <Link href="/contact" className="text-sm text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors duration-200">
-            Contact
-          </Link>
-        </div> */}
+        <p className="font-display text-sm italic text-muted">
+          I walk, I weep, I write.
+        </p>
       </div>
     </footer>
   );

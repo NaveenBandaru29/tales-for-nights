@@ -24,7 +24,7 @@ export async function GET(request: NextRequest, { params }: any) {
     }
 
     await connectToDatabase();
-    const tale = await Tale.findById(id);
+    const tale = await Tale.findOne({ _id: id, deletedAt: null });
 
     if (!tale) {
       return NextResponse.json(
@@ -35,10 +35,10 @@ export async function GET(request: NextRequest, { params }: any) {
 
     const currentCreatedAt = tale.createdAt;
 
-    const prevTale = await Tale.findOne({ createdAt: { $lt: currentCreatedAt } })
+    const prevTale = await Tale.findOne({ deletedAt: null, createdAt: { $lt: currentCreatedAt } })
       .sort({ createdAt: -1 });
 
-    const nextTale = await Tale.findOne({ createdAt: { $gt: currentCreatedAt } })
+    const nextTale = await Tale.findOne({ deletedAt: null, createdAt: { $gt: currentCreatedAt } })
       .sort({ createdAt: 1 });
 
     const data = [nextTale, tale, prevTale]
@@ -91,8 +91,8 @@ export async function PUT(request: NextRequest, { params }: any) {
     if (content) updateData.content = content;
     updateData.tags = tags
 
-    const tale = await Tale.findByIdAndUpdate(
-      id,
+    const tale = await Tale.findOneAndUpdate(
+      { _id: id, deletedAt: null },
       updateData,
       { new: true, runValidators: true }
     );
@@ -137,7 +137,11 @@ export async function DELETE(request: NextRequest, { params }: any) {
     }
 
     await connectToDatabase();
-    const tale = await Tale.findByIdAndDelete(id);
+    const tale = await Tale.findOneAndUpdate(
+      { _id: id, deletedAt: null },
+      { deletedAt: new Date() },
+      { new: true }
+    );
 
     if (!tale) {
       return NextResponse.json(
