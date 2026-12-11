@@ -4,6 +4,7 @@ export interface IRaw extends Document {
   content: string;
   pinned: boolean;
   tags: string[]; // Array of strings
+  deletedAt?: Date | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,6 +23,10 @@ const RawSchema: Schema = new Schema(
     tags: {
       type: [String],
       default: [],
+    },
+    deletedAt: {
+      type: Date,
+      default: null,
     }
   },
   {

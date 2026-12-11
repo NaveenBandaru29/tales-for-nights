@@ -4,24 +4,23 @@ import dynamic from 'next/dynamic';
 import { useDeleteCharmMutation, useUpdateCharmMutation } from '@/app/hooks/mutations/useCharmMutation';
 import { useGetCharmsQuery } from '@/app/hooks/queries/useCharmQuery';
 import { Charm, PaginationParams } from '@/app/types/Charm';
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
+import { useHydrated } from '@/app/hooks/useHydrated';
 import { useSelector } from 'react-redux';
-import { Loader, RawListSkeleton } from '../ui/Loader';
+import { RawListSkeleton } from '../ui/Loader';
 const Paginator = dynamic(() => import('../ui/Paginator'), { ssr: false });
-const RawDelete = dynamic(() => import('../raw/RawDelete'), { ssr: false });
 const RawItem = dynamic(() => import('../raw/RawItem'), { ssr: false });
 const RawEditForm = dynamic(() => import('../raw/RawEditForm'), { ssr: false });
-const RawPin = dynamic(() => import('../raw/RawPin'), { ssr: false });
 const RawForm = dynamic(() => import('../raw/RawForm'), { ssr: false });
 import { Add, Close } from '@mui/icons-material';
+import Button from '@/app/components/ui/Button';
+import { useConfirm } from '@/app/context/ConfirmProvider';
 
 const CharmList = () => {
-    const [mounted, setMounted] = useState(false);
-    useEffect(() => setMounted(true), []);
-
     // Redux
-    const { user, isAuthenticated }: any = useSelector((state: RootState) => state.auth);
-    const isAdmin = mounted && isAuthenticated && user?.isAdmin;
+    const hydrated = useHydrated();
+    const { user, isAuthenticated, verified }: any = useSelector((state: RootState) => state.auth);
+    const isAdmin = hydrated && verified && isAuthenticated && user?.isAdmin;
 
     // Pagination State
     const [searchParams, setSearchParams] = useState<PaginationParams>({
@@ -31,10 +30,11 @@ const CharmList = () => {
     });
 
     // Modal / UI States
-    const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
-    const [pinId, setPinId] = useState<string | null>(null);
     const [edit, setEdit] = useState<string | null>(null);
     const [addCharm, setAddCharm] = useState<boolean>(false);
+
+    // Confirmation popup for delete and pin actions
+    const confirm = useConfirm();
 
     // Data fetching
     const { data, isLoading, isFetching, error } = useGetCharmsQuery(searchParams);
@@ -42,7 +42,7 @@ const CharmList = () => {
     const totalPages = data?.pagination?.pages || 1;
 
     // Mutations
-    const { mutateAsync: deleteCharm, isPending: isDeleting } = useDeleteCharmMutation();
+    const { mutateAsync: deleteCharm } = useDeleteCharmMutation();
     const { mutateAsync: updateCharm, isPending: isUpdating } = useUpdateCharmMutation();
 
 
@@ -73,42 +73,35 @@ const CharmList = () => {
         setAddCharm(false);
     };
 
-    // Handle delete action with confirmation
-    const handleDelete = async (id: string) => {
-        if (deleteConfirm === id) {
-            try {
-                await deleteCharm(id);
-                setDeleteConfirm(null);
-            } catch (error) {
-                console.error("Failed to delete Charm:", error);
-            }
-        } else {
-            setDeleteConfirm(id);
-        }
+    // Delete runs only after the user confirms the popup.
+    const handleDelete = async (charm: Charm) => {
         setAddCharm(false);
+        await confirm({
+            actionType: "delete",
+            title: "Delete this charm?",
+            description: "It will move to the recycle bin. You can restore it later.",
+            successMessage: "Charm deleted.",
+            onConfirm: () => deleteCharm(charm._id),
+        });
     };
 
-    // Handle pin toggle with confirmation
-    const handlePin = async (id: string, pinned: boolean, content: string, tags: string[]) => {
-        if (pinId === id) {
-            try {
-                await updateCharm({ id, charmData: { content, pinned, tags } });
-            } catch (err) {
-                console.error("Failed to update Charm:", err);
-            }
-            setPinId(null);
-        } else {
-            setPinId(id);
-        }
+    // Pin and unpin also ask first.
+    const handlePin = async (charm: Charm) => {
+        const pinned = !charm.pinned;
         setAddCharm(false);
+        await confirm({
+            actionType: pinned ? "pin" : "unpin",
+            title: pinned ? "Pin this charm?" : "Unpin this charm?",
+            successMessage: pinned ? "Charm pinned." : "Pin removed.",
+            onConfirm: () =>
+                updateCharm({ id: charm._id, charmData: { content: charm.content, pinned, tags: charm.tags } }),
+        });
     };
 
     // Shared reset function to clear other UI states
     const resetUIState = () => {
         setAddCharm(false);
-        setDeleteConfirm(null);
         setEdit(null);
-        setPinId(null);
     };
 
     // Handle edit click
@@ -118,9 +111,9 @@ const CharmList = () => {
     };
 
     // Handle delete click
-    const handleDeleteClick = (id: string) => {
+    const handleDeleteClick = (charm: Charm) => {
         resetUIState();
-        setDeleteConfirm(id);
+        void handleDelete(charm);
     };
 
     // Handle add toggle
@@ -131,23 +124,19 @@ const CharmList = () => {
     };
 
     // Handle pin click
-    const handlePinClick = (id: string) => {
+    const handlePinClick = (charm: Charm) => {
         resetUIState();
-        setPinId(id);
+        void handlePin(charm);
     };
 
 
     return (
         <div className="mx-auto w-full">
-            <div className="mb-6 flex gap-2 sm:gap-4">
-                {isAdmin && (
-                    <button
+            {isAdmin && (
+                <div className="mb-6 flex gap-2 sm:gap-4">
+                    <Button
                         onClick={handleAddClick}
-                        className={`px-5 py-2.5 rounded-xl font-semibold text-sm transition-all duration-300 flex items-center gap-2 shadow-lg cursor-pointer ${
-                            addCharm
-                            ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/30 hover:shadow-red-500/50'
-                            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/30 hover:shadow-blue-600/50'
-                        }`}
+                        variant={addCharm ? 'danger' : 'primary'}
                     >
                         {addCharm ? (
                             <>
@@ -160,34 +149,28 @@ const CharmList = () => {
                                 Add Charm
                             </>
                         )}
-                    </button>
-                )}
-            </div>
+                    </Button>
+                </div>
+            )}
 
             {isAdmin && addCharm && <RawForm identifier="CHARM" handleFormClose={() => setAddCharm(false)} />}
 
             {(isLoading || isFetching) ? (<RawListSkeleton count={3} />)
                 : error ? (
-                    <div className="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-100 p-6 rounded-lg shadow-md transition-colors duration-300">
-                        Error loading Charms. Please try again.
+                    <div className="surface p-8 text-center">
+                        <p className="font-display text-2xl text-ink">Failed to load charms.</p>
+                        <p className="mt-2 text-sm text-muted">Please try again later.</p>
                     </div>
                 ) : charms.length === 0 ? (
-                    <div className="text-center py-16 text-gray-500 dark:text-gray-400 transition-colors duration-300">
+                    <div className="rounded-xl border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
                         {searchParams.query
                             ? `No Charms found matching "${searchParams.query}"`
                             : "No Charms available"}
                     </div>
                 ) : (
-                    <div className="w-full flex gap-4 flex-col">
+                    <div className="flex w-full flex-col gap-4">
                         {charms.map((charm: Charm) => (
                             <div key={charm._id} className="relative">
-                                {deleteConfirm === charm._id && (
-                                    <RawDelete
-                                        handleCancel={() => setDeleteConfirm(null)}
-                                        handleDelete={() => handleDelete(charm._id)}
-                                        isDeleting={isDeleting}
-                                    />
-                                )}
                                 {edit === charm._id && isAdmin && (
                                     <RawEditForm
                                         identifier="CHARM"
@@ -197,24 +180,14 @@ const CharmList = () => {
                                         handleCancel={() => setEdit(null)}
                                     />
                                 )}
-                                {
-                                    pinId === charm._id && isAdmin && (
-                                        <RawPin
-                                            handleCancel={() => setPinId(null)}
-                                            isPinning={isUpdating}
-                                            handlePin={() => handlePin(charm._id, !charm.pinned, charm.content, charm.tags)}
-                                            pinned={charm.pinned}
-                                        />
-                                    )
-                                }
                                 {edit !== charm._id && (
                                     <RawItem
                                         key={charm._id}
                                         raw={charm}
                                         isAdmin={isAdmin ? true : false}
                                         onEdit={isAdmin ? () => handleEditClick(charm._id) : undefined}
-                                        onDelete={isAdmin ? () => handleDeleteClick(charm._id) : undefined}
-                                        onPin={isAdmin ? () => handlePinClick(charm._id) : undefined}
+                                        onDelete={isAdmin ? () => handleDeleteClick(charm) : undefined}
+                                        onPin={isAdmin ? () => handlePinClick(charm) : undefined}
                                     />)}
                             </div>
                         ))}
@@ -226,6 +199,7 @@ const CharmList = () => {
                         )}
                     </div>
                 )}
+
         </div>
     )
 }

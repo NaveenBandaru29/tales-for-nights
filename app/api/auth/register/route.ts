@@ -17,6 +17,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Registration only bootstraps the first account. After that, new users
+    // must be added by an admin, so the endpoint cannot be used to create
+    // accounts on a live site.
+    const userCount = await User.countDocuments({});
+    if (userCount > 0) {
+      return NextResponse.json(
+        { success: false, error: 'Registration is closed' },
+        { status: 403 }
+      );
+    }
+
     // Check if user already exists
     const existingUser = await User.findOne({ username });
     
@@ -27,13 +38,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Create new user (first user is admin by default for simplicity)
-    const isFirstUser = (await User.countDocuments({})) === 0;
-    
+    // The first account is the admin.
     const user = new User({
       username,
       password,
-      isAdmin: isFirstUser,
+      isAdmin: true,
     });
 
     await user.save();

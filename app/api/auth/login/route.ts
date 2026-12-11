@@ -38,6 +38,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Upgrade a legacy plain-text password to a hash after a successful login.
+    if (!user.password.startsWith('scrypt$')) {
+      user.password = password;
+      user.markModified('password');
+      await user.save();
+    }
+
     // Generate JWT token
     const token = generateToken({
       userId: user._id.toString(),

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CharmFormData } from '@/app/types/Charm';
-import { createCharm, updateCharm, deleteCharm } from '@/app/actions/charm';
+import { createCharm, updateCharm, deleteCharm, restoreCharm } from '@/app/actions/charm';
 
 export const useCreateCharmMutation = () => {
   const queryClient = useQueryClient();
@@ -33,6 +33,19 @@ export const useDeleteCharmMutation = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['charms'] });
       queryClient.invalidateQueries({ queryKey: ['charms', id] });
+      queryClient.invalidateQueries({ queryKey: ['charms', 'deleted'] });
+    },
+  });
+};
+
+export const useRestoreCharmMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => restoreCharm(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['charms'] });
+      queryClient.invalidateQueries({ queryKey: ['charms', 'deleted'] });
     },
   });
 };

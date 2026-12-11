@@ -1,6 +1,37 @@
-
 // models/User.ts
 import mongoose, { Schema, Document } from 'mongoose';
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'crypto';
+import { promisify } from 'util';
+
+const scrypt = promisify(scryptCallback) as (
+  password: string,
+  salt: string,
+  keylen: number
+) => Promise<Buffer>;
+
+const HASH_PREFIX = 'scrypt';
+const KEY_LENGTH = 64;
+
+export async function hashPassword(password: string): Promise<string> {
+  const salt = randomBytes(16).toString('hex');
+  const key = await scrypt(password, salt, KEY_LENGTH);
+  return `${HASH_PREFIX}$${salt}$${key.toString('hex')}`;
+}
+
+export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+  // Older records kept the password as plain text. Accept them once; the login
+  // route re-hashes the value after a successful check.
+  if (!stored.startsWith(`${HASH_PREFIX}$`)) {
+    return password === stored;
+  }
+
+  const [, salt, hash] = stored.split('$');
+  if (!salt || !hash) return false;
+
+  const key = await scrypt(password, salt, KEY_LENGTH);
+  const expected = Buffer.from(hash, 'hex');
+  return key.length === expected.length && timingSafeEqual(key, expected);
+}
 
 export interface IUser extends Document {
   username: string;
@@ -19,22 +50,14 @@ const UserSchema: Schema = new Schema(
 );
 
 // Hash the password before saving
-UserSchema.pre<IUser>('save', async function (next) {
-  // Only hash the password if it has been modified (or is new)
-  if (!this.isModified('password')) return next();
-
-  try {
-    // const salt = await bcrypt.genSalt(10);
-    // this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error: any) {
-    next(error);
-  }
+UserSchema.pre<IUser>('save', async function () {
+  if (!this.isModified('password')) return;
+  this.password = await hashPassword(this.password);
 });
 
 // Method to compare password
 UserSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {
-  return candidatePassword === this.password;
+  return verifyPassword(candidatePassword, this.password);
 };
 
 // Check if the model already exists to prevent overwriting during hot reloads

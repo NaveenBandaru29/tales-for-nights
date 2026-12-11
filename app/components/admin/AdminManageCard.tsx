@@ -1,73 +1,135 @@
+'use client';
+
 import { formatDate } from "@/app/utils/helpers";
 import Link from "next/link";
-import React from "react";
+import { useState } from "react";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
+import { Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
+import IconButton from "@/app/components/ui/IconButton";
+import CustomTooltip from "@/app/components/ui/CustomTooltip";
+import {
+	DeleteOutlineRounded,
+	EditOutlined,
+	MoreHorizRounded,
+	VisibilityOutlined,
+} from "@mui/icons-material";
 
 interface AdminManageCardProps {
 	item: any;
 	openDeleteModal: () => void;
 }
 
+const menuItemSx = {
+	gap: 1.5,
+	py: 1.25,
+	fontSize: "0.875rem",
+	color: "var(--muted)",
+	"&:hover": { backgroundColor: "var(--surface-2)", color: "var(--ink)" },
+} as const;
+
 const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
 	const isTale = !!item?.title;
-	const viewLink = isTale ? `/tales/${item._id}` : `/raw`;
-	const editLink = isTale ? `/admin/edit/${item._id}` : `/raw`;
+	const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
+	const closeMenu = () => setMenuAnchor(null);
+
+	const links = [
+		{ label: "View", href: isTale ? `/tales/${item._id}` : "/raw", icon: <VisibilityOutlined sx={{ fontSize: 18 }} /> },
+		{ label: "Edit", href: isTale ? `/admin/edit/${item._id}` : "/raw", icon: <EditOutlined sx={{ fontSize: 18 }} /> },
+	];
 
 	return (
-		<li key={item._id} className="transition-all duration-300 hover:bg-white/40 dark:hover:bg-slate-800/40 relative group">
-			<div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-6">
-				<div className="flex-1 min-w-0">
+		<li className="group border-b border-line last:border-b-0 transition-colors hover:bg-surface-2/60">
+			<div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+				<div className="min-w-0 flex-1">
 					{item?.title && (
-						<div className="flex items-center mb-1">
-							<h3 className="text-lg font-bold text-gray-900 dark:text-gray-100 truncate group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-								{item.title}
-							</h3>
-						</div>
+						<h3 className="truncate font-display text-xl text-ink transition-colors group-hover:text-brass">
+							{item.title}
+						</h3>
 					)}
 					{item?.description ? (
-						<p className="mt-1 text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed">
-							{item?.description}
+						<p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
+							{item.description}
 						</p>
 					) : (
-						<div className="opacity-80 scale-95 origin-left">
+						<div className="max-h-24 overflow-hidden text-sm">
 							<EditorTextReadOnly content={item?.content} />
 						</div>
 					)}
 
 					{item?.createdAt && (
-						<p className="mt-3 text-[11px] font-medium tracking-wider uppercase text-gray-400 dark:text-gray-500">
-							{formatDate(item?.createdAt)}
+						<p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-muted">
+							{formatDate(item.createdAt)}
 						</p>
 					)}
 				</div>
-				<div className="flex space-x-3 w-full sm:w-auto mt-2 sm:mt-0">
-					<Link
-						href={viewLink}
-						className="flex-1 sm:flex-none w-auto sm:w-20 text-center px-4 py-2 text-xs font-semibold rounded-xl
-                                   text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-100/50
-                                   dark:text-blue-400 dark:bg-blue-900/20 dark:hover:bg-blue-900/40 dark:border-blue-800/30
-                                   transition-all duration-300 shadow-sm"
+
+				<div className="flex shrink-0 items-center justify-end">
+					<CustomTooltip title={menuAnchor ? '' : 'Item actions'}>
+						<IconButton
+						onClick={(e) => setMenuAnchor(e.currentTarget)}
+						size="sm"
+						variant={menuAnchor ? "brass" : "outline"}
+						aria-label="Item actions"
+						aria-haspopup="menu"
+						aria-expanded={Boolean(menuAnchor)}
 					>
-						View
-					</Link>
-					<Link
-						href={editLink}
-						className="flex-1 sm:flex-none w-auto sm:w-20 text-center px-4 py-2 text-xs font-semibold rounded-xl
-                                   text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100/50
-                                   dark:text-emerald-400 dark:bg-emerald-900/20 dark:hover:bg-emerald-900/40 dark:border-emerald-800/30
-                                   transition-all duration-300 shadow-sm"
+						<MoreHorizRounded sx={{ fontSize: 20 }} />
+					</IconButton>
+					</CustomTooltip>
+
+					<Menu
+						anchorEl={menuAnchor}
+						open={Boolean(menuAnchor)}
+						onClose={closeMenu}
+						anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+						transformOrigin={{ vertical: "top", horizontal: "right" }}
+						slotProps={{
+							paper: {
+								sx: {
+									mt: 1,
+									minWidth: 180,
+									border: "1px solid var(--line)",
+									borderRadius: "12px",
+									backgroundColor: "var(--surface)",
+									backgroundImage: "none",
+									boxShadow: "0 16px 40px -12px rgba(0,0,0,0.35)",
+								},
+							},
+						}}
 					>
-						Edit
-					</Link>
-					<button
-						onClick={openDeleteModal}
-						className="flex-1 sm:flex-none w-auto sm:w-20 text-center px-4 py-2 text-xs font-semibold rounded-xl
-                                   text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-100/50
-                                   dark:text-rose-400 dark:bg-rose-900/20 dark:hover:bg-rose-900/40 dark:border-rose-800/30
-                                   transition-all duration-300 shadow-sm"
-					>
-						Delete
-					</button>
+						{links.map(({ label, href, icon }) => (
+							<MenuItem
+								key={label}
+								component={Link}
+								href={href}
+								onClick={closeMenu}
+								sx={menuItemSx}
+							>
+								<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>{icon}</ListItemIcon>
+								{label}
+							</MenuItem>
+						))}
+						<Divider sx={{ borderColor: "var(--line)" }} />
+						<MenuItem
+							onClick={() => {
+								closeMenu();
+								openDeleteModal();
+							}}
+							sx={{
+								...menuItemSx,
+								color: "var(--danger)",
+								"&:hover": {
+									backgroundColor: "color-mix(in srgb, var(--danger) 10%, transparent)",
+									color: "var(--danger)",
+								},
+							}}
+						>
+							<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+								<DeleteOutlineRounded sx={{ fontSize: 18 }} />
+							</ListItemIcon>
+							Delete
+						</MenuItem>
+					</Menu>
 				</div>
 			</div>
 		</li>

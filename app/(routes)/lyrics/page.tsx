@@ -13,10 +13,11 @@ export const metadata: Metadata = {
 
 const LyricsPage = () => {
   return (
-    <main className='container mx-auto px-4 py-4'>
-        <NavTags />
-        <p className='text-2xl font-semibold text-orange-400'>Lyrics Page under development</p>
-    </main>
+    <div className="flex min-h-[50vh] items-center justify-center">
+      <p className="text-sm uppercase tracking-[0.18em] text-muted">
+        Lyrics are being written
+      </p>
+    </div>
   )
 }
 

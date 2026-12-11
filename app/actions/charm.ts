@@ -47,3 +47,19 @@ export const deleteCharm = async (id: string) => {
   });
   return response.data;
 };
+
+export const getDeletedCharms = async () => {
+  const response = await apiRequest<{ success: boolean; data: Charm[] }>({
+    url: '/charm/deleted',
+    method: 'GET',
+  });
+  return response.data || [];
+};
+
+export const restoreCharm = async (id: string) => {
+  const response = await apiRequest<{ success: boolean; data: Charm }>({
+    url: `/charm/${id}/restore`,
+    method: 'PATCH',
+  });
+  return response.data;
+};

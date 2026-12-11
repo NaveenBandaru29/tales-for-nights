@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { RawFormData } from '@/app/types/Raw';
-import { createRaw, updateRaw, deleteRaw } from '@/app/actions/raw';
+import { createRaw, updateRaw, deleteRaw, restoreRaw } from '@/app/actions/raw';
 
 export const useCreateRawMutation = () => {
   const queryClient = useQueryClient();
@@ -33,6 +33,19 @@ export const useDeleteRawMutation = () => {
     onSuccess: (_, id) => {
       queryClient.invalidateQueries({ queryKey: ['raws'] });
       queryClient.invalidateQueries({ queryKey: ['raws', id] });
+      queryClient.invalidateQueries({ queryKey: ['raws', 'deleted'] });
+    },
+  });
+};
+
+export const useRestoreRawMutation = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) => restoreRaw(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['raws'] });
+      queryClient.invalidateQueries({ queryKey: ['raws', 'deleted'] });
     },
   });
 };

@@ -1,4 +1,5 @@
 import HeaderTitle from '@/app/components/common/HeaderTitle';
+import RawRecycleBin from '@/app/components/raw/RawRecycleBin';
 import { Metadata } from 'next';
 import dynamic from 'next/dynamic';
 
@@ -32,6 +33,7 @@ export default function RawPage() {
         title='RAW'
         subTitle='Unfiltered emotions, bitter truths, and sharp outbursts.'
         showAudioPlayer={false}
+        actions={<RawRecycleBin />}
       />
       <RawList />
     </div>

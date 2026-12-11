@@ -6,36 +6,34 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 
 const navLinks = [
-  { label: "Scars", path: "/", show: true },
-  { label: "Charm", path: "/charm", show: true, hot: true },
-  { label: "Venom ☠️", path: "/raw", show: true },
+  { label: "Tales", path: "/tales", show: true },
+  { label: "Charm", path: "/charm", show: true },
+  { label: "Venom", path: "/raw", show: true },
 ];
 
 const NavTags = () => {
   const pathname = usePathname();
+  const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
+
+  // The landing page has its own section cards.
+  if (pathname === "/") return null;
 
   return (
-    <div className="pb-6 pt-2 flex items-center justify-center md:justify-start space-x-2">
+    <div className="mb-6 flex items-center gap-1.5 overflow-x-auto pb-1 sm:hidden">
       {navLinks.map((link) => (
         link.show && (
           <Link
             key={link.path}
             href={link.path}
-            className="relative px-5 py-2.5 rounded-full text-sm sm:text-base font-medium transition-colors group"
+            className="relative shrink-0 rounded-full px-4 py-2 text-sm transition-colors duration-200"
           >
-            <span className={`relative z-10 flex items-center ${pathname === link.path ? "text-blue-600 dark:text-blue-400 font-semibold" : "text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white"}`}>
+            <span className={`relative z-10 ${isActive(link.path) ? "text-ink" : "text-muted"}`}>
               {link.label}
-              {link.hot && (
-                <span className="ml-2 flex size-2 relative">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75"></span>
-                  <span className="relative inline-flex size-2 rounded-full bg-red-500"></span>
-                </span>
-              )}
             </span>
-            {pathname === link.path && (
-              <motion.div
+            {isActive(link.path) && (
+              <motion.span
                 layoutId="navtags-active-pill"
-                className="absolute inset-0 bg-blue-50 dark:bg-blue-900/30 rounded-full shadow-sm"
+                className="absolute inset-0 rounded-full border border-line bg-surface-2"
                 transition={{ type: "spring", stiffness: 350, damping: 30 }}
               />
             )}

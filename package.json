@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -58,12 +58,12 @@
     "@tiptap/react": "^2.11.5",
     "@types/jsonwebtoken": "^9.0.9",
     "@vercel/speed-insights": "^1.2.0",
-    "axios": "^1.8.2",
+    "axios": "^1.22.0",
     "framer-motion": "^13.1.0",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.12.1",
+    "mongoose": "^9.13.4",
     "mui-tiptap": "^1.18.0",
-    "next": "^16.0.7",
+    "next": "^16.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-redux": "^9.2.0",
@@ -75,9 +75,13 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/react-select": "^5.0.0",
-    "eslint": "9.24.0",
-    "eslint-config-next": "15.2.4",
+    "baseline-browser-mapping": "^2.11.43",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^6.1.5"
   }
 }

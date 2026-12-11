@@ -1,8 +1,8 @@
 'use client'
 import React, { useState, useRef, useEffect } from 'react';
-import { PlayCircleRounded, PauseCircleRounded } from "@mui/icons-material";
-import { IconButton } from '@mui/material';
+import { PlayArrowRounded, PauseRounded } from "@mui/icons-material";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
+import Button from '@/app/components/ui/Button';
 
 interface AudioPlayerProps {
   source: string;
@@ -16,7 +16,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ source }) => {
     if (!audioRef.current) {
       audioRef.current = new Audio(source);
       audioRef.current.loop = true;
-      
+
       audioRef.current.play().catch(() => { });
     }
 
@@ -51,18 +51,23 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ source }) => {
   };
 
   return (
-    <div className="flex items-center gap-2 transition-colors duration-500">
-      <CustomTooltip title="Theme music">
-        <IconButton
+    <div className="flex items-center gap-2">
+      <CustomTooltip title={isPlaying ? 'Pause theme music' : 'Play theme music'}>
+        <Button
+          type="button"
           onClick={togglePlayPause}
-          className="transition-transform duration-300 transform hover:scale-105 active:scale-95"
+          aria-label={isPlaying ? 'Pause theme music' : 'Play theme music'}
+          variant="secondary"
+          size="sm"
+          className="h-10"
         >
           {isPlaying ? (
-            <PauseCircleRounded className='text-red-400' fontSize='large' />
+            <PauseRounded sx={{ fontSize: 18 }} />
           ) : (
-            <PlayCircleRounded className='text-green-500' fontSize='large' />
+            <PlayArrowRounded sx={{ fontSize: 18 }} />
           )}
-        </IconButton>
+          <span className="uppercase tracking-[0.14em]">Theme</span>
+        </Button>
       </CustomTooltip>
     </div>
   );

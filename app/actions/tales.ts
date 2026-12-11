@@ -47,3 +47,19 @@ export const deleteTale = async (id: string) => {
   });
   return response.data;
 };
+
+export const getDeletedTales = async () => {
+  const response = await apiRequest<{ success: boolean; data: Tale[] }>({
+    url: '/tales/deleted',
+    method: 'GET',
+  });
+  return response.data || [];
+};
+
+export const restoreTale = async (id: string) => {
+  const response = await apiRequest<ApiResponse<Tale>>({
+    url: `/tales/${id}/restore`,
+    method: 'PATCH',
+  });
+  return response.data;
+};

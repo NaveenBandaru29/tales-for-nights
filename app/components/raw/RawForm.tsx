@@ -5,10 +5,9 @@ import { useCreateRawMutation } from '@/app/hooks/mutations/useRawMutation';
 import { useState } from 'react';
 import { MultiValue } from "react-select"
 import SelectField from '../ui/SelectField';
+import Button from '../ui/Button';
 import { Loader } from '../ui/Loader';
 import { useCreateCharmMutation } from '@/app/hooks/mutations/useCharmMutation';
-import { Button } from '@mui/material';
-import { useTheme } from '@/app/context/ThemeContext';
 const CustomEditor = dynamic(() => import('../common/CustomEditor'), { ssr: false, loading: () => <Loader loadingText='Loading Editor...' /> })
 
 export interface Tag {
@@ -41,7 +40,7 @@ export default function RawForm({ handleFormClose, identifier }: RawFormPorps) {
 	const [selectedTags, setSelectedTags] = useState<MultiValue<Tag>>([])
 	const { mutateAsync: createRaw, isPending: isLoading } = useCreateRawMutation();
 	const { mutateAsync: createCharm, isPending: isAdding } = useCreateCharmMutation();
-	const { isDarkMode } = useTheme()
+
 	const handleTagsChange = (newValues: MultiValue<Tag>) => {
 		setSelectedTags(newValues)
 	}
@@ -71,13 +70,15 @@ export default function RawForm({ handleFormClose, identifier }: RawFormPorps) {
 	};
 
 	return (
-
 		<form
 			onSubmit={handleSubmit}
-			className={`space-y-6 max-w-full mx-auto p-8 rounded-xl shadow-lg transition-all hover:shadow-2xl mb-4
-            ${isDarkMode ? 'bg-gray-800 text-gray-100' : 'bg-white text-gray-900'}`}
+			className="surface mb-4 space-y-5 p-5 sm:p-8"
 		>
-			<div className="relative flex flex-col gap-4">
+			<p className="eyebrow">
+				{identifier === "RAW" ? "New raw" : "New charm"}
+			</p>
+
+			<div className="flex flex-col gap-4">
 				<CustomEditor
 					placeholder="Enter content..."
 					showPreview
@@ -94,28 +95,21 @@ export default function RawForm({ handleFormClose, identifier }: RawFormPorps) {
 				/>}
 			</div>
 
-			<div className="flex gap-3">
-				<button
+			<div className="flex gap-2 border-t border-line pt-5">
+				<Button
 					type="submit"
 					disabled={isLoading || isAdding || !content.trim()}
-					className="px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-200
-                               bg-blue-600 hover:bg-blue-700 text-white
-                               shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50
-                               disabled:opacity-50 disabled:cursor-not-allowed
-                               flex items-center gap-2"
+					variant="primary"
 				>
 					{(isLoading || isAdding) ? 'Adding...' : 'Add'}
-				</button>
-				<button
+				</Button>
+				<Button
 					type="button"
 					onClick={handleFormClose}
-					className="px-6 py-2.5 rounded-xl font-medium text-sm transition-all duration-200
-                               bg-gray-100 hover:bg-gray-200 text-gray-700
-                               dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-gray-200
-                               border border-gray-200 dark:border-slate-700"
+					variant="secondary"
 				>
 					Cancel
-				</button>
+				</Button>
 			</div>
 		</form>
 	);

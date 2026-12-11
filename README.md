@@ -34,17 +34,16 @@ The project also features a secure **Admin Dashboard**, allowing authorized user
 
 ## 🚀 Getting Started
 
-First, install the dependencies (we recommend using `pnpm`):
+First, install the dependencies:
 
 ```bash
-pnpm install
+npm install
 ```
 
 Then, run the development server:
 
 ```bash
-pnpm dev
-# or npm run dev, yarn dev, bun dev
+npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.

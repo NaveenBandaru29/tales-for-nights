@@ -4,87 +4,72 @@
 "use client";
 
 // Import necessary hooks and components
-import { useEffect, useState } from "react"; // React hooks for managing state and side effects
 import dynamic from "next/dynamic";
-import AuthGuard from "../components/auth/AuthGuard"; // Component that checks if user is authenticated and authorized as an admin
+import { useSelector } from "react-redux";
+import { RootState } from "../store";
+import AuthGuard from "../components/auth/AuthGuard"; // Component that checks if the user is authenticated and authorized as an admin
 import { useGetAllTalesQuery } from "../hooks/queries/useTalesQuery";
 import { useDeleteTaleMutation } from "../hooks/mutations/useTalesMutation";
 import { useGetRawsQuery } from "../hooks/queries/useRawQuery";
 import { useDeleteRawMutation } from "../hooks/mutations/useRawMutation";
-const DeleteModal = dynamic(() => import("../components/ui/DeleteModal")); // Modal component to confirm deletion
+import { useConfirm } from "../context/ConfirmProvider"; // Shared confirmation popup
 const AdminManageSection = dynamic(() => import("../components/admin/AdminManageSection")); // Section component to manage tales and raws
 
 export default function AdminPage() {
+  // A saved token is not proof of a session. Wait for /api/auth/me before
+  // fetching, so a visitor without a valid login sends no admin requests.
+  const verified = useSelector((state: RootState) => state.auth.verified);
+  const confirm = useConfirm();
+
   // Fetch tales data using the API query hook
-  const { data: tales, isLoading, isError, refetch } = useGetAllTalesQuery({ limit: 2, page: 1 });
+  const { data: tales, isLoading, isError } = useGetAllTalesQuery(
+    { limit: 2, page: 1 },
+    { enabled: verified }
+  );
 
   // Fetch raw data using the API query hook
-  const {
-    data: raws,
-    isLoading: israwLoading,
-    isError: isRawError,
-    refetch: rawRefetch,
-  } = useGetRawsQuery({ limit: 2, page: 1 });
+  const { data: raws, isLoading: israwLoading, isError: isRawError } = useGetRawsQuery(
+    { limit: 2, page: 1 },
+    { enabled: verified }
+  );
 
   // API mutation hooks for deleting a tale and raw
-  const { mutateAsync: deleteTale, isPending: isDeleting } = useDeleteTaleMutation();
-  const { mutateAsync: deleteRaw, isPending: isRawDeleing } = useDeleteRawMutation();
+  const { mutateAsync: deleteTale } = useDeleteTaleMutation();
+  const { mutateAsync: deleteRaw } = useDeleteRawMutation();
 
-  // State variables for managing the selected tale, raw, and modal visibility
-  const [selectedTale, setSelectedTale] = useState<string | null>(null); // Stores the ID of the selected tale to be deleted
-  const [selectedRaw, setSelectedRaw] = useState<string | null>(null); // Stores the ID of the selected raw to be deleted
-  const [showDeleteTaleModal, setShowDeleteTaleModal] = useState(false); // Controls visibility of the tale deletion confirmation modal
-  const [showDeleteRawModal, setShowDeleteRawModal] = useState(false); // Controls visibility of the raw deletion confirmation modal
-
-  // Refetch data when the component is mounted or when the dependency changes
-  useEffect(() => {
-    refetch(); // Refetch tales data
-    rawRefetch(); // Refetch raw data
-  }, [refetch, rawRefetch]);
-
-  // Handler to delete a selected tale
-  const handleTaleDelete = async () => {
-    if (selectedTale) {
-      try {
-        await deleteTale(selectedTale); // Call the deleteTale mutation
-        setShowDeleteTaleModal(false); // Close the deletion modal
-        setSelectedTale(null); // Clear the selected tale
-      } catch (error) {
-        console.error("Failed to delete tale:", error); // Log error if deletion fails
-      }
-    }
+  // Ask before deleting, then delete only if the user confirms.
+  const openDeleteTaleModal = async (id: string) => {
+    await confirm({
+      actionType: "delete",
+      title: "Delete this tale?",
+      description: "It will move to the recycle bin. You can restore it later.",
+      successMessage: "Tale deleted.",
+      onConfirm: () => deleteTale(id),
+    });
   };
 
-  // Handler to delete a selected raw item
-  const handleRawDelete = async () => {
-    if (selectedRaw) {
-      try {
-        await deleteRaw(selectedRaw); // Call the deleteRaw mutation
-        setShowDeleteRawModal(false); // Close the deletion modal
-        setSelectedRaw(null); // Clear the selected raw
-      } catch (error) {
-        console.error("Failed to delete RAW:", error); // Log error if deletion fails
-      }
-    }
-  };
-
-  // Open the tale deletion modal with the selected tale ID
-  const openDeleteTaleModal = (id: string) => {
-    setSelectedTale(id); // Set the selected tale ID
-    setShowDeleteTaleModal(true); // Show the modal
-  };
-
-  // Open the raw deletion modal with the selected raw ID
-  const openDeleteRawModal = (id: string) => {
-    setSelectedRaw(id); // Set the selected raw ID
-    setShowDeleteRawModal(true); // Show the modal
+  const openDeleteRawModal = async (id: string) => {
+    await confirm({
+      actionType: "delete",
+      title: "Delete this RAW?",
+      description: "It will move to the recycle bin. You can restore it later.",
+      successMessage: "RAW deleted.",
+      onConfirm: () => deleteRaw(id),
+    });
   };
 
   return (
     // AuthGuard ensures the page is accessible only to admin users
     <AuthGuard requireAdmin>
-      <div className="h-full container mx-auto">
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+      <div className="h-full">
+        <main className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
+          <header className="mb-12">
+            <p className="eyebrow">Admin</p>
+            <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Dashboard</h1>
+            <p className="mt-3 max-w-lg text-sm text-muted">
+              Manage the latest tales and charms, or add new ones.
+            </p>
+          </header>
           {/* AdminManageSection to display and manage tales */}
           <AdminManageSection
             isError={isError} // Show error if tales data fetching fails
@@ -92,9 +77,9 @@ export default function AdminPage() {
             isLoading={isLoading} // Show loading state while fetching data
             loadingText="Loading Tales..." // Loading message
             items={tales?.data} // Pass the tales data
-            openDeleteModal={(id) => openDeleteTaleModal(id)} // Function to open delete modal for a tale
+            openDeleteModal={(id) => void openDeleteTaleModal(id)} // Function to open delete popup for a tale
             manageItemsTitle="Tales" // Title for the section
-            seeMoreLink="/" // Link to view more tales
+            seeMoreLink="/tales" // Link to view more tales
           />
 
           {/* AdminManageSection to display and manage raws */}
@@ -104,33 +89,11 @@ export default function AdminPage() {
             isLoading={israwLoading} // Show loading state while fetching data
             loadingText="Loading Raws..." // Loading message
             items={raws?.data} // Pass the raws data
-            openDeleteModal={(id) => openDeleteRawModal(id)} // Function to open delete modal for a raw
+            openDeleteModal={(id) => void openDeleteRawModal(id)} // Function to open delete popup for a raw
             manageItemsTitle="Raws" // Title for the section
             seeMoreLink="/raw" // Link to view more raws
           />
         </main>
-
-        {/* Delete Confirmation Modal for tales */}
-        {showDeleteTaleModal && (
-          <DeleteModal
-            title="Confirm Delete" // Modal title
-            description="Are you sure you want to delete this tale? This action cannot be undone." // Description of the action
-            isDeleting={isDeleting} // Show loading state while deleting
-            onClose={() => setShowDeleteTaleModal(false)} // Close the modal
-            onDelete={handleTaleDelete} // Function to execute on deletion
-          />
-        )}
-
-        {/* Delete Confirmation Modal for raws */}
-        {showDeleteRawModal && (
-          <DeleteModal
-            title="Confirm Delete" // Modal title
-            description="Are you sure you want to delete this RAW? This action cannot be undone." // Description of the action
-            isDeleting={isRawDeleing} // Show loading state while deleting
-            onClose={() => setShowDeleteRawModal(false)} // Close the modal
-            onDelete={handleRawDelete} // Function to execute on deletion
-          />
-        )}
       </div>
     </AuthGuard>
   );

@@ -1,31 +1,28 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useHydrated } from '@/app/hooks/useHydrated';
 import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 import { useGetRawsQuery } from '@/app/hooks/queries/useRawQuery';
 import { useDeleteRawMutation, useUpdateRawMutation } from '@/app/hooks/mutations/useRawMutation';
 import SearchBar from "./SearchBar";
-import { Add, AddCircleRounded, RemoveCircleRounded } from "@mui/icons-material"
+import Button from '@/app/components/ui/Button';
+import { Add, RemoveCircleRounded } from "@mui/icons-material"
 import { PaginationParams, Raw } from "@/app/types/Raw";
-import { Loader, RawListSkeleton } from "../ui/Loader";
+import { RawListSkeleton } from "../ui/Loader";
+import { useConfirm } from '@/app/context/ConfirmProvider';
 import dynamic from "next/dynamic";
-import { IconButton } from '@mui/material';
-import CustomTooltip from '@/app/components/ui/CustomTooltip';
 const Paginator = dynamic(() => import('../ui/Paginator'), { ssr: false });
-const RawDelete = dynamic(() => import('../raw/RawDelete'), { ssr: false });
 const RawItem = dynamic(() => import('../raw/RawItem'), { ssr: false });
 const RawEditForm = dynamic(() => import('../raw/RawEditForm'), { ssr: false });
-const RawPin = dynamic(() => import('../raw/RawPin'), { ssr: false });
 const RawForm = dynamic(() => import('../raw/RawForm'), { ssr: false });
 
 export default function RawList() {
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-
   // Redux - Global state
-  const { user, isAuthenticated }: any = useSelector((state: RootState) => state.auth);
-  const isAdmin = mounted && isAuthenticated && user?.isAdmin;
+  const hydrated = useHydrated();
+  const { user, isAuthenticated, verified }: any = useSelector((state: RootState) => state.auth);
+  const isAdmin = hydrated && verified && isAuthenticated && user?.isAdmin;
 
   // Local state - Pagination & UI control
   const [searchParams, setSearchParams] = useState<PaginationParams>({
@@ -35,16 +32,17 @@ export default function RawList() {
   });
   const [addRaw, setAddRaw] = useState<boolean>(false);
 
-  // Local state - Modals / Item state
-  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
-  const [pinId, setPinId] = useState<string | null>(null);
+  // Local state - Item being edited
   const [edit, setEdit] = useState<string | null>(null);
+
+  // Confirmation popup for delete and pin actions
+  const confirm = useConfirm();
 
   // Data fetching
   const { data, isLoading, isFetching, isRefetching, error } = useGetRawsQuery(searchParams);
 
   // Mutations
-  const { mutateAsync: deleteRaw, isPending: isDeleting } = useDeleteRawMutation();
+  const { mutateAsync: deleteRaw } = useDeleteRawMutation();
   const { mutateAsync: updateRaw, isPending: isUpdating } = useUpdateRawMutation();
 
   // Derived data
@@ -88,78 +86,65 @@ export default function RawList() {
     setAddRaw(false);
   };
 
-  // Handle delete action with confirmation
-  const handleDelete = async (id: string) => {
-    if (deleteConfirm === id) {
-      try {
-        await deleteRaw(id);
-        setDeleteConfirm(null);
-      } catch (error) {
-        console.error("Failed to delete RAW:", error);
-      }
-    } else {
-      setDeleteConfirm(id);
-    }
+  // Delete runs only after the user confirms the popup.
+  const handleDelete = async (raw: Raw) => {
     setAddRaw(false);
+    await confirm({
+      actionType: "delete",
+      title: "Delete this RAW?",
+      description: "It will move to the recycle bin. You can restore it later.",
+      successMessage: "RAW deleted.",
+      onConfirm: () => deleteRaw(raw._id),
+    });
   };
 
-  // Handle pin toggle with confirmation
-  const handlePin = async (id: string, pinned: boolean, content: string, tags: string[]) => {
-    if (pinId === id) {
-      try {
-        await updateRaw({ id, rawData: { content, pinned, tags } });
-      } catch (err) {
-        console.error("Failed to update RAW:", err);
-      }
-      setPinId(null);
-    } else {
-      setPinId(id);
-    }
+  // Pin and unpin also ask first.
+  const handlePin = async (raw: Raw) => {
+    const pinned = !raw.pinned;
     setAddRaw(false);
+    await confirm({
+      actionType: pinned ? "pin" : "unpin",
+      title: pinned ? "Pin this RAW?" : "Unpin this RAW?",
+      successMessage: pinned ? "RAW pinned." : "Pin removed.",
+      onConfirm: () =>
+        updateRaw({ id: raw._id, rawData: { content: raw.content, pinned, tags: raw.tags } }),
+    });
   };
 
   // Handle edit click
   const handleEditClick = (id: string) => {
     setAddRaw(false);
     setEdit(id);
-    setDeleteConfirm(null);
-    setPinId(null)
   };
 
   // Handle delete click
-  const handleDeleteClick = (id: string) => {
-    setDeleteConfirm(id);
+  const handleDeleteClick = (raw: Raw) => {
     setAddRaw(false);
     setEdit(null);
-    setPinId(null)
+    void handleDelete(raw);
   };
 
   // Handle add toggle
   const handleAddClick = () => {
     setAddRaw((prev: boolean) => !prev);
-    setDeleteConfirm(null);
     setEdit(null);
-    setPinId(null)
   };
+
   // Handle pin click
-  const handlePinClick = (id: string) => {
-    setPinId(id)
-    setAddRaw(false)
-    setDeleteConfirm(null);
+  const handlePinClick = (raw: Raw) => {
+    setAddRaw(false);
     setEdit(null);
-  }
+    void handlePin(raw);
+  };
 
   return (
     <div className="mx-auto w-full">
-      <div className="mb-6 flex gap-2 sm:gap-4 items-center">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBar placeholder="Search by Content/Tags..." onSearch={handleSearch} />
         {isAdmin && (
-          <button
+          <Button
             onClick={handleAddClick}
-            className={`px-5 py-2.5 rounded-xl whitespace-nowrap font-semibold text-sm transition-all duration-300 flex items-center gap-2 shadow-lg cursor-pointer ${addRaw
-              ? 'bg-red-500 hover:bg-red-600 text-white shadow-red-500/30 hover:shadow-red-500/50'
-              : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-600/30 hover:shadow-blue-600/50'
-              }`}
+            variant={addRaw ? 'danger' : 'primary'}
           >
             {addRaw ? (
               <>
@@ -172,7 +157,7 @@ export default function RawList() {
                 Add Raw
               </>
             )}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -180,26 +165,20 @@ export default function RawList() {
 
       {(isLoading || isFetching || isRefetching) ? (<RawListSkeleton count={3} />)
         : error ? (
-          <div className="bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-100 p-6 rounded-lg shadow-md transition-colors duration-300">
-            Error loading RAWs. Please try again.
+          <div className="surface p-8 text-center">
+            <p className="font-display text-2xl text-ink">Failed to load RAWs.</p>
+            <p className="mt-2 text-sm text-muted">Please try again later.</p>
           </div>
         ) : raws.length === 0 ? (
-          <div className="text-center py-16 text-gray-500 dark:text-gray-400 transition-colors duration-300">
+          <div className="rounded-xl border border-dashed border-line px-6 py-16 text-center text-sm text-muted">
             {searchParams.query
               ? `No RAWs found matching "${searchParams.query}"`
               : "No RAWs available"}
           </div>
         ) : (
-          <div className="w-full flex gap-4 flex-col">
+          <div className="flex w-full flex-col gap-4">
             {raws.map((raw: Raw) => (
               <div key={raw._id} className="relative">
-                {deleteConfirm === raw._id && (
-                  <RawDelete
-                    handleCancel={() => setDeleteConfirm(null)}
-                    handleDelete={() => handleDelete(raw._id)}
-                    isDeleting={isDeleting}
-                  />
-                )}
                 {edit === raw._id && isAdmin && (
                   <RawEditForm
                     identifier="RAW"
@@ -209,16 +188,6 @@ export default function RawList() {
                     handleCancel={() => setEdit(null)}
                   />
                 )}
-                {
-                  pinId === raw._id && isAdmin && (
-                    <RawPin
-                      handleCancel={() => setPinId(null)}
-                      isPinning={isUpdating}
-                      handlePin={() => handlePin(raw._id, !raw.pinned, raw.content, raw.tags)}
-                      pinned={raw.pinned}
-                    />
-                  )
-                }
                 {edit !== raw._id && (
                   <RawItem
                     key={raw._id}
@@ -228,8 +197,8 @@ export default function RawList() {
                       isAdmin
                         ? () => handleEditClick(raw._id) : undefined
                     }
-                    onDelete={isAdmin ? () => handleDeleteClick(raw._id) : undefined}
-                    onPin={isAdmin ? () => handlePinClick(raw._id) : undefined}
+                    onDelete={isAdmin ? () => handleDeleteClick(raw) : undefined}
+                    onPin={isAdmin ? () => handlePinClick(raw) : undefined}
                   />)}
               </div>
             ))}
@@ -241,6 +210,7 @@ export default function RawList() {
             )}
           </div>
         )}
+
     </div>
   );
 }

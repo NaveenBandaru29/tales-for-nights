@@ -10,7 +10,7 @@ declare global {
     promise: Promise<Mongoose> | null;
   };
 }
-/* eslint-disable no-var */
+/* eslint-enable no-var */
 
 let cached = global.mongoose;
 
@@ -21,7 +21,6 @@ if (!cached) {
 async function connectToDatabase(): Promise<Mongoose> {
   // If a connection is already cached, return it immediately.
   if (cached.conn) {
-    console.log("Using cached database connection.");
     return cached.conn;
   }
 

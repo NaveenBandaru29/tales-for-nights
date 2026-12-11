@@ -1,11 +1,10 @@
-
 // components/auth/AuthProvider.tsx
 'use client';
 
 import axios from 'axios';
 import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
-import { setUser } from '../../store/slices/authSlice';
+import { logout, setUser } from '../../store/slices/authSlice';
 
 interface AuthProviderProps {
   children: React.ReactNode;
@@ -15,25 +14,25 @@ export default function AuthProvider({ children }: AuthProviderProps) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Check if user is already logged in (e.g., from a cookie)
-    const token = localStorage.getItem('token')
-    if(!token){
-      return 
-    }
+    const token = localStorage.getItem('token');
+    if (!token) return;
+
     const checkAuth = async () => {
       try {
-        const response = await axios.get('/api/auth/me',{
-          headers:{
-            Authorization:`Bearer ${token}`
-          }
+        const response = await axios.get('/api/auth/me', {
+          headers: { Authorization: `Bearer ${token}` },
         });
-        if (response?.data) {
-          if(response.data.id){
-            dispatch(setUser(response.data))
-          }
+        const user = response.data?.data;
+        if (user?.id) {
+          dispatch(setUser({ user, token }));
+        } else {
+          dispatch(logout());
         }
-      } catch (error) {
-        console.log('Auth check failed:', error);
+      } catch {
+        // The check failed: the token is stale, the server errored, or the
+        // network is down. Clear the session so the guard redirects instead of
+        // waiting forever, and the UI never shows actions the API refuses.
+        dispatch(logout());
       }
     };
 

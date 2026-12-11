@@ -1,11 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { PaginationParams } from '@/app/types';
-import { getAllTales, getTaleById } from '@/app/actions/tales';
+import { getAllTales, getTaleById, getDeletedTales } from '@/app/actions/tales';
 
-export const useGetAllTalesQuery = (params: PaginationParams) => {
+export const useGetAllTalesQuery = (
+  params: PaginationParams,
+  options?: { enabled?: boolean }
+) => {
   return useQuery({
     queryKey: ['tales', params],
     queryFn: () => getAllTales(params),
+    enabled: options?.enabled ?? true,
   });
 };
 
@@ -14,5 +18,13 @@ export const useGetTaleByIdQuery = (id: string, options?: { skip?: boolean }) =>
     queryKey: ['tales', id],
     queryFn: () => getTaleById(id),
     enabled: !!id && !options?.skip,
+  });
+};
+
+export const useGetDeletedTalesQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: ['tales', 'deleted'],
+    queryFn: () => getDeletedTales(),
+    enabled,
   });
 };

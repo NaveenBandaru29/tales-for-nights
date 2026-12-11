@@ -11,6 +11,9 @@ interface AuthState {
   user: User | null;
   token: string | null;
   isAuthenticated: boolean;
+  // True only after the server confirmed the saved token with /api/auth/me.
+  // Admin controls must wait for this, because localStorage alone can be stale.
+  verified: boolean;
   error: string | null;
 }
 
@@ -27,6 +30,7 @@ const loadAuthState = (): AuthState => {
           user,
           token,
           isAuthenticated: true,
+          verified: false,
           error: null,
         };
       } catch (error) {
@@ -42,6 +46,7 @@ const loadAuthState = (): AuthState => {
     user: null,
     token: null,
     isAuthenticated: false,
+    verified: false,
     error: null,
   };
 };
@@ -56,12 +61,14 @@ const authSlice = createSlice({
       state.user = payload.user;
       state.token = payload.token;
       state.isAuthenticated = true;
+      state.verified = true;
       state.error = null;
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
       state.isAuthenticated = false;
+      state.verified = false;
       
       // Clear localStorage
       if (typeof window !== 'undefined') {
@@ -76,4 +83,5 @@ const authSlice = createSlice({
 });
 
 export const { logout, clearError,setUser } = authSlice.actions;
+
 export default authSlice.reducer;
