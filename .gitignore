@@ -41,3 +41,5 @@ next-env.d.ts
 
 # freebuff
 *.freebuff
+# awesome design md
+/awesome-design-md
