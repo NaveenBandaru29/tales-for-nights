@@ -6,7 +6,7 @@ import { RootState } from '../../store';
 import { useGetDeletedCharmsQuery } from '@/app/hooks/queries/useCharmQuery';
 import { useRestoreCharmMutation } from '@/app/hooks/mutations/useCharmMutation';
 import { Charm } from '@/app/types/Charm';
-import { RecyclingRounded } from '@mui/icons-material';
+import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
@@ -43,7 +43,7 @@ export default function CharmRecycleBin() {
     <>
       <CustomTooltip title="Recycle bin">
         <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm">
-          <RecyclingRounded />
+          <Recycle size={18} />
         </IconButton>
       </CustomTooltip>
 

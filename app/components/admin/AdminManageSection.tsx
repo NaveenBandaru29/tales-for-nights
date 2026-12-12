@@ -2,7 +2,7 @@ import React from 'react';
 import AdminManageCard from './AdminManageCard';
 import { AdminManageSectionSkeleton } from '../ui/Loader';
 import Link from 'next/link';
-import { ArrowForwardRounded } from '@mui/icons-material';
+import { ArrowRight } from 'lucide-react';
 import LinkButton from '@/app/components/ui/LinkButton';
 
 interface AdminManageSectionProps {
@@ -58,7 +58,7 @@ const AdminManageSection = ({ isError, isLoading, errorText, loadingText, items,
 							className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-brass"
 						>
 							See All {manageItemsTitle}
-							<ArrowForwardRounded sx={{ height: "16px", width: "16px" }} />
+							<ArrowRight size={16} />
 						</Link>
 					</div>
 				</>

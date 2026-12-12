@@ -4,9 +4,10 @@ import { Raw } from "@/app/types/Raw";
 import { formatDate } from "@/app/utils/helpers";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
-import { EditOutlined, DeleteOutline, PushPinOutlined } from '@mui/icons-material';
+import { Pencil, Trash2, Pin } from 'lucide-react';
 import { motion } from "framer-motion";
 import IconButton from '@/app/components/ui/IconButton';
+import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
 interface RawItemProps {
   raw: Raw;
@@ -34,7 +35,7 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
         <div className="flex flex-wrap items-center gap-1.5">
           {raw.pinned && (
             <span className="chip text-brass">
-              <PushPinOutlined sx={{ fontSize: 13 }} />
+              <Pin size={13} />
               Pinned
             </span>
           )}
@@ -44,9 +45,12 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
             </span>
           ))}
         </div>
-        <span className="text-[11px] uppercase tracking-[0.14em] text-muted">
-          {formatDate(raw.createdAt)}
-        </span>
+        <div className="flex items-center justify-between gap-3 sm:justify-end">
+          <span className="text-[11px] uppercase tracking-[0.14em] text-muted">
+            {formatDate(raw.createdAt)}
+          </span>
+          <QuoteCardButton content={raw.content} html fileName="quote-card" />
+        </div>
       </div>
 
       {isAdmin && (
@@ -59,7 +63,7 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onEdit(); }}
                 size="sm" variant="outline"
               >
-                <EditOutlined sx={{ fontSize: 16 }} />
+                <Pencil size={16} />
               </IconButton>
             </CustomTooltip>
           )}
@@ -71,7 +75,7 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(); }}
                 size="sm" variant="outline-danger"
               >
-                <DeleteOutline sx={{ fontSize: 16 }} />
+                <Trash2 size={16} />
               </IconButton>
             </CustomTooltip>
           )}
@@ -83,7 +87,7 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPin(); }}
                 size="sm" variant={raw.pinned ? "brass" : "outline"}
               >
-                <PushPinOutlined sx={{ fontSize: 16 }} />
+                <Pin size={16} />
               </IconButton>
             </CustomTooltip>
           )}

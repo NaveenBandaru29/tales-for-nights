@@ -12,7 +12,7 @@ const Paginator = dynamic(() => import('../ui/Paginator'), { ssr: false });
 const RawItem = dynamic(() => import('../raw/RawItem'), { ssr: false });
 const RawEditForm = dynamic(() => import('../raw/RawEditForm'), { ssr: false });
 const RawForm = dynamic(() => import('../raw/RawForm'), { ssr: false });
-import { Add, Close } from '@mui/icons-material';
+import { Plus, X } from 'lucide-react';
 import Button from '@/app/components/ui/Button';
 import { useConfirm } from '@/app/context/ConfirmProvider';
 
@@ -140,12 +140,12 @@ const CharmList = () => {
                     >
                         {addCharm ? (
                             <>
-                                <Close fontSize="small" />
+                                <X size={18} />
                                 Cancel
                             </>
                         ) : (
                             <>
-                                <Add fontSize="small" />
+                                <Plus size={18} />
                                 Add Charm
                             </>
                         )}

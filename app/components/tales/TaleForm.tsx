@@ -9,7 +9,7 @@ import { Loader } from '../ui/Loader';
 import { MultiValue } from 'react-select';
 import SelectField from '../ui/SelectField';
 import CustomEditor from '../common/CustomEditor';
-import { ArrowBackRounded } from '@mui/icons-material';
+import { ArrowLeft } from 'lucide-react';
 import Button from '../ui/Button';
 
 interface TaleFormProps {
@@ -172,7 +172,7 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
           variant="ghost"
           className="-ml-2.5"
         >
-          <ArrowBackRounded sx={{ fontSize: 18 }} />
+          <ArrowLeft size={18} />
           Cancel
         </Button>
         <p className="eyebrow">

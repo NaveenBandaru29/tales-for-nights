@@ -6,7 +6,7 @@ import { RootState } from '../../store';
 import { useGetDeletedRawsQuery } from '@/app/hooks/queries/useRawQuery';
 import { useRestoreRawMutation } from '@/app/hooks/mutations/useRawMutation';
 import { Raw } from '@/app/types/Raw';
-import { RecyclingRounded } from '@mui/icons-material';
+import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
@@ -43,7 +43,7 @@ export default function RawRecycleBin() {
     <>
       <CustomTooltip title="Recycle bin">
         <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm">
-          <RecyclingRounded />
+          <Recycle size={18} />
         </IconButton>
       </CustomTooltip>
 
