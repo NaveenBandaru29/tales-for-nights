@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { useGetDeletedTalesQuery } from '@/app/hooks/queries/useTalesQuery';
 import { useRestoreTaleMutation } from '@/app/hooks/mutations/useTalesMutation';
-import { RecyclingRounded } from '@mui/icons-material';
+import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
@@ -47,7 +47,7 @@ export default function TalesRecycleBin() {
     <>
       <CustomTooltip title="Recycle bin">
         <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm">
-          <RecyclingRounded />
+          <Recycle size={18} />
         </IconButton>
       </CustomTooltip>
 

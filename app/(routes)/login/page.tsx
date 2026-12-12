@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import { RootState } from '@/app/store';
 import dynamic from 'next/dynamic';
 import LazyLoader from '@/app/components/ui/Loader';
-import { ArrowBackRounded } from '@mui/icons-material';
+import { ArrowLeft } from 'lucide-react';
 import LinkButton from '@/app/components/ui/LinkButton';
 
 const LoginForm = dynamic(() => import('@/app/components/auth/LoginForm'), { ssr: false, loading: () => <LazyLoader /> });
@@ -38,7 +38,7 @@ export default function LoginPage() {
 
       <div className="mt-6 flex justify-center">
         <LinkButton href="/" variant="ghost">
-          <ArrowBackRounded sx={{ fontSize: 18 }} />
+          <ArrowLeft size={18} />
           Return to homepage
         </LinkButton>
       </div>

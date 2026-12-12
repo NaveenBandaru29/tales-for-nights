@@ -6,7 +6,7 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 import Link from "next/link";
 import LinkButton from "@/app/components/ui/LinkButton";
-import { ChevronLeft, ChevronRight, ArrowBackRounded, EditOutlined } from "@mui/icons-material";
+import { ChevronLeft, ChevronRight, ArrowLeft, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { TaleDetailSkeleton } from "../ui/Loader";
 import { formatDate } from "@/app/utils/helpers";
@@ -14,6 +14,7 @@ import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { motion } from "framer-motion";
 import IconButton from '@/app/components/ui/IconButton';
+import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
 interface TaleDetailProps {
   id: string;
@@ -44,7 +45,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
         <p className="font-display text-2xl text-ink">Failed to load the tale.</p>
         <p className="mt-2 text-sm text-muted">Please try again later.</p>
         <LinkButton href="/tales" variant="secondary" className="mt-6">
-          <ArrowBackRounded sx={{ fontSize: 18 }} /> Back to all tales
+          <ArrowLeft size={18} /> Back to all tales
         </LinkButton>
       </div>
     );
@@ -55,7 +56,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
       <div className="mx-auto my-16 max-w-3xl px-4 text-center">
         <p className="font-display text-3xl text-ink">Tale not found.</p>
         <LinkButton href="/tales" variant="secondary" className="mt-6">
-          <ArrowBackRounded sx={{ fontSize: 18 }} /> Back to all tales
+          <ArrowLeft size={18} /> Back to all tales
         </LinkButton>
       </div>
     );
@@ -79,7 +80,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
               aria-label="Previous tale"
               variant="outline" className="pointer-events-auto"
             >
-              <ChevronLeft fontSize="small" />
+              <ChevronLeft size={18} />
             </IconButton>
           </CustomTooltip>
         </div>
@@ -94,7 +95,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
               aria-label="Next tale"
               variant="outline" className="pointer-events-auto"
             >
-              <ChevronRight fontSize="small" />
+              <ChevronRight size={18} />
             </IconButton>
           </CustomTooltip>
         </div>
@@ -113,7 +114,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
             href="/tales"
             className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink"
           >
-            <ArrowBackRounded sx={{ fontSize: 16 }} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
+            <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
             All tales
           </Link>
 
@@ -158,7 +159,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
                 onClick={() => navigateToTaleById(prevTale._id)}
                 className="group flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:bg-surface-2"
               >
-                <ChevronLeft sx={{ fontSize: 18 }} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
+                <ChevronLeft size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[10px] uppercase tracking-[0.16em] text-muted">Previous</span>
                   <span className="mt-1 truncate text-sm text-ink transition-colors group-hover:text-brass">
@@ -180,7 +181,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
                     {nextTale.title || "Next Tale"}
                   </span>
                 </span>
-                <ChevronRight sx={{ fontSize: 18 }} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
+                <ChevronRight size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
               </button>
             ) : <div />}
           </div>
@@ -189,19 +190,28 @@ export default function TaleDetail({ id }: TaleDetailProps) {
         {/* Footer actions */}
         <footer className="flex flex-col items-stretch gap-3 border-t border-line bg-surface-2 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-10">
           <LinkButton href="/tales" variant="secondary">
-            <ArrowBackRounded
-              sx={{ fontSize: 18 }}
+            <ArrowLeft
+              size={18}
               className="transition-transform duration-200 group-hover:-translate-x-0.5"
             />
             Back to all tales
           </LinkButton>
 
-          {isAdmin && (
-            <LinkButton href={`/admin/edit/${tale._id}`} variant="primary">
-              <EditOutlined sx={{ fontSize: 18 }} />
-              Edit tale
-            </LinkButton>
-          )}
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <QuoteCardButton
+              variant="button"
+              content={tale.description || tale.content}
+              html={!tale.description}
+              title={tale.title}
+            />
+
+            {isAdmin && (
+              <LinkButton href={`/admin/edit/${tale._id}`} variant="primary">
+                <Pencil size={18} />
+                Edit tale
+              </LinkButton>
+            )}
+          </div>
         </footer>
       </motion.article>
     </div>

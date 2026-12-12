@@ -4,7 +4,7 @@ import { Dialog } from '@mui/material';
 import SlideUpTransition from './SlideUpTransition';
 import Button from './Button';
 import IconButton from './IconButton';
-import RestoreRoundedIcon from '@mui/icons-material/RestoreRounded';
+import { RotateCcw } from 'lucide-react';
 import CustomTooltip from './CustomTooltip';
 
 interface RecycleBinDialogProps<T> {
@@ -65,7 +65,7 @@ export default function RecycleBinDialog<T>({
                     onClick={() => onRestore(item)}
                     disabled={isRestoring}
                   >
-                    <RestoreRoundedIcon className="text-muted" />
+                    <RotateCcw size={18} className="text-muted" />
                   </IconButton>
                 </CustomTooltip>
               </div>

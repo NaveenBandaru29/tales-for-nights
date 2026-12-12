@@ -8,7 +8,7 @@ import { useGetRawsQuery } from '@/app/hooks/queries/useRawQuery';
 import { useDeleteRawMutation, useUpdateRawMutation } from '@/app/hooks/mutations/useRawMutation';
 import SearchBar from "./SearchBar";
 import Button from '@/app/components/ui/Button';
-import { Add, RemoveCircleRounded } from "@mui/icons-material"
+import { Plus, CircleMinus } from "lucide-react"
 import { PaginationParams, Raw } from "@/app/types/Raw";
 import { RawListSkeleton } from "../ui/Loader";
 import { useConfirm } from '@/app/context/ConfirmProvider';
@@ -148,12 +148,12 @@ export default function RawList() {
           >
             {addRaw ? (
               <>
-                <RemoveCircleRounded fontSize="small" />
+                <CircleMinus size={18} />
                 Cancel
               </>
             ) : (
               <>
-                <Add fontSize="small" />
+                <Plus size={18} />
                 Add Raw
               </>
             )}

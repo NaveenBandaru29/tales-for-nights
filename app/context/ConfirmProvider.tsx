@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircleOutlineRounded } from '@mui/icons-material';
+import { CircleCheck } from 'lucide-react';
 import ConfirmDialog, { type ConfirmActionType } from '@/app/components/ui/ConfirmDialog';
 
 export interface ConfirmOptions {
@@ -123,7 +123,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink shadow-lg shadow-black/10"
             >
-              <CheckCircleOutlineRounded sx={{ fontSize: 18 }} className="text-success" />
+              <CircleCheck size={18} className="text-success" />
               {toast.message}
             </motion.div>
           )}

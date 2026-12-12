@@ -5,7 +5,7 @@ import { Tale } from '../../types';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
-import { EditOutlined, DeleteOutline } from '@mui/icons-material';
+import { Pencil, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import IconButton from '@/app/components/ui/IconButton';
 
@@ -69,7 +69,7 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onEdit(); }}
                 size="sm" variant="outline"
               >
-                <EditOutlined sx={{ fontSize: 16 }} />
+                <Pencil size={16} />
               </IconButton>
             </CustomTooltip>
           )}
@@ -82,7 +82,7 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(); }}
                 size="sm" variant="outline-danger"
               >
-                <DeleteOutline sx={{ fontSize: 16 }} />
+                <Trash2 size={16} />
               </IconButton>
             </CustomTooltip>
           )}

@@ -5,7 +5,7 @@ import { logout } from '../../store/slices/authSlice';
 import { useRouter } from 'next/navigation';
 import { ListItemIcon, MenuItem } from '@mui/material';
 import Button from '@/app/components/ui/Button';
-import LogoutIcon from '@mui/icons-material/Logout';
+import { LogOut } from 'lucide-react';
 
 interface LogoutButtonProps {
 	/** `menu-item` renders a row inside a menu; the default renders a full-width button. */
@@ -36,7 +36,7 @@ export default function LogoutButton({ variant = 'button', onDone }: LogoutButto
 				}}
 			>
 				<ListItemIcon sx={{ minWidth: 0, color: 'inherit' }}>
-					<LogoutIcon sx={{ fontSize: 18 }} />
+					<LogOut size={18} />
 				</ListItemIcon>
 				Logout
 			</MenuItem>
@@ -49,7 +49,7 @@ export default function LogoutButton({ variant = 'button', onDone }: LogoutButto
 			className="w-full"
 			onClick={handleLogout}
 		>
-			<LogoutIcon sx={{ fontSize: 18 }} />
+			<LogOut size={18} />
 			Logout
 		</Button>
 	);

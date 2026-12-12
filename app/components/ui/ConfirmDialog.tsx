@@ -1,19 +1,19 @@
 'use client';
 
-import { useEffect, useId, useRef, type ComponentType } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import type { SvgIconProps } from '@mui/material/SvgIcon';
 import {
-  ArchiveOutlined,
-  DeleteOutlineRounded,
-  ErrorOutlineRounded,
-  HelpOutlineRounded,
-  PushPinOutlined,
-  RemoveCircleOutlineRounded,
-  RestoreFromTrashRounded,
-  UnarchiveOutlined,
-} from '@mui/icons-material';
+  Archive,
+  Trash2,
+  CircleAlert,
+  CircleHelp,
+  Pin,
+  CircleMinus,
+  RotateCcw,
+  ArchiveRestore,
+  type LucideIcon,
+} from 'lucide-react';
 import Button from './Button';
 
 export type ConfirmActionType =
@@ -33,7 +33,7 @@ interface ActionPreset {
   description: string;
   confirmText: string;
   tone: ConfirmTone;
-  Icon: ComponentType<SvgIconProps>;
+  Icon: LucideIcon;
 }
 
 // One place for words, icon and colour of each action. Add a new action type
@@ -44,56 +44,56 @@ const PRESETS: Record<ConfirmActionType, ActionPreset> = {
     description: 'It will move to the recycle bin. You can restore it later.',
     confirmText: 'Delete',
     tone: 'danger',
-    Icon: DeleteOutlineRounded,
+    Icon: Trash2,
   },
   remove: {
     title: 'Remove this item?',
     description: 'It will be taken off this list.',
     confirmText: 'Remove',
     tone: 'danger',
-    Icon: RemoveCircleOutlineRounded,
+    Icon: CircleMinus,
   },
   restore: {
     title: 'Restore this item?',
     description: 'It will return to the active list.',
     confirmText: 'Restore',
     tone: 'success',
-    Icon: RestoreFromTrashRounded,
+    Icon: RotateCcw,
   },
   pin: {
     title: 'Pin this item?',
     description: 'Pinned items sit at the top of the list.',
     confirmText: 'Pin',
     tone: 'info',
-    Icon: PushPinOutlined,
+    Icon: Pin,
   },
   unpin: {
     title: 'Remove this pin?',
     description: 'The item goes back to its usual place in the list.',
     confirmText: 'Unpin',
     tone: 'neutral',
-    Icon: PushPinOutlined,
+    Icon: Pin,
   },
   archive: {
     title: 'Archive this item?',
     description: 'It will move to the archive. You can unarchive it later.',
     confirmText: 'Archive',
     tone: 'info',
-    Icon: ArchiveOutlined,
+    Icon: Archive,
   },
   unarchive: {
     title: 'Unarchive this item?',
     description: 'It will return to the active list.',
     confirmText: 'Unarchive',
     tone: 'success',
-    Icon: UnarchiveOutlined,
+    Icon: ArchiveRestore,
   },
   custom: {
     title: 'Are you sure?',
     description: 'Please confirm this action.',
     confirmText: 'Confirm',
     tone: 'neutral',
-    Icon: HelpOutlineRounded,
+    Icon: CircleHelp,
   },
 };
 
@@ -211,7 +211,7 @@ export default function ConfirmDialog({
                 className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${TONE_ICON[tone]}`}
                 aria-hidden="true"
               >
-                <Icon sx={{ fontSize: 22 }} />
+                <Icon size={22} />
               </span>
               <div className="min-w-0 pt-0.5">
                 <h2 id={titleId} className="font-display text-xl leading-snug text-ink">
@@ -228,7 +228,7 @@ export default function ConfirmDialog({
                 role="alert"
                 className="mt-5 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-xs leading-relaxed text-danger"
               >
-                <ErrorOutlineRounded sx={{ fontSize: 16 }} className="mt-px shrink-0" />
+                <CircleAlert size={16} className="mt-px shrink-0" />
                 <span className="min-w-0 break-words">{errorMessage}</span>
               </div>
             )}

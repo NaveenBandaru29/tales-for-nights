@@ -10,17 +10,16 @@ import LogoutButton from "../auth/LoginButton";
 import Image from "next/image";
 import { Divider, Menu } from "@mui/material";
 import IconButton from "@/app/components/ui/IconButton";
-import { CloseRounded, MenuRounded } from "@mui/icons-material";
+import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import CustomTooltip from "@/app/components/ui/CustomTooltip";
-import DashboardIcon from "@mui/icons-material/Dashboard";
-import ExpandMoreRounded from "@mui/icons-material/ExpandMoreRounded";
 import { AnimatePresence, motion } from "framer-motion";
 
 const navLinks = [
 	{ label: "Tales", path: "/tales" },
 	{ label: "Charm", path: "/charm" },
 	{ label: "Venom", path: "/raw" },
+	{ label: "About", path: "/about" },
 ];
 
 const avatarClass = "grid shrink-0 place-items-center rounded-full bg-brass-soft font-semibold uppercase leading-none text-brass";
@@ -141,7 +140,7 @@ export default function Navbar() {
 								: "border-line text-muted hover:border-ink/25 hover:text-ink"
 								}`}
 						>
-							<DashboardIcon sx={{ fontSize: 16 }} />
+							<LayoutDashboard size={16} />
 							<span className="hidden lg:inline">Dashboard</span>
 						</Link>
 					)}
@@ -164,8 +163,8 @@ export default function Navbar() {
 								>
 									<UserAvatar initial={userInitial} />
 									<span className="hidden max-w-[8rem] truncate text-xs font-medium text-ink lg:block">{username}</span>
-									<ExpandMoreRounded
-										sx={{ fontSize: 18 }}
+									<ChevronDown
+										size={18}
 										className={`text-muted transition-transform duration-200 ${userMenuAnchor ? "rotate-180" : ""}`}
 									/>
 								</button>
@@ -213,7 +212,7 @@ export default function Navbar() {
 					<ThemeToggle />
 					<CustomTooltip title="Toggle navigation menu">
 						<IconButton onClick={toggleMenu} aria-label="Toggle navigation menu" variant="ghost">
-							{isMenuOpen ? <CloseRounded /> : <MenuRounded />}
+							{isMenuOpen ? <X size={18} /> : <MenuIcon size={18} />}
 						</IconButton>
 					</CustomTooltip>
 				</div>
@@ -243,7 +242,7 @@ export default function Navbar() {
 								<span className="eyebrow">Menu</span>
 								<CustomTooltip title="Close menu">
 									<IconButton onClick={toggleMenu} size="sm" variant="ghost" aria-label="Close menu">
-										<CloseRounded />
+										<X size={18} />
 									</IconButton>
 								</CustomTooltip>
 							</div>

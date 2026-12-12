@@ -1,6 +1,6 @@
 'use client'
 import React, { useState, useRef, useEffect } from 'react';
-import { PlayArrowRounded, PauseRounded } from "@mui/icons-material";
+import { Play, Pause } from "lucide-react";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import Button from '@/app/components/ui/Button';
 
@@ -62,9 +62,9 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ source }) => {
           className="h-10"
         >
           {isPlaying ? (
-            <PauseRounded sx={{ fontSize: 18 }} />
+            <Pause size={18} />
           ) : (
-            <PlayArrowRounded sx={{ fontSize: 18 }} />
+            <Play size={18} />
           )}
           <span className="uppercase tracking-[0.14em]">Theme</span>
         </Button>

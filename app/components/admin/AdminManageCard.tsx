@@ -7,12 +7,7 @@ import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import { Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import IconButton from "@/app/components/ui/IconButton";
 import CustomTooltip from "@/app/components/ui/CustomTooltip";
-import {
-	DeleteOutlineRounded,
-	EditOutlined,
-	MoreHorizRounded,
-	VisibilityOutlined,
-} from "@mui/icons-material";
+import { Trash2, Pencil, Ellipsis, Eye } from "lucide-react";
 
 interface AdminManageCardProps {
 	item: any;
@@ -33,8 +28,8 @@ const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
 	const closeMenu = () => setMenuAnchor(null);
 
 	const links = [
-		{ label: "View", href: isTale ? `/tales/${item._id}` : "/raw", icon: <VisibilityOutlined sx={{ fontSize: 18 }} /> },
-		{ label: "Edit", href: isTale ? `/admin/edit/${item._id}` : "/raw", icon: <EditOutlined sx={{ fontSize: 18 }} /> },
+		{ label: "View", href: isTale ? `/tales/${item._id}` : "/raw", icon: <Eye size={18} /> },
+		{ label: "Edit", href: isTale ? `/admin/edit/${item._id}` : "/raw", icon: <Pencil size={18} /> },
 	];
 
 	return (
@@ -73,7 +68,7 @@ const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
 						aria-haspopup="menu"
 						aria-expanded={Boolean(menuAnchor)}
 					>
-						<MoreHorizRounded sx={{ fontSize: 20 }} />
+						<Ellipsis size={20} />
 					</IconButton>
 					</CustomTooltip>
 
@@ -125,7 +120,7 @@ const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
 							}}
 						>
 							<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-								<DeleteOutlineRounded sx={{ fontSize: 18 }} />
+								<Trash2 size={18} />
 							</ListItemIcon>
 							Delete
 						</MenuItem>

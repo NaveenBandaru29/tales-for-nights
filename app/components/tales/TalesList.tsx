@@ -11,7 +11,7 @@ import { PaginationParams, Tale } from '@/app/types';
 import { TalesListSkeleton } from '../ui/Loader';
 import Paginator from '../ui/Paginator';
 import { motion } from 'framer-motion';
-import { AutoStoriesOutlined } from '@mui/icons-material';
+import { BookOpen } from 'lucide-react';
 import LinkButton from '@/app/components/ui/LinkButton';
 import { useHydrated } from '@/app/hooks/useHydrated';
 import { useConfirm } from '@/app/context/ConfirmProvider';
@@ -105,7 +105,7 @@ export default function TalesList() {
           animate={{ opacity: 1, scale: 1 }}
           className="rounded-xl border border-dashed border-line px-6 py-20 text-center"
         >
-          <AutoStoriesOutlined sx={{ fontSize: 36 }} className="text-muted" />
+          <BookOpen size={36} className="text-muted" />
           <p className="mt-4 font-display text-2xl text-ink">No tales found</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
             It looks quiet here. Check back soon for new stories.
