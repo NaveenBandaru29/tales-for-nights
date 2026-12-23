@@ -116,6 +116,7 @@ const CustomEditor = ({
     const theme = useMemo(
         () =>
             createTheme({
+                motion: { reducedMotion: "system" },
                 palette: {
                     mode: isDarkMode ? "dark" : "light",
                     primary: {

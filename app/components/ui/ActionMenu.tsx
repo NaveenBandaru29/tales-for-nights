@@ -6,6 +6,7 @@ import { Divider, ListItemIcon, Menu, MenuItem } from '@mui/material';
 import { Ellipsis } from 'lucide-react';
 import CustomTooltip from './CustomTooltip';
 import IconButton from './IconButton';
+import { MenuTransition } from './ScaleTransition';
 
 export interface MenuAction {
   label: string;
@@ -66,6 +67,7 @@ export default function ActionMenu({ label, actions }: ActionMenuProps) {
         anchorEl={anchor}
         open={Boolean(anchor)}
         onClose={close}
+        slots={{ transition: MenuTransition }}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
         transformOrigin={{ vertical: 'top', horizontal: 'right' }}
         slotProps={{

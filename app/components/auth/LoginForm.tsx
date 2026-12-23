@@ -16,6 +16,7 @@ export default function LoginForm() {
   const [password, setPassword] = useState('');
   const { mutate: login, isPending: isLoading } = useLoginMutation();
   const [error, setError] = useState("")
+  const [failures, setFailures] = useState(0);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const justRegistered = useSearchParams().get('registered') === '1';
@@ -38,6 +39,7 @@ export default function LoginForm() {
       onError: (error) => {
         console.log('Login failed:', error?.message);
         setError(error?.message || "Login Failed. Please try again")
+        setFailures((count) => count + 1);
       }
     });
 
@@ -58,8 +60,10 @@ export default function LoginForm() {
 
       {error && (
         <div
+          // A new box for each miss, so it moves and is read out again.
+          key={failures}
           role="alert"
-          className="mb-6 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-center text-sm text-danger"
+          className="t-shake mb-6 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-center text-sm text-danger"
         >
           {(error) || "Login failed"}
         </div>

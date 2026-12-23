@@ -4,7 +4,7 @@ import { useId } from 'react';
 import { Dialog, type DialogProps } from '@mui/material';
 import { X } from 'lucide-react';
 import IconButton from './IconButton';
-import SlideUpTransition from './SlideUpTransition';
+import { DialogTransition } from './ScaleTransition';
 
 export interface AppDialogProps {
   open: boolean;
@@ -55,7 +55,7 @@ export default function AppDialog({
     <Dialog
       open={open}
       onClose={handleClose}
-      slots={{ transition: SlideUpTransition }}
+      slots={{ transition: DialogTransition }}
       slotProps={{
         paper: {
           role,
@@ -65,7 +65,7 @@ export default function AppDialog({
           sx: { border: '1px solid var(--line)' },
         },
       }}
-      // No second click on a button while the dialog slides away.
+      // No second click on a button while the dialog closes.
       sx={open ? undefined : { pointerEvents: 'none' }}
       fullWidth
       maxWidth={maxWidth}

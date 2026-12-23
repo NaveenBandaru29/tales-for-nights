@@ -25,7 +25,7 @@ export async function generateMetadata({ searchParams }: PiecesPageProps): Promi
 
 const CharmPage = ({ searchParams }: PiecesPageProps) => {
   return (
-    <div className="relative w-full transition-all duration-300">
+    <div className="relative w-full">
       {/* <div className='flex gap-4 justify-between items-center mb-2 md:mb-4'>
         <div className='flex flex-col'>
           <h1 className="text-3xl font-extrabold tracking-tight dark:text-gray-100">Charm</h1>

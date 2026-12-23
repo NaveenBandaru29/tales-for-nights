@@ -146,8 +146,9 @@ const AdminManageSection = ({
 				) : items.length > 0 ? (
 					<>
 						<ul
+							key={kind}
 							aria-busy={isStale}
-							className={`overflow-hidden rounded-xl border border-line bg-surface transition-opacity ${isStale ? 'opacity-60' : ''}`}
+							className={`t-reveal overflow-hidden rounded-xl border border-line bg-surface transition-opacity ${isStale ? 'opacity-60' : ''}`}
 						>
 							{items.map((item) => (
 								<AdminManageCard

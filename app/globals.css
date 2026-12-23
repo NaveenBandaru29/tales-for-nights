@@ -54,6 +54,21 @@
   --radius-field: 8px;
   --radius-card: 12px;
   --radius-modal: 16px;
+
+  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Motion, from transitions.dev. Something that opens takes 250 ms, something
+   that closes 150 ms. */
+:root {
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --press-hover-in: 120ms;
+  --press-hover-out: 200ms;
+  --press-dur: 80ms;
+  --shake-distance: 6px;
+  --shake-overshoot: 4px;
+  --reveal-dur: 400ms;
 }
 
 /* Base */
@@ -153,7 +168,9 @@ h3 {
   }
 
   .btn-primary:hover {
-    opacity: 0.9;
+    @media (hover: hover) {
+      opacity: 0.9;
+    }
   }
 
   .btn-secondary {
@@ -163,7 +180,9 @@ h3 {
   }
 
   .btn-secondary:hover {
-    background-color: var(--surface-2);
+    @media (hover: hover) {
+      background-color: var(--surface-2);
+    }
   }
 
   .btn-ghost {
@@ -172,8 +191,10 @@ h3 {
   }
 
   .btn-ghost:hover {
-    color: var(--ink);
-    background-color: var(--surface-2);
+    @media (hover: hover) {
+      color: var(--ink);
+      background-color: var(--surface-2);
+    }
   }
 
   .btn-danger {
@@ -189,7 +210,9 @@ h3 {
   }
 
   .btn-danger-outline:hover {
-    background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+    @media (hover: hover) {
+      background-color: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
   }
 
   .field {
@@ -288,6 +311,89 @@ h3 {
   .rise {
     animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+
+  /* A button dips under the finger. Its colour comes in faster than it leaves. */
+  .t-press {
+    transition-property: scale, background-color, border-color, color, opacity;
+    transition-duration: var(--duration-quick), var(--press-hover-out);
+    transition-timing-function: var(--ease-smooth-out), ease;
+  }
+
+  .t-press:hover {
+    transition-duration: var(--duration-quick), var(--press-hover-in);
+  }
+
+  .t-press:active {
+    scale: 0.97;
+    transition-duration: var(--press-dur), var(--press-hover-in);
+  }
+
+  .t-press--icon:active {
+    scale: 0.95;
+  }
+
+  /* Two icons in one place, one of them hidden. */
+  .t-icon-swap {
+    position: relative;
+    display: inline-grid;
+  }
+
+  .t-icon-swap .t-icon {
+    grid-area: 1 / 1;
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.25);
+    transition:
+      opacity var(--duration-fast) ease-in-out,
+      filter var(--duration-fast) ease-in-out,
+      transform var(--duration-fast) ease-in-out;
+  }
+
+  .t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
+  .t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  /* "This is wrong": one short shake. */
+  .t-shake {
+    animation: t-shake 280ms linear;
+  }
+
+  /* A list that takes the place of its grey stand-in. */
+  .t-reveal {
+    animation: t-reveal var(--reveal-dur) ease-in-out;
+  }
+}
+
+@keyframes t-shake {
+  0% {
+    transform: translateX(0);
+    animation-timing-function: var(--ease-smooth-out);
+  }
+  28.57% {
+    transform: translateX(var(--shake-distance));
+    animation-timing-function: var(--ease-smooth-out);
+  }
+  57.14% {
+    transform: translateX(calc(var(--shake-distance) * -1));
+    animation-timing-function: var(--ease-smooth-out);
+  }
+  78.57% {
+    transform: translateX(var(--shake-overshoot));
+    animation-timing-function: var(--ease-smooth-out);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes t-reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
 }
 
 @keyframes rise {
@@ -306,8 +412,18 @@ h3 {
     scroll-behavior: auto;
   }
 
-  .rise {
+  .rise,
+  .t-shake,
+  .t-reveal {
     animation: none;
+  }
+
+  .t-press:active {
+    scale: none;
+  }
+
+  .t-icon-swap .t-icon {
+    transition: none;
   }
 }
 

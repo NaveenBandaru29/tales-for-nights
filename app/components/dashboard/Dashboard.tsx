@@ -59,7 +59,11 @@ function useDashboardView() {
 
 const tabsSx = {
   minHeight: 44,
-  '& .MuiTabs-indicator': { backgroundColor: 'var(--brass)' },
+  '& .MuiTabs-indicator': {
+    backgroundColor: 'var(--brass)',
+    transition: 'left var(--duration-fast) var(--ease-smooth-out), width var(--duration-fast) var(--ease-smooth-out)',
+    '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+  },
   '& .MuiTab-root': {
     flexGrow: { xs: 1, sm: 0 },
     minHeight: 44,

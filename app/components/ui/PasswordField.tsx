@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import FormField, { fieldAria, type FieldNote } from './FormField';
 import IconButton from './IconButton';
+import IconSwap from './IconSwap';
 import { fieldClass } from './TextField';
 
 type PasswordFieldProps = FieldNote & {
@@ -33,7 +34,7 @@ export default function PasswordField({ id, label, hint, error, className, ...pr
           aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
           className="absolute inset-y-0 right-0.5 my-auto"
         >
-          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
+          <IconSwap showSecond={visible} first={<Eye size={18} />} second={<EyeOff size={18} />} />
         </IconButton>
       </div>
     </FormField>

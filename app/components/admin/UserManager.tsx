@@ -169,7 +169,7 @@ export default function UserManager() {
         <>
           <ul
             aria-busy={isPlaceholderData}
-            className={`overflow-hidden rounded-xl border border-line bg-surface transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}
+            className={`t-reveal overflow-hidden rounded-xl border border-line bg-surface transition-opacity ${isPlaceholderData ? 'opacity-60' : ''}`}
           >
             {users.map((user) => (
               <UserRow

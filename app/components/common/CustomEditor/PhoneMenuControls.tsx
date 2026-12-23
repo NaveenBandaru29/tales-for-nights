@@ -29,6 +29,7 @@ import {
     MenuSelectTextAlign,
     useRichTextEditorContext,
 } from "mui-tiptap";
+import { MenuTransition } from "../../ui/ScaleTransition";
 import { selectName } from "./selectName";
 
 // Large enough for a finger. Six buttons fit one line on a 320px wide phone.
@@ -86,6 +87,7 @@ export default function PhoneMenuControls({ fontFamily, colors }: PhoneMenuContr
             <Popover
                 open={isOpen}
                 onClose={dismiss}
+                slots={{ transition: MenuTransition }}
                 anchorEl={() => moreRef.current}
                 anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                 transformOrigin={{ vertical: "top", horizontal: "right" }}

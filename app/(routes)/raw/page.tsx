@@ -24,7 +24,7 @@ export async function generateMetadata({ searchParams }: PiecesPageProps): Promi
 
 export default function RawPage({ searchParams }: PiecesPageProps) {
   return (
-    <div className="relative w-full transition-all duration-300">
+    <div className="relative w-full">
       {/* <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-8">
         <div className="sm:mb-0">
           <h1 className="text-3xl font-extrabold tracking-tight dark:text-gray-100">

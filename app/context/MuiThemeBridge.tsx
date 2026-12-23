@@ -1,12 +1,14 @@
 'use client';
 
 import { ReactNode, useMemo } from 'react';
+import { MotionConfig } from 'framer-motion';
 import { createTheme, ThemeProvider as MuiProvider } from '@mui/material/styles';
 import { useTheme } from './ThemeContext';
 
 /**
  * Keeps MUI's palette in step with the app theme. Uses the same CSS tokens
- * as the Tailwind layer so MUI parts match the rest of the shell.
+ * as the Tailwind layer so MUI parts match the rest of the shell. MUI and Framer
+ * Motion both follow the "reduce motion" setting of the device only when told to.
  */
 export function MuiThemeBridge({ children }: { children: ReactNode }) {
   const { isDarkMode } = useTheme();
@@ -14,6 +16,7 @@ export function MuiThemeBridge({ children }: { children: ReactNode }) {
   const theme = useMemo(
     () =>
       createTheme({
+        motion: { reducedMotion: 'system' },
         palette: {
           mode: isDarkMode ? 'dark' : 'light',
           primary: { main: isDarkMode ? '#d9a45f' : '#8a5c22' },
@@ -33,5 +36,9 @@ export function MuiThemeBridge({ children }: { children: ReactNode }) {
     [isDarkMode],
   );
 
-  return <MuiProvider theme={theme}>{children}</MuiProvider>;
+  return (
+    <MuiProvider theme={theme}>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </MuiProvider>
+  );
 }

@@ -5,7 +5,7 @@ import { createTheme, Pagination, PaginationItem, ThemeProvider } from "@mui/mat
 
 // The colors below are CSS variables, so one theme fits light and dark. With the
 // app theme, the server always renders light and a dark page does not match it.
-const theme = createTheme({ typography: { fontFamily: 'inherit' } });
+const theme = createTheme({ typography: { fontFamily: 'inherit' }, motion: { reducedMotion: 'system' } });
 
 interface PaginatorProps {
   count: number;

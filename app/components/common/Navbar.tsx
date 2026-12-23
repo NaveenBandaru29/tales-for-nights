@@ -11,6 +11,7 @@ import LogoutButton from "../auth/LoginButton";
 import Image from "next/image";
 import { Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import IconButton from "@/app/components/ui/IconButton";
+import { MenuTransition } from "../ui/ScaleTransition";
 import LinkButton from "@/app/components/ui/LinkButton";
 import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown, Settings, Users } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
@@ -213,6 +214,7 @@ export default function Navbar() {
 								anchorEl={userMenuAnchor}
 								open={Boolean(userMenuAnchor)}
 								onClose={() => setUserMenuAnchor(null)}
+								slots={{ transition: MenuTransition }}
 								anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
 								transformOrigin={{ vertical: "top", horizontal: "right" }}
 								slotProps={{

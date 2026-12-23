@@ -1,7 +1,7 @@
 # Graph Report - tales-for-nights  (2026-12-23)
 
 ## Corpus Check
-- 201 files · ~70,759 words
+- 201 files · ~71,028 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 2 file(s) not represented in the graph (top: (none) 1, .ico 1)
 
@@ -97,12 +97,12 @@
 10. `CustomTooltip()` - 28 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `SearchBar()` --calls--> `SearchIcon()`  [EXTRACTED]
+  app/components/raw/SearchBar.tsx → public/Icons/SearchIcon.tsx
 - `DateFieldProps` --inherits--> `FieldNote`  [EXTRACTED]
   app/components/ui/DateField.tsx → app/components/ui/FormField.tsx
 - `GET()` --indirect_call--> `toManagedUser()`  [INFERRED]
   app/api/users/route.ts → app/lib/userAdmin.ts
-- `SearchBar()` --calls--> `SearchIcon()`  [EXTRACTED]
-  app/components/raw/SearchBar.tsx → public/Icons/SearchIcon.tsx
 - `proxy()` --calls--> `verifyToken()`  [EXTRACTED]
   proxy.ts → app/lib/jwt.ts
 - `proxy()` --calls--> `taleExists()`  [EXTRACTED]
@@ -310,16 +310,16 @@ Nodes (3): contentSecurityPolicy, nextConfig, securityHeaders
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `next` connect `next` to `PieceList.tsx`, `LinkedEditForm.tsx`, `SignupForm.tsx`, `index.tsx`, `SubmissionQueue.tsx`, `IconButton`, `Dashboard.tsx`, `dependencies`, `User.ts`, `react`, `notifyAuthor.ts`, `app/layout.tsx`, `TextField.tsx`, `Button`, `Dashboard.tsx`, `PieceFormDialog.tsx`, `auth.ts`, `package.json`, `userAdmin.ts`, `SignupForm`, `tales/[id]/page.tsx`, `Loader.tsx`, `TaleDetail.tsx`, `login/route.ts`, `submissions/route.ts`, `FooterLinks.tsx`, `account/route.ts`, `register/route.ts`, `next.config.ts`, `NavChip.tsx`, `lyrics/page.tsx`?**
-  _High betweenness centrality (0.273) - this node is a cross-community bridge._
+  _High betweenness centrality (0.336) - this node is a cross-community bridge._
 - **What connects `next/core-web-vitals`, `next/typescript` to the rest of the system?**
   _2 weakly-connected nodes found - possible missing edges._
 - **Should `SubmissionQueue.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.06965174129353234 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `react` to `PieceList.tsx`, `SignupForm.tsx`, `index.tsx`, `SubmissionQueue.tsx`, `IconButton`, `Dashboard.tsx`, `useExtensions.ts`, `dependencies`, `ConfirmProvider.tsx`, `app/layout.tsx`, `DetailsForm.tsx`, `TextField.tsx`, `Button`, `Dashboard.tsx`, `PieceFormDialog.tsx`, `auth.ts`, `package.json`, `tales/[id]/page.tsx`, `Loader.tsx`, `PieceList`, `FooterLinks.tsx`, `ThemeContext.tsx`, `store/index.ts`, `NavChip.tsx`, `lyrics/page.tsx`?**
-  _High betweenness centrality (0.172) - this node is a cross-community bridge._
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **Should `IconButton` be split into smaller, more focused modules?**
   _Cohesion score 0.11746031746031746 - nodes in this community are weakly interconnected._
 - **Why does `dependencies` connect `dependencies` to `index.tsx`, `SubmissionQueue.tsx`, `IconButton`, `useExtensions.ts`, `Tailwind Typography Config`, `app/layout.tsx`, `@tiptap/extension-font-family`, `@tiptap/extension-italic`, `PieceFormDialog.tsx`, `package.json`, `@tiptap/extension-strike`, `@tiptap/extension-task-list`, `@tiptap/extension-table-header`, `@tiptap/extension-code`, `@tiptap/extension-code-block`, `@tiptap/extension-color`, `@tiptap/extension-placeholder`, `@tiptap/extension-gapcursor`, `@tiptap/extension-history`, `@tiptap/extension-horizontal-rule`, `@tiptap/extension-table-cell`, `@tiptap/extension-text-align`, `@tiptap/extension-underline`, `@tiptap/pm`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `useExtensions.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._

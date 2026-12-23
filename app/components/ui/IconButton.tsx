@@ -33,7 +33,7 @@ const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(function IconB
   ref
 ) {
   const classes = [
-    'inline-flex shrink-0 items-center justify-center rounded-lg transition-all duration-150 ease-out active:scale-95',
+    'inline-flex shrink-0 items-center justify-center rounded-lg t-press t-press--icon',
     disabled ? 'opacity-60 pointer-events-none' : 'group',
     sizes[size],
     variants[variant],

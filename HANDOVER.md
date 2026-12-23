@@ -26,6 +26,17 @@ The next task is accounts, content ownership and a common dashboard. A plan was 
 
 ## Work in progress
 
+### Transitions (23-Dec-2026, not committed)
+
+Built with the `transitions-dev` skill. No package was added.
+
+- Tokens and the `t-*` classes are in `app/globals.css`: `t-press` (buttons), `t-icon-swap`, `t-shake` (form errors), `t-reveal` (a list that replaces its skeleton). Things open in 250 ms and close in 150 ms.
+- `app/components/ui/ScaleTransition.tsx` replaces `SlideUpTransition.tsx`. `DialogTransition` is used by `AppDialog`; `MenuTransition` by `ActionMenu`, the account menu, the phone editor options and `CustomTooltip`. Use these for a new pop-up.
+- `app/components/ui/IconSwap.tsx` fades two icons in one place: theme button, password eye, theme music.
+- "Reduce motion" is followed through `motion.reducedMotion` of each MUI theme and `MotionConfig` in `MuiThemeBridge.tsx`. A new `createTheme` needs the same option.
+- Hover colours of the buttons apply only where the device can hover.
+- Checked on a copy with made-up data: 87 flow checks pass, each transition measured at 375 and 1280 px, light and dark, and with reduced motion; every page opened in `next dev` without a message. Not checked: a real phone, Safari, Firefox.
+
 Last check of everything together (23-Dec-2026, done, not committed):
 
 - Fixed: a menu link to the list that is already open ("Tales" on `/tales?q=rain`, also Venom, Charm and Dashboard) changed the address but not the list or the search box. `useListAddress` now follows an address that a link changed, and `SearchBar` follows `initialQuery`.

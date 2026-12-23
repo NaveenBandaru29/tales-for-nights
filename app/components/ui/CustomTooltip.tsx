@@ -1,5 +1,6 @@
 import React from 'react';
 import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
+import { MenuTransition } from './ScaleTransition';
 
 const StyledTooltip = styled(({ className, ...props }: TooltipProps) => (
   <Tooltip {...props} classes={{ popper: className }} />
@@ -26,5 +27,5 @@ const StyledTooltip = styled(({ className, ...props }: TooltipProps) => (
 }));
 
 export default function CustomTooltip(props: TooltipProps) {
-  return <StyledTooltip arrow placement="top" {...props} />;
+  return <StyledTooltip arrow placement="top" slots={{ transition: MenuTransition }} {...props} />;
 }

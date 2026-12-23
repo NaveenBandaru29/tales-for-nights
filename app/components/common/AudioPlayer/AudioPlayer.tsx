@@ -2,6 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause } from "lucide-react";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
+import IconSwap from '@/app/components/ui/IconSwap';
 import Button from '@/app/components/ui/Button';
 
 interface AudioPlayerProps {
@@ -57,11 +58,7 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ source }) => {
           size="sm"
           className="h-10"
         >
-          {isPlaying ? (
-            <Pause size={18} />
-          ) : (
-            <Play size={18} />
-          )}
+          <IconSwap showSecond={isPlaying} first={<Play size={18} />} second={<Pause size={18} />} />
           <span className="uppercase tracking-[0.14em]">Theme</span>
         </Button>
       </CustomTooltip>
