@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Tale from '../../../models/Tale';
 import connectToDatabase from '../../../lib/mongodb';
 import { isAdmin } from '../../../lib/jwt';
+import { publicListFilter } from '../../../lib/visibility';
 import mongoose from 'mongoose';
 
 // interface RouteParams {
@@ -24,7 +25,9 @@ export async function GET(request: NextRequest, { params }: any) {
     }
 
     await connectToDatabase();
-    const tale = await Tale.findOne({ _id: id, deletedAt: null });
+    // Readers cannot open a draft or a piece dated in the future, even by ID.
+    const visible = publicListFilter(request);
+    const tale = await Tale.findOne({ _id: id, deletedAt: null, ...visible });
 
     if (!tale) {
       return NextResponse.json(
@@ -35,10 +38,10 @@ export async function GET(request: NextRequest, { params }: any) {
 
     const currentCreatedAt = tale.createdAt;
 
-    const prevTale = await Tale.findOne({ deletedAt: null, createdAt: { $lt: currentCreatedAt } })
+    const prevTale = await Tale.findOne({ ...visible, deletedAt: null, createdAt: { $lt: currentCreatedAt } })
       .sort({ createdAt: -1 });
 
-    const nextTale = await Tale.findOne({ deletedAt: null, createdAt: { $gt: currentCreatedAt } })
+    const nextTale = await Tale.findOne({ ...visible, deletedAt: null, createdAt: { $gt: currentCreatedAt } })
       .sort({ createdAt: 1 });
 
     const data = [nextTale, tale, prevTale]

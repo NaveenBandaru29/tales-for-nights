@@ -1,11 +1,19 @@
-// middleware.ts
 import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import { verifyToken } from '@/app/lib/jwt';
 
-// The admin pages are guarded on the client (AuthGuard) and every write goes
-// through an API route that checks the admin role. The token lives in
-// localStorage, so middleware cannot read it here.
-export function proxy() {
-  return NextResponse.next();
+// Guard the admin pages on the server. The login route also stores the token
+// in a cookie, because Proxy cannot read localStorage. Each admin API route
+// still checks the role on its own.
+export function proxy(request: NextRequest) {
+  const token = request.cookies.get('token')?.value;
+  const user = token ? verifyToken(token) : null;
+
+  if (user?.isAdmin) {
+    return NextResponse.next();
+  }
+
+  return NextResponse.redirect(new URL('/', request.url));
 }
 
 export const config = {

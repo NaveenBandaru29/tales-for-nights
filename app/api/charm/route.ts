@@ -1,4 +1,5 @@
 import { isAdmin } from '@/app/lib/jwt';
+import { publicListFilter } from '@/app/lib/visibility';
 import connectToDatabase from '@/app/lib/mongodb';
 import Charm from '@/app/models/Charm'
 import { NextRequest, NextResponse } from 'next/server';
@@ -16,13 +17,15 @@ export async function GET(request: NextRequest) {
         const skip = (page - 1) * limit;
 
         // Execute query with pagination
-        const charms = await Charm.find({ deletedAt: null })
+        const filter = { deletedAt: null, ...publicListFilter(request) };
+
+        const charms = await Charm.find(filter)
             .sort({ pinned: -1, createdAt: -1 })
             .skip(skip)
             .limit(limit);
 
         // Get total count for pagination
-        const total = await Charm.countDocuments({ deletedAt: null });
+        const total = await Charm.countDocuments(filter);
 
         return NextResponse.json({
             success: true,

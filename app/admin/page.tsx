@@ -13,6 +13,8 @@ import { useDeleteTaleMutation } from "../hooks/mutations/useTalesMutation";
 import { useGetRawsQuery } from "../hooks/queries/useRawQuery";
 import { useDeleteRawMutation } from "../hooks/mutations/useRawMutation";
 import { useConfirm } from "../context/ConfirmProvider"; // Shared confirmation popup
+import LinkButton from "../components/ui/LinkButton";
+import { useGetSubmissionsQuery } from "../hooks/queries/useSubmissionsQuery";
 const AdminManageSection = dynamic(() => import("../components/admin/AdminManageSection")); // Section component to manage tales and raws
 
 export default function AdminPage() {
@@ -32,6 +34,13 @@ export default function AdminPage() {
     { limit: 2, page: 1 },
     { enabled: verified }
   );
+
+  // Count of pieces waiting in the review queue, for the header badge.
+  const { data: pendingSubmissions } = useGetSubmissionsQuery(
+    { limit: 1, page: 1 },
+    verified
+  );
+  const pendingCount = pendingSubmissions?.pagination?.total ?? 0;
 
   // API mutation hooks for deleting a tale and raw
   const { mutateAsync: deleteTale } = useDeleteTaleMutation();
@@ -63,12 +72,26 @@ export default function AdminPage() {
     <AuthGuard requireAdmin>
       <div className="h-full">
         <main className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6 lg:px-8">
-          <header className="mb-12">
-            <p className="eyebrow">Admin</p>
-            <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Dashboard</h1>
-            <p className="mt-3 max-w-lg text-sm text-muted">
-              Manage the latest tales and charms, or add new ones.
-            </p>
+          <header className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="eyebrow">Admin</p>
+              <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Dashboard</h1>
+              <p className="mt-3 max-w-lg text-sm text-muted">
+                Manage the latest tales and charms, or add new ones.
+              </p>
+            </div>
+            <LinkButton
+              href="/admin/submissions"
+              variant="secondary"
+              className="w-fit"
+            >
+              Review queue
+              {pendingCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brass px-1.5 text-[11px] font-medium text-paper">
+                  {pendingCount}
+                </span>
+              )}
+            </LinkButton>
           </header>
           {/* AdminManageSection to display and manage tales */}
           <AdminManageSection

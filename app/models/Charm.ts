@@ -4,6 +4,10 @@ export interface ICharm extends Document {
     content: string;
     pinned: boolean;
     tags: string[]; // Array of strings
+    author?: string | null;
+    submissionId?: string | null;
+    status: 'published' | 'draft';
+    publishAt?: Date | null;
     deletedAt?: Date | null;
     createdAt: Date;
     updatedAt: Date;
@@ -23,6 +27,25 @@ const CharmSchema: Schema = new Schema(
         tags: {
             type: [String],
             default: [],
+        },
+        author: {
+            type: String,
+            trim: true,
+            default: null,
+            maxlength: 120,
+        },
+        submissionId: {
+            type: String,
+            default: null,
+        },
+        status: {
+            type: String,
+            enum: ['published', 'draft'],
+            default: 'published',
+        },
+        publishAt: {
+            type: Date,
+            default: null,
         },
         deletedAt: {
             type: Date,

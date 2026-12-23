@@ -46,7 +46,7 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
           ))}
         </div>
         <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <span className="text-[11px] uppercase tracking-[0.14em] text-muted">
+          <span className="text-[11px] tracking-[0.14em] text-muted">
             {formatDate(raw.createdAt)}
           </span>
           <QuoteCardButton content={raw.content} html fileName="quote-card" />

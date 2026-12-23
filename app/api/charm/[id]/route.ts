@@ -1,4 +1,5 @@
 import { isAdmin } from '@/app/lib/jwt';
+import { publicListFilter } from '@/app/lib/visibility';
 import connectToDatabase from '@/app/lib/mongodb';
 import Charm from '@/app/models/Charm';
 import { NextRequest, NextResponse } from 'next/server';
@@ -9,7 +10,8 @@ export async function GET(request: NextRequest, { params }: any) {
         await connectToDatabase();
 
         const { id } = await params;
-        const charm = await Charm.findOne({ _id: id, deletedAt: null });
+        // Readers cannot open a draft or a piece dated in the future, even by ID.
+        const charm = await Charm.findOne({ _id: id, deletedAt: null, ...publicListFilter(request) });
 
         if (!charm) {
             return NextResponse.json(

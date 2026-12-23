@@ -41,7 +41,10 @@ export async function apiRequest<TResponse = any, TData = any>({
         return response.data;
     } catch (err: any) {
         const errorMessage =
-            err.response?.data?.message || err.message || 'Unknown API error';
+            err.response?.data?.error ||
+            err.response?.data?.message ||
+            err.message ||
+            'Unknown API error';
         throw new Error(errorMessage);
     }
 }

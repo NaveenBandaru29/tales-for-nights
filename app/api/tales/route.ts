@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import Tale from '../../models/Tale';
 import connectToDatabase from '../../lib/mongodb';
 import { isAdmin } from '../../lib/jwt';
+import { publicListFilter } from '../../lib/visibility';
 
 export async function GET(request: NextRequest) {
   try {
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10');
 
     const skip = (page - 1) * limit;
-    const filter = { deletedAt: null };
+    const filter = { deletedAt: null, ...publicListFilter(request) };
     const tales = await Tale.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
 
     // Get total count for pagination

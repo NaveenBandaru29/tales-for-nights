@@ -17,7 +17,13 @@ export default function LogoutButton({ variant = 'button', onDone }: LogoutButto
 	const dispatch = useDispatch();
 	const router = useRouter();
 
-	const handleLogout = () => {
+	const handleLogout = async () => {
+		try {
+			// Clear the cookie too, or Proxy still lets the admin pages open.
+			await fetch('/api/auth/logout', { method: 'POST' });
+		} catch {
+			// The token in localStorage is cleared below in any case.
+		}
 		dispatch(logout());
 		router.push('/');
 		onDone?.();

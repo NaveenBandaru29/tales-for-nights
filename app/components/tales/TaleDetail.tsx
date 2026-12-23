@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useGetTaleByIdQuery } from "@/app/hooks/queries/useTalesQuery";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store";
@@ -21,24 +20,16 @@ interface TaleDetailProps {
 }
 
 export default function TaleDetail({ id }: TaleDetailProps) {
-  const { data, isLoading, error, isFetching, isRefetching } = useGetTaleByIdQuery(id);
+  const { data, isLoading, error } = useGetTaleByIdQuery(id);
   const { verified, user } = useSelector((state: RootState) => state.auth);
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
   const isAdmin = verified && user?.isAdmin;
   const isNewFormat = Array.isArray(data) && data.length === 3;
   const tale = isNewFormat ? data[1] : (data && (Array.isArray(data) ? data[0] : data)) || null;
   const prevTale = isNewFormat ? data[0] : tale?.prevTale;
   const nextTale = isNewFormat ? data[2] : tale?.nextTale;
 
-  if (!mounted || isLoading || isFetching || isRefetching || !(data?.length)) {
-    return <TaleDetailSkeleton />;
-  }
-
+  // An error has no data, so this check must come before the loading one.
   if (error) {
     return (
       <div className="mx-auto my-8 max-w-3xl rounded-xl border border-danger/30 bg-surface p-6 text-center sm:p-8">
@@ -49,6 +40,12 @@ export default function TaleDetail({ id }: TaleDetailProps) {
         </LinkButton>
       </div>
     );
+  }
+
+  // Keep the old tale on screen while a refetch runs; only an empty first load
+  // shows the skeleton.
+  if (isLoading || !data?.length) {
+    return <TaleDetailSkeleton />;
   }
 
   if (!tale) {
@@ -120,7 +117,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
 
           {/* Header */}
           <header className="mt-8 border-b border-line pb-8">
-            <p className="text-[11px] uppercase tracking-[0.16em] text-muted">
+            <p className="text-[11px] tracking-[0.16em] text-muted">
               {formatDate(tale.createdAt)}
             </p>
             <h1 className="mt-4 font-display text-4xl leading-[1.08] text-ink sm:text-5xl">

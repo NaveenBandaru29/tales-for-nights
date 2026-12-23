@@ -70,25 +70,12 @@ export default function TalesList() {
     });
   };
 
-  const handlePageChange = (e: any, page: number) => {
-    setSearchParams((prev: any) => ({
+  const handlePageChange = (_event: unknown, page: number) => {
+    setSearchParams((prev) => ({
       ...prev,
       page,
     }));
   };
-
-  if (isLoading || isFetching) {
-    return <TalesListSkeleton count={6} />;
-  }
-
-  if (error) {
-    return (
-      <div className="surface p-8 text-center">
-        <p className="font-display text-2xl text-ink">Failed to load tales.</p>
-        <p className="mt-2 text-sm text-muted">Please check your connection and try again later.</p>
-      </div>
-    );
-  }
 
   return (
     <>

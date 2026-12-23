@@ -1,17 +1,17 @@
-// import { NextResponse } from 'next/server';
+// app/api/auth/logout/route.ts
+import { NextResponse } from 'next/server';
 
-// export async function POST() {
-//   try {
-//     return clearAuthCookie();
-//   } catch (error) {
-//     console.error('Logout error:', error);
-//     return NextResponse.json(
-//       { success: false, error: 'Internal server error' },
-//       { status: 500 }
-//     );
-//   }
-// }
+// Clear the cookie that Proxy reads for the admin pages.
+export async function POST() {
+  const response = NextResponse.json({ success: true });
 
-export const POST = async() =>{
-  return new Response("User logged out successfully")
+  response.cookies.set('token', '', {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: 0,
+  });
+
+  return response;
 }

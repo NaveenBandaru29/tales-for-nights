@@ -15,8 +15,13 @@ interface TaleCardProps {
   onDelete?: () => void;
 }
 
-const formatShortDate = (date: string) =>
-  new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+const formatShortDate = (date: string) => {
+  const value = new Date(date);
+  const day = String(value.getDate()).padStart(2, '0');
+  const month = value.toLocaleDateString('en-US', { month: 'short' });
+
+  return `${day}-${month}-${value.getFullYear()}`;
+};
 
 export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
   const { verified, user } = useSelector((state: RootState) => state.auth);
@@ -35,7 +40,7 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
         href={`/tales/${tale._id}`}
         className="flex flex-1 flex-col p-6 focus:outline-none"
       >
-        <span className="text-[11px] uppercase tracking-[0.14em] text-muted">
+        <span className="text-[11px] tracking-[0.14em] text-muted">
           {formatShortDate(tale.createdAt)}
         </span>
 

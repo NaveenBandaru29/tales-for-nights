@@ -3,7 +3,28 @@ import { NextRequest, NextResponse } from 'next/server';
 import User from '../../../models/User';
 import connectToDatabase from '../../../lib/mongodb';
 import { generateToken } from '../../../lib/jwt';
+import {
+  LOGIN_WINDOW_MS,
+  clearLoginFailures,
+  clientIp,
+  isLoginBlocked,
+  loginAttemptKeys,
+  recordLoginFailure,
+} from '../../../lib/loginRateLimit';
 import { LoginFormData } from '../../../types';
+
+function tooManyAttempts() {
+  return NextResponse.json(
+    {
+      success: false,
+      error: `Too many attempts. Try again in ${LOGIN_WINDOW_MS / 60000} minutes.`,
+    },
+    {
+      status: 429,
+      headers: { 'Retry-After': String(LOGIN_WINDOW_MS / 1000) },
+    }
+  );
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -18,10 +39,18 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const keys = loginAttemptKeys(clientIp(request), username);
+
+    // Check the limit before the lookup, so a guessed name gives nothing away.
+    if (await isLoginBlocked(keys)) {
+      return tooManyAttempts();
+    }
+
     // Find user
     const user = await User.findOne({ username });
 
     if (!user) {
+      await recordLoginFailure(keys);
       return NextResponse.json(
         { success: false, error: 'Invalid credentials' },
         { status: 401 }
@@ -32,11 +61,15 @@ export async function POST(request: NextRequest) {
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
+      await recordLoginFailure(keys);
       return NextResponse.json(
         { success: false, error: 'Invalid credentials' },
         { status: 401 }
       );
     }
+
+    // A correct password starts the count from zero.
+    await clearLoginFailures(keys);
 
     // Upgrade a legacy plain-text password to a hash after a successful login.
     if (!user.password.startsWith('scrypt$')) {
@@ -52,8 +85,9 @@ export async function POST(request: NextRequest) {
       isAdmin: user.isAdmin,
     });
 
-    // Return user info and token
-    return NextResponse.json({
+    // Return user info and token. The token also goes in a cookie, so Proxy
+    // can guard the admin pages on the server.
+    const response = NextResponse.json({
       success: true,
       data: {
         user: {
@@ -64,6 +98,16 @@ export async function POST(request: NextRequest) {
         token,
       },
     });
+
+    response.cookies.set('token', token, {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+      path: '/',
+      maxAge: 60 * 60 * 24,
+    });
+
+    return response;
   } catch (error) {
     console.error('Login error:', error);
     return NextResponse.json(

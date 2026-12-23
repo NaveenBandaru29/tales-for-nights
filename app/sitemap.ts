@@ -1,5 +1,7 @@
 import { MetadataRoute } from 'next';
 
+type SitemapTale = { _id: string; updatedAt?: string; createdAt?: string };
+
 // Helper function to fetch tales for sitemap generation
 async function getAllTales() {
   try {
@@ -16,7 +18,7 @@ async function getAllTales() {
     }
 
     const data = await response.json();
-    return data.data || [];
+    return (data.data || []) as SitemapTale[];
   } catch (error) {
     console.warn('Error fetching tales for sitemap:', error);
     return [];
@@ -48,10 +50,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly',
       priority: 0.9,
     },
+    {
+      url: `${baseUrl}/tales`,
+      lastModified: new Date(),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/submit`,
+      lastModified: new Date(),
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
     // Dynamic tale pages - medium priority, updated monthly
-    ...tales.map((tale: any) => ({
+    ...tales.map((tale) => ({
       url: `${baseUrl}/tales/${tale._id}`,
-      lastModified: new Date(tale.updatedAt || tale.createdAt),
+      lastModified: tale.updatedAt || tale.createdAt
+        ? new Date(tale.updatedAt || tale.createdAt || '')
+        : new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),

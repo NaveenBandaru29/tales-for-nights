@@ -304,6 +304,12 @@ h3 {
   font-weight: 400;
 }
 
+/* MUI-Tiptap draws its own quote bar with ::before, next to the brass border
+   the prose styles already draw. Hide the extra bar. */
+.prose :where(blockquote):not(:where([class~="not-prose"] *))::before {
+  content: none !important;
+}
+
 .prose :where(img):not(:where([class~="not-prose"] *)) {
   border-radius: var(--radius-card);
   border: 1px solid var(--line);

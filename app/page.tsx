@@ -1,10 +1,6 @@
 import Link from 'next/link';
 import LinkButton from '@/app/components/ui/LinkButton';
-// app/page.tsx
-import dynamic from 'next/dynamic';
-import { Fragment } from 'react';
 import { Metadata } from 'next';
-import HeaderTitle from './components/common/HeaderTitle';
 
 const sections = [
   {

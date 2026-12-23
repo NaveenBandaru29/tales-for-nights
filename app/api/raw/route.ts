@@ -1,5 +1,6 @@
 // app/api/raw/route.ts
 import { isAdmin } from '@/app/lib/jwt';
+import { publicListFilter } from '@/app/lib/visibility';
 import connectToDatabase from '@/app/lib/mongodb';
 import Raw from '@/app/models/Raw';
 import { NextRequest, NextResponse } from 'next/server';
@@ -17,13 +18,19 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build query
-    const query: any = { deletedAt: null };
+    const conditions: Record<string, unknown>[] = [
+      { deletedAt: null },
+      publicListFilter(request),
+    ];
     if (search) {
-      query.$or = [
-        { content: { $regex: search, $options: "i" } }, // Case-insensitive content search
-        { tags: { $regex: search, $options: "i" } }, // Case-insensitive tag search
-      ];
+      conditions.push({
+        $or: [
+          { content: { $regex: search, $options: "i" } }, // Case-insensitive content search
+          { tags: { $regex: search, $options: "i" } }, // Case-insensitive tag search
+        ],
+      });
     }
+    const query = { $and: conditions };
 
     // Execute query with pagination
     const raws = await Raw.find(query)

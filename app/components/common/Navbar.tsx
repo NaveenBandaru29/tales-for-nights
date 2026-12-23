@@ -20,6 +20,7 @@ const navLinks = [
 	{ label: "Charm", path: "/charm" },
 	{ label: "Venom", path: "/raw" },
 	{ label: "About", path: "/about" },
+	{ label: "Send your words", path: "/submit" },
 ];
 
 const avatarClass = "grid shrink-0 place-items-center rounded-full bg-brass-soft font-semibold uppercase leading-none text-brass";
@@ -69,9 +70,11 @@ export default function Navbar() {
 
 	const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 	const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
+	// An admin publishes straight to the site, so the send page is not for them.
+	const sectionLinks = isAdmin ? navLinks.filter((link) => link.path !== "/submit") : navLinks;
 	const sideBarLinks = isAdmin
-		? [...navLinks, { label: "Admin Dashboard", path: "/admin" }]
-		: navLinks;
+		? [...sectionLinks, { label: "Admin Dashboard", path: "/admin" }]
+		: sectionLinks;
 
 	const sidebarVariants = {
 		open: { x: 0, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
@@ -118,7 +121,7 @@ export default function Navbar() {
 
 				{/* Desktop section links */}
 				<nav className="hidden items-center gap-1 sm:flex" aria-label="Sections">
-					{navLinks.map((link) => (
+					{sectionLinks.map((link) => (
 						<Link
 							key={link.path}
 							href={link.path}

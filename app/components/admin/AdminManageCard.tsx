@@ -52,7 +52,7 @@ const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
 					)}
 
 					{item?.createdAt && (
-						<p className="mt-3 text-[11px] uppercase tracking-[0.14em] text-muted">
+						<p className="mt-3 text-[11px] tracking-[0.14em] text-muted">
 							{formatDate(item.createdAt)}
 						</p>
 					)}

@@ -12,41 +12,37 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ source }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
+  // The theme file is heavy, so it is created on the first press. Creating it on
+  // mount downloaded the whole file for every reader, and browsers block the
+  // autoplay anyway.
   useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(source);
-      audioRef.current.loop = true;
-
-      audioRef.current.play().catch(() => { });
-    }
-
-    const handlePlay = () => setIsPlaying(true);
-    const handlePause = () => setIsPlaying(false);
-
-    audioRef.current.addEventListener('play', handlePlay);
-    audioRef.current.addEventListener('pause', handlePause);
-
     return () => {
-      if (audioRef.current) {
-        audioRef.current.removeEventListener('play', handlePlay);
-        audioRef.current.removeEventListener('pause', handlePause);
-        audioRef.current.pause();
-        audioRef.current = null;
-      }
+      audioRef.current?.pause();
+      audioRef.current = null;
     };
   }, [source]);
 
-  const togglePlayPause = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause();
-      } else {
-        audioRef.current.muted = false;
-        audioRef.current.play().catch(error => {
-          console.log('User interaction required to play audio:', error);
-          setIsPlaying(false);
-        });
-      }
+  const togglePlayPause = async () => {
+    if (!audioRef.current) {
+      const audio = new Audio(source);
+      audio.loop = true;
+      audio.addEventListener('play', () => setIsPlaying(true));
+      audio.addEventListener('pause', () => setIsPlaying(false));
+      audioRef.current = audio;
+    }
+
+    const audio = audioRef.current;
+
+    if (isPlaying) {
+      audio.pause();
+      return;
+    }
+
+    try {
+      await audio.play();
+    } catch {
+      // The browser refused to play, for example before any user gesture.
+      setIsPlaying(false);
     }
   };
 
