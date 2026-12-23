@@ -3,6 +3,13 @@ export interface Charm {
     content: string;
     pinned: boolean;
     tags: string[]
+    /** Name for readers: the guest or the owner's display name. Null when there is none to show. */
+    author?: string | null;
+    authorId?: string | null;
+    status?: 'published' | 'draft';
+    publishAt?: string | null;
+    /** Only on deleted pieces. */
+    deletedByAdmin?: boolean;
     createdAt: string;
     updatedAt: string;
 }
@@ -16,6 +23,8 @@ export interface PaginationParams {
     page?: number;
     limit?: number;
     query?: string;
+    /** Only the signed-in user's own pieces, drafts included. */
+    mine?: boolean;
 }
 
 export interface PaginatedResponse {

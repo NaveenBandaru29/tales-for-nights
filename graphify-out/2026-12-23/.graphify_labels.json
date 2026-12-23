@@ -1,1 +1,9 @@
-{"0": "Public UI and Admin Components", "1": "API Routes and Server Data", "2": "Client Data Hooks and Actions", "3": "App Shell, Auth and Theme", "4": "Editor and Content Forms", "5": "Page Layouts and Section Pages", "6": "Charms Feature", "7": "Package Manifest and Runtime Deps", "8": "Tiptap Extensions", "9": "Core Framework Dependencies", "10": "Dev Dependencies and ESLint", "11": "Admin Login and Rate Limiting", "12": "Raw List and Search", "13": "TypeScript Configuration", "14": "Admin Tale Pages and Review Queue", "15": "Public Submission Form", "16": "Quote Card Export", "17": "Stray Fix Script", "18": "Tale Detail Page", "19": "ESLint Configuration", "20": "Tailwind Typography Config", "21": "npm Scripts", "22": "Sitemap Generation", "23": "Pin Icon", "24": "MUI Icons Dependency", "25": "Tiptap Bold Dependency", "26": "Tiptap Document Dependency", "27": "Tiptap Dropcursor Dependency", "28": "Tiptap Gapcursor Dependency", "29": "Tiptap Italic Dependency", "30": "Tiptap Ordered List Dependency", "31": "Tiptap Placeholder Dependency", "32": "Tiptap Superscript Dependency", "33": "Tiptap Table Cell Dependency", "34": "Tiptap Underline Dependency", "35": "PostCSS Config"}
+{
+  "10": "Dev Dependencies and ESLint",
+  "13": "TypeScript Configuration",
+  "16": "Quote Card Export",
+  "19": "ESLint Configuration",
+  "20": "Tailwind Typography Config",
+  "21": "npm Scripts",
+  "35": "PostCSS Config"
+}

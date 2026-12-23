@@ -30,7 +30,8 @@ export function buttonClasses({
   disabled,
 }: ButtonClassOptions = {}) {
   return [
-    'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-all duration-150 ease-out active:scale-95',
+    // On phones every button is at least 44px high, large enough for a finger.
+    'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-all duration-150 ease-out active:scale-95 sm:min-h-0',
     disabled ? 'opacity-60 pointer-events-none' : 'group',
     sizes[size],
     variants[variant],

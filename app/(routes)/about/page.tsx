@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import HeaderTitle from '@/app/components/common/HeaderTitle';
+import JsonLd from '@/app/components/seo/JsonLd';
 import LinkButton from '@/app/components/ui/LinkButton';
+import { breadcrumbs, pageMetadata } from '@/app/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'About',
+export const metadata: Metadata = pageMetadata({
+  title: 'About - Stories for After Midnight',
   description:
     'Tales For Nights is a small shelf of stories, charms, and raw lines about love, loss, and the hours after midnight.',
-};
+  path: '/about',
+});
 
 const sections = [
   {
@@ -30,6 +33,7 @@ const sections = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd graph={[breadcrumbs({ name: 'About', path: '/about' })]} />
       <HeaderTitle
         title="About"
         subTitle="A quiet shelf of stories, kept for the hours after midnight."
@@ -52,6 +56,14 @@ export default function AboutPage() {
         <p className="mt-5 text-base leading-relaxed text-muted">
           Every piece can be saved as an image, so you can keep a line you like
           or send it to someone. Nothing here is loud.
+        </p>
+
+        <p className="mt-5 text-base leading-relaxed text-muted">
+          If you have words of your own,{' '}
+          <Link href="/submit" className="text-brass underline underline-offset-4">
+            send them to us
+          </Link>
+          . You do not need an account, and every piece is read by hand.
         </p>
 
         <p className="mt-8 font-display text-xl italic text-ink">

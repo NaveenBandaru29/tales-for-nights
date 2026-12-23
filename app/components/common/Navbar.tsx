@@ -5,12 +5,14 @@ import { useSelector } from "react-redux";
 import { RootState } from "../../store";
 import { useHydrated } from "@/app/hooks/useHydrated";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useFocusTrap } from "@/app/hooks/useFocusTrap";
 import LogoutButton from "../auth/LoginButton";
 import Image from "next/image";
-import { Divider, Menu } from "@mui/material";
+import { Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
 import IconButton from "@/app/components/ui/IconButton";
-import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown } from "lucide-react";
+import LinkButton from "@/app/components/ui/LinkButton";
+import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown, Settings, Users } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import CustomTooltip from "@/app/components/ui/CustomTooltip";
 import { AnimatePresence, motion } from "framer-motion";
@@ -27,7 +29,7 @@ const avatarClass = "grid shrink-0 place-items-center rounded-full bg-brass-soft
 
 function UserAvatar({ initial, size = "sm" }: { initial: string; size?: "sm" | "md" }) {
 	return (
-		<span className={`${avatarClass} ${size === "md" ? "h-9 w-9 text-sm" : "h-7 w-7 text-[11px]"}`}>
+		<span aria-hidden="true" className={`${avatarClass} ${size === "md" ? "h-9 w-9 text-sm" : "h-7 w-7 text-[11px]"}`}>
 			{initial}
 		</span>
 	);
@@ -35,16 +37,20 @@ function UserAvatar({ initial, size = "sm" }: { initial: string; size?: "sm" | "
 
 export default function Navbar() {
 	const hydrated = useHydrated();
-	const { verified, user } = useSelector((state: RootState) => state.auth);
+	const { verified, user, isAuthenticated } = useSelector((state: RootState) => state.auth);
 	const [isScrolled, setIsScrolled] = useState(false);
 	const [isMenuOpen, setIsMenuOpen] = useState(false);
 	const [userMenuAnchor, setUserMenuAnchor] = useState<null | HTMLElement>(null);
+	const menuRef = useRef<HTMLDivElement>(null);
+	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const pathname = usePathname();
+	const [menuPathname, setMenuPathname] = useState(pathname);
 
 	const isSignedIn = hydrated && verified;
-	const isAdmin = isSignedIn && user?.isAdmin;
-	const username = user?.username || "Reader";
-	const userInitial = username.trim().charAt(0).toUpperCase() || "?";
+	// A saved user may still be waiting for its check, so do not offer Login yet.
+	const isGuest = hydrated && !verified && !isAuthenticated;
+	const displayName = user?.name || user?.username || "Reader";
+	const userInitial = displayName.trim().charAt(0).toUpperCase() || "?";
 	const role = user?.isAdmin ? "Admin" : "Member";
 
 	useEffect(() => {
@@ -62,19 +68,40 @@ export default function Navbar() {
 		};
 	}, [isMenuOpen]);
 
-	// Close menu on route change
+	useFocusTrap(menuRef, isMenuOpen);
+
+	// Move focus into the open menu, let Escape close it, and give focus back.
 	useEffect(() => {
+		if (!isMenuOpen) return;
+		const menuButton = menuButtonRef.current;
+		menuRef.current?.querySelector<HTMLElement>("button")?.focus();
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setIsMenuOpen(false);
+		};
+		document.addEventListener("keydown", handleKeyDown);
+		return () => {
+			document.removeEventListener("keydown", handleKeyDown);
+			menuButton?.focus({ preventScroll: true });
+		};
+	}, [isMenuOpen]);
+
+	// Close menu on route change
+	if (menuPathname !== pathname) {
+		setMenuPathname(pathname);
 		setIsMenuOpen(false);
 		setUserMenuAnchor(null);
-	}, [pathname]);
+	}
 
 	const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 	const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-	// An admin publishes straight to the site, so the send page is not for them.
-	const sectionLinks = isAdmin ? navLinks.filter((link) => link.path !== "/submit") : navLinks;
-	const sideBarLinks = isAdmin
-		? [...sectionLinks, { label: "Admin Dashboard", path: "/admin" }]
-		: sectionLinks;
+	// An account publishes straight to the site, so the send page is for guests.
+	const sectionLinks = isSignedIn ? navLinks.filter((link) => link.path !== "/submit") : navLinks;
+	const accountLinks = [
+		...(isSignedIn ? [{ label: "Dashboard", path: "/dashboard", Icon: LayoutDashboard }] : []),
+		...(isSignedIn && user?.isAdmin ? [{ label: "Users", path: "/users", Icon: Users }] : []),
+	];
+	const settingsLink = { label: "Account settings", path: "/account" };
+	const sideBarLinks = [...sectionLinks, ...accountLinks, ...(isSignedIn ? [settingsLink] : [])];
 
 	const sidebarVariants = {
 		open: { x: 0, transition: { type: "spring" as const, stiffness: 300, damping: 30 } },
@@ -101,10 +128,10 @@ export default function Navbar() {
 			<div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:h-[76px] sm:px-6">
 
 				{/* Logo */}
-				<Link href="/" className="group flex shrink-0 items-center gap-2.5" aria-label="Tales For Nights home">
+				<Link href="/" className="group flex shrink-0 items-center gap-2.5">
 					<Image
 						src={"/TFN_LOGO.png"}
-						alt="Tales For Nights logo"
+						alt=""
 						width={32}
 						height={32}
 						className="block h-8 w-8 rounded-full ring-1 ring-line transition-transform duration-300 group-hover:scale-105"
@@ -113,19 +140,19 @@ export default function Navbar() {
 						<span className="whitespace-nowrap font-display text-lg tracking-tight text-ink">
 							Tales For Nights
 						</span>
-						<span className="mt-1 hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.18em] text-muted md:block">
+						<span className="mt-1 hidden whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.18em] text-muted lg:block">
 							I walk, I weep, I write
 						</span>
 					</span>
 				</Link>
 
 				{/* Desktop section links */}
-				<nav className="hidden items-center gap-1 sm:flex" aria-label="Sections">
+				<nav className="hidden items-center md:flex lg:gap-1" aria-label="Sections">
 					{sectionLinks.map((link) => (
 						<Link
 							key={link.path}
 							href={link.path}
-							className={`rounded-lg px-3 py-2 text-sm transition-colors duration-200 ${isActive(link.path) ? "text-brass" : "text-muted hover:text-ink"
+							className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm lg:px-3 transition-colors duration-200 ${isActive(link.path) ? "text-brass" : "text-muted hover:text-ink"
 								}`}
 						>
 							{link.label}
@@ -134,29 +161,37 @@ export default function Navbar() {
 				</nav>
 
 				{/* Desktop right actions */}
-				<div className="hidden items-center gap-2 sm:flex">
-					{isAdmin && (
+				<div className="hidden items-center gap-2 md:flex">
+					{accountLinks.map(({ label, path, Icon }) => (
 						<Link
-							href="/admin"
-							className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 ${isActive("/admin")
+							key={path}
+							href={path}
+							aria-label={label}
+							className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors duration-200 ${isActive(path)
 								? "border-brass/40 bg-brass-soft text-brass"
 								: "border-line text-muted hover:border-ink/25 hover:text-ink"
 								}`}
 						>
-							<LayoutDashboard size={16} />
-							<span className="hidden lg:inline">Dashboard</span>
+							<Icon size={16} />
+							<span className="hidden lg:inline">{label}</span>
 						</Link>
-					)}
+					))}
 
 					<ThemeToggle />
 
+					{isGuest && (
+						<>
+							<LinkButton href="/login" variant="ghost" size="sm">Login</LinkButton>
+							<LinkButton href="/signup" variant="primary" size="sm">Sign up</LinkButton>
+						</>
+					)}
+
 					{isSignedIn && (
 						<div className="ml-1 border-l border-line pl-3">
-							<CustomTooltip title={userMenuAnchor ? '' : 'Account menu'}>
+							<CustomTooltip describeChild title={userMenuAnchor ? '' : 'Account menu'}>
 								<button
 									type="button"
 									onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-									aria-label="Account menu"
 									aria-haspopup="menu"
 									aria-expanded={Boolean(userMenuAnchor)}
 									className={`flex items-center gap-2 rounded-full border py-1 pl-1 pr-2 text-left transition-colors duration-200 ${userMenuAnchor
@@ -165,7 +200,8 @@ export default function Navbar() {
 										}`}
 								>
 									<UserAvatar initial={userInitial} />
-									<span className="hidden max-w-[8rem] truncate text-xs font-medium text-ink lg:block">{username}</span>
+									<span className="sr-only text-xs font-medium text-ink lg:not-sr-only lg:max-w-[8rem] lg:truncate">{displayName}</span>
+									<span className="sr-only">, account menu</span>
 									<ChevronDown
 										size={18}
 										className={`text-muted transition-transform duration-200 ${userMenuAnchor ? "rotate-180" : ""}`}
@@ -197,13 +233,30 @@ export default function Navbar() {
 								<li className="flex items-center gap-3 px-3.5 py-3">
 									<UserAvatar initial={userInitial} size="md" />
 									<div className="flex min-w-0 flex-col">
-										<span className="truncate text-sm font-medium text-ink">{username}</span>
+										<span className="truncate text-sm font-medium text-ink">{displayName}</span>
 										<span className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">
 											{role}
 										</span>
 									</div>
 								</li>
 								<Divider sx={{ borderColor: "var(--line)" }} />
+								<MenuItem
+									component={Link}
+									href={settingsLink.path}
+									onClick={() => setUserMenuAnchor(null)}
+									sx={{
+										gap: 1.5,
+										py: 1.25,
+										fontSize: "0.875rem",
+										color: "var(--ink)",
+										"&:hover": { backgroundColor: "var(--surface-2)" },
+									}}
+								>
+									<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+										<Settings size={18} />
+									</ListItemIcon>
+									{settingsLink.label}
+								</MenuItem>
 								<LogoutButton variant="menu-item" onDone={() => setUserMenuAnchor(null)} />
 							</Menu>
 						</div>
@@ -211,10 +264,10 @@ export default function Navbar() {
 				</div>
 
 				{/* Mobile menu toggle & theme toggle */}
-				<div className="flex items-center gap-1 sm:hidden">
+				<div className="flex items-center gap-1 md:hidden">
 					<ThemeToggle />
 					<CustomTooltip title="Toggle navigation menu">
-						<IconButton onClick={toggleMenu} aria-label="Toggle navigation menu" variant="ghost">
+						<IconButton ref={menuButtonRef} onClick={toggleMenu} aria-label="Toggle navigation menu" aria-haspopup="dialog" aria-expanded={isMenuOpen} variant="ghost">
 							{isMenuOpen ? <X size={18} /> : <MenuIcon size={18} />}
 						</IconButton>
 					</CustomTooltip>
@@ -226,7 +279,7 @@ export default function Navbar() {
 				{isMenuOpen && (
 					<>
 						<motion.div
-							className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm sm:hidden"
+							className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm md:hidden"
 							variants={overlayVariants}
 							initial="closed"
 							animate="open"
@@ -235,7 +288,11 @@ export default function Navbar() {
 						/>
 
 						<motion.div
-							className="fixed right-0 top-0 z-50 flex h-[100dvh] w-3/4 max-w-sm flex-col border-l border-line bg-paper sm:hidden"
+							ref={menuRef}
+							role="dialog"
+							aria-modal="true"
+							aria-label="Menu"
+							className="fixed right-0 top-0 z-50 flex h-[100dvh] w-3/4 max-w-sm flex-col border-l border-line bg-paper md:hidden"
 							variants={sidebarVariants}
 							initial="closed"
 							animate="open"
@@ -274,6 +331,14 @@ export default function Navbar() {
 								))}
 							</div>
 
+							{/* Guest block */}
+							{isGuest && (
+								<div className="mt-auto grid grid-cols-2 gap-3 border-t border-line p-4">
+									<LinkButton href="/login">Login</LinkButton>
+									<LinkButton href="/signup" variant="primary">Sign up</LinkButton>
+								</div>
+							)}
+
 							{/* Signed-in block */}
 							{isSignedIn && (
 								<motion.div
@@ -286,15 +351,13 @@ export default function Navbar() {
 										<UserAvatar initial={userInitial} size="md" />
 										<div className="flex min-w-0 flex-col">
 											<span className="text-[10px] uppercase tracking-[0.16em] text-muted">Signed in as</span>
-											<span className="truncate text-sm font-medium text-ink">{username}</span>
+											<span className="truncate text-sm font-medium text-ink">{displayName}</span>
 										</div>
 										<span className="ml-auto rounded-full border border-brass/40 bg-brass-soft px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-brass">
 											{role}
 										</span>
 									</div>
-									<div onClick={toggleMenu} className="cursor-pointer">
-										<LogoutButton />
-									</div>
+									<LogoutButton onDone={toggleMenu} />
 								</motion.div>
 							)}
 						</motion.div>

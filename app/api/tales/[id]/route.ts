@@ -3,8 +3,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Tale from '../../../models/Tale';
 import connectToDatabase from '../../../lib/mongodb';
-import { isAdmin } from '../../../lib/jwt';
-import { publicListFilter } from '../../../lib/visibility';
+import { getActiveUser } from '../../../lib/session';
+import { deletedFields, manageableFilter, signInRequired } from '../../../lib/ownership';
+import { readPiece } from '../../../lib/pieceInput';
+import { getTaleWithNeighbours } from '../../../lib/tales';
 import mongoose from 'mongoose';
 
 // interface RouteParams {
@@ -13,7 +15,7 @@ import mongoose from 'mongoose';
 //   };
 // }
 
-export async function GET(request: NextRequest, { params }: any) {
+export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 
@@ -24,27 +26,15 @@ export async function GET(request: NextRequest, { params }: any) {
       );
     }
 
-    await connectToDatabase();
-    // Readers cannot open a draft or a piece dated in the future, even by ID.
-    const visible = publicListFilter(request);
-    const tale = await Tale.findOne({ _id: id, deletedAt: null, ...visible });
+    const data = await getTaleWithNeighbours(await getActiveUser(request), id);
 
-    if (!tale) {
+    if (!data) {
       return NextResponse.json(
         { success: false, error: 'Tale not found' },
         { status: 404 }
       );
     }
 
-    const currentCreatedAt = tale.createdAt;
-
-    const prevTale = await Tale.findOne({ ...visible, deletedAt: null, createdAt: { $lt: currentCreatedAt } })
-      .sort({ createdAt: -1 });
-
-    const nextTale = await Tale.findOne({ ...visible, deletedAt: null, createdAt: { $gt: currentCreatedAt } })
-      .sort({ createdAt: 1 });
-
-    const data = [nextTale, tale, prevTale]
     return NextResponse.json({
       success: true,
       data,
@@ -58,15 +48,10 @@ export async function GET(request: NextRequest, { params }: any) {
   }
 }
 
-export async function PUT(request: NextRequest, { params }: any) {
+export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    // Check if user is admin
-    if (!isAdmin(request)) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
+    const user = await getActiveUser(request);
+    if (!user) return signInRequired();
 
     const { id } = await params;
 
@@ -77,9 +62,11 @@ export async function PUT(request: NextRequest, { params }: any) {
       );
     }
 
-    await connectToDatabase();
-    const body = await request.json();
-    const { title, description, content, tags } = body;
+    const input = await readPiece(request, ['title', 'description', 'content']);
+    if (input.error !== undefined) {
+      return NextResponse.json({ success: false, error: input.error }, { status: 400 });
+    }
+    const { title, description, content, tags } = input.piece;
 
     if (!title && !description && !content) {
       return NextResponse.json(
@@ -88,16 +75,18 @@ export async function PUT(request: NextRequest, { params }: any) {
       );
     }
 
-    const updateData: any = {};
+    await connectToDatabase();
+    const updateData: Record<string, unknown> = {};
     if (title) updateData.title = title;
     if (description) updateData.description = description;
     if (content) updateData.content = content;
-    updateData.tags = tags
+    // Without tags in the body, the piece keeps the ones it has.
+    if (tags !== undefined) updateData.tags = tags;
 
     const tale = await Tale.findOneAndUpdate(
-      { _id: id, deletedAt: null },
+      { _id: id, deletedAt: null, ...manageableFilter(user) },
       updateData,
-      { new: true, runValidators: true }
+      { returnDocument: 'after', runValidators: true }
     );
 
     if (!tale) {
@@ -120,15 +109,10 @@ export async function PUT(request: NextRequest, { params }: any) {
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: any) {
+export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    // Check if user is admin
-    if (!isAdmin(request)) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
+    const user = await getActiveUser(request);
+    if (!user) return signInRequired();
 
     const { id } = await params;
 
@@ -141,9 +125,9 @@ export async function DELETE(request: NextRequest, { params }: any) {
 
     await connectToDatabase();
     const tale = await Tale.findOneAndUpdate(
-      { _id: id, deletedAt: null },
-      { deletedAt: new Date() },
-      { new: true }
+      { _id: id, deletedAt: null, ...manageableFilter(user) },
+      deletedFields(user),
+      { returnDocument: 'after' }
     );
 
     if (!tale) {

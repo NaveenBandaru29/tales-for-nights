@@ -7,17 +7,20 @@ import Drawer from '@mui/material/Drawer';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { RootState } from '@/app/store';
 import { useGetSubmissionsQuery } from '@/app/hooks/queries/useSubmissionsQuery';
 import { Submission, SubmissionReviewPayload } from '@/app/types';
 import { formatDate } from '@/app/utils/helpers';
+import { isDateText, toDateText } from '@/app/utils/dateText';
 import { plainText } from '@/app/utils/plainText';
 import EditorTextReadOnly from '@/app/components/common/CustomEditor/EditorTextReadOnly';
+import LoadError from '@/app/components/ui/LoadError';
 import Button from '@/app/components/ui/Button';
+import { AdminManageSectionSkeleton } from '@/app/components/ui/Loader';
+import DateField from '@/app/components/ui/DateField';
+import { TextAreaField } from '@/app/components/ui/TextField';
 import IconButton from '@/app/components/ui/IconButton';
+import { useNotify } from '@/app/context/ConfirmProvider';
 import { useReviewSubmissionMutation } from '@/app/hooks/mutations/useSubmissionMutation';
 
 const kindLabels: Record<Submission['kind'], string> = {
@@ -94,7 +97,7 @@ function SubmissionCard({
         </div>
 
         {submission.title && (
-          <h3 className="mt-3 truncate font-display text-xl text-ink">{submission.title}</h3>
+          <h2 className="mt-3 truncate font-display text-xl text-ink">{submission.title}</h2>
         )}
 
         <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-muted">{preview}</p>
@@ -131,17 +134,15 @@ function ReviewActions({
   const { mutateAsync, isPending } = useReviewSubmissionMutation();
   const [mode, setMode] = useState<'idle' | 'approve' | 'reject'>('idle');
   const [publishNow, setPublishNow] = useState(true);
-  const [publishAt, setPublishAt] = useState<Date | null>(null);
+  const [publishAt, setPublishAt] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const notify = useNotify();
 
   const send = async () => {
     setError(null);
 
-    if (mode === 'approve' && !publishNow && !publishAt) {
+    if (mode === 'approve' && !publishNow && !isDateText(publishAt)) {
       setError('Choose a publish date.');
       return;
     }
@@ -154,12 +155,13 @@ function ReviewActions({
     if (mode === 'approve') {
       payload.publishNow = publishNow;
       // The server reads a date-only value as the start of that day (UTC).
-      payload.publishAt = publishNow ? null : publishAt!.toISOString().slice(0, 10);
+      payload.publishAt = publishNow ? null : publishAt;
     }
 
     try {
       await mutateAsync({ id: submission._id, payload });
       onDone();
+      notify(mode === 'reject' ? 'Piece rejected.' : publishNow ? 'Piece published.' : 'Piece saved as a draft.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save the review.');
     }
@@ -181,98 +183,85 @@ function ReviewActions({
   }
 
   return (
-    <LocalizationProvider dateAdapter={AdapterDateFns}>
-      <div className="space-y-4">
-        {error && (
-          <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
-            {error}
-          </p>
-        )}
+    <div className="space-y-4">
+      {error && (
+        <p role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
+          {error}
+        </p>
+      )}
 
-        {mode === 'approve' ? (
-          <fieldset className="space-y-4">
-            <legend className="label">Publish</legend>
-            <RadioGroup
-              value={publishNow ? 'now' : 'draft'}
-              onChange={(event) => setPublishNow(event.target.value === 'now')}
-              className="grid gap-2 sm:grid-cols-2"
+      {mode === 'approve' ? (
+        <fieldset className="space-y-4">
+          <legend className="label">Publish</legend>
+          <RadioGroup
+            value={publishNow ? 'now' : 'draft'}
+            onChange={(event) => setPublishNow(event.target.value === 'now')}
+            className="grid gap-2 sm:grid-cols-2"
 
-            >
-              <FormControlLabel
-                value="now"
-                control={<Radio sx={{ '&.Mui-checked': { color: 'var(--brass)' } }} size='small' />}
-                label="Publish now"
-                className={`m-0! rounded-lg border px-3 py-2 text-xs transition-colors ${publishNow ? 'border-brass/60 bg-brass-soft text-brass' : 'border-line text-ink'
-                  }`}
-              />
-              <FormControlLabel
-                value="draft"
-                control={<Radio sx={{ '&.Mui-checked': { color: 'var(--brass)' } }} size='small' />}
-                label="Draft on a date"
-                className={`m-0! rounded-lg border px-3 py-2 text-xs transition-colors ${!publishNow ? 'border-brass/60 bg-brass-soft text-brass' : 'border-line text-ink'
-                  }`}
-              />
-            </RadioGroup>
-
-            {!publishNow && (
-              <div className="w-full">
-                <DatePicker
-                  label="Publish date"
-                  value={publishAt}
-                  onChange={(value) => setPublishAt(value)}
-                  minDate={today}
-                  slotProps={{
-                    textField: {
-                      fullWidth: true,
-                      size: 'small',
-                    },
-                  }}
-                />
-              </div>
-            )}
-
-          </fieldset>
-        ) : null}
-
-        <div>
-          <label htmlFor="review-note" className="label">
-            {mode === 'approve' ? 'Note to the author (optional)' : 'Why is it rejected? (optional)'}
-          </label>
-          <textarea
-            id="review-note"
-            rows={2}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            className="field resize-none"
-            placeholder="This note goes in the email to the author."
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={isPending}
-            onClick={() => {
-              setMode('idle');
-              setError(null);
-            }}
           >
-            Back
-          </Button>
-          {mode === 'approve' ? (
-            <Button type="button" size="md" disabled={isPending} onClick={send}>
-              {isPending ? 'Saving...' : publishNow ? 'Approve and publish' : 'Approve as draft'}
-            </Button>
-          ) : (
-            <Button type="button" variant="danger" size="md" disabled={isPending} onClick={send}>
-              {isPending ? 'Saving...' : 'Reject piece'}
-            </Button>
+            <FormControlLabel
+              value="now"
+              control={<Radio sx={{ '&.Mui-checked': { color: 'var(--brass)' } }} size='small' />}
+              label="Publish now"
+              className={`m-0! rounded-lg border px-3 py-2 text-xs transition-colors ${publishNow ? 'border-brass/60 bg-brass-soft text-brass' : 'border-line text-ink'
+                }`}
+            />
+            <FormControlLabel
+              value="draft"
+              control={<Radio sx={{ '&.Mui-checked': { color: 'var(--brass)' } }} size='small' />}
+              label="Draft on a date"
+              className={`m-0! rounded-lg border px-3 py-2 text-xs transition-colors ${!publishNow ? 'border-brass/60 bg-brass-soft text-brass' : 'border-line text-ink'
+                }`}
+            />
+          </RadioGroup>
+
+          {!publishNow && (
+            <DateField
+              id="publish-date"
+              label="Publish date"
+              value={publishAt}
+              onChange={setPublishAt}
+              min={toDateText(new Date())}
+            />
           )}
-        </div>
+
+        </fieldset>
+      ) : null}
+
+      <TextAreaField
+        id="review-note"
+        label={mode === 'approve' ? 'Note to the author (optional)' : 'Why is it rejected? (optional)'}
+        rows={2}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        className="resize-none"
+        placeholder="This note goes in the email to the author."
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          disabled={isPending}
+          onClick={() => {
+            setMode('idle');
+            setError(null);
+          }}
+        >
+          Back
+        </Button>
+        {mode === 'approve' ? (
+          <Button type="button" size="md" disabled={isPending} onClick={send}>
+            {isPending ? 'Saving...' : publishNow ? 'Approve and publish' : 'Approve as draft'}
+          </Button>
+        ) : (
+          <Button type="button" variant="danger" size="md" disabled={isPending} onClick={send}>
+            {isPending ? 'Saving...' : 'Reject piece'}
+          </Button>
+        )}
       </div>
-    </LocalizationProvider>
+    </div>
   );
 }
 
@@ -290,6 +279,8 @@ function SubmissionDrawer({
       onClose={onClose}
       slotProps={{
         paper: {
+          role: 'dialog',
+          'aria-label': 'Read and review',
           sx: {
             width: { xs: '100%', sm: 620 },
             maxWidth: '100%',
@@ -367,26 +358,23 @@ export default function SubmissionQueue() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Submission | null>(null);
 
-  const { data, isLoading, isError } = useGetSubmissionsQuery({ page, limit: 10 }, verified);
+  const { data, isLoading, isError, refetch } = useGetSubmissionsQuery({ page, limit: 10 }, verified);
 
   if (isLoading) {
-    return (
-      <div className="rounded-xl border border-line bg-surface px-6 py-14 text-center text-sm text-muted">
-        Loading the queue...
-      </div>
-    );
+    return <AdminManageSectionSkeleton count={3} />;
   }
 
   if (isError) {
     return (
-      <div className="rounded-xl border border-danger/30 bg-danger/10 px-6 py-4 text-sm text-danger">
-        Could not load the queue. Please try again.
-      </div>
+      <LoadError title="Failed to load the queue." onRetry={refetch} />
     );
   }
 
   const submissions = data?.data ?? [];
   const pagination = data?.pagination;
+
+  // Reviewing the last piece of the last page leaves that page empty.
+  if (pagination && pagination.pages > 0 && page > pagination.pages) setPage(pagination.pages);
 
   if (submissions.length === 0) {
     return (

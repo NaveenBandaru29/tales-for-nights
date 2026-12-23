@@ -2,32 +2,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Tale from '../../models/Tale';
 import connectToDatabase from '../../lib/mongodb';
-import { isAdmin } from '../../lib/jwt';
-import { publicListFilter } from '../../lib/visibility';
+import { getActiveUser } from '../../lib/session';
+import { newPieceFields, signInRequired } from '../../lib/ownership';
+import { readPiece } from '../../lib/pieceInput';
+import { readPaging, readSearch } from '../../lib/request';
+import { getTalesPage } from '../../lib/tales';
 
 export async function GET(request: NextRequest) {
   try {
-    await connectToDatabase();
+    const user = await getActiveUser(request);
     const searchParams = request.nextUrl.searchParams;
-    const page = parseInt(searchParams.get('page') || '1');
-    const limit = parseInt(searchParams.get('limit') || '10');
-
-    const skip = (page - 1) * limit;
-    const filter = { deletedAt: null, ...publicListFilter(request) };
-    const tales = await Tale.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit);
-
-    // Get total count for pagination
-    const total = await Tale.countDocuments(filter);
+    const mine = searchParams.get('mine') === '1';
+    if (mine && !user) return signInRequired();
 
     return NextResponse.json({
       success: true,
-      data: tales,
-      pagination: {
-        total,
-        page,
-        limit,
-        pages: Math.ceil(total / limit),
-      },
+      ...(await getTalesPage(user, { ...readPaging(searchParams), mine, search: readSearch(searchParams) })),
     });
   } catch (error) {
     console.error('Error fetching tales:', error);
@@ -40,17 +30,14 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    // Check if user is admin
-    if (!isAdmin(request)) {
-      return NextResponse.json(
-        { success: false, error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
+    const user = await getActiveUser(request);
+    if (!user) return signInRequired();
 
-    await connectToDatabase();
-    const body = await request.json();
-    const { title, description, content, tags } = body;
+    const input = await readPiece(request, ['title', 'description', 'content']);
+    if (input.error !== undefined) {
+      return NextResponse.json({ success: false, error: input.error }, { status: 400 });
+    }
+    const { title, description, content, tags } = input.piece;
 
     if (!title || !description || !content) {
       return NextResponse.json(
@@ -59,11 +46,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await connectToDatabase();
     const tale = new Tale({
       title,
       description,
       content,
-      tags
+      tags,
+      ...newPieceFields(user),
     });
 
     await tale.save();

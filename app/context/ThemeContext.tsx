@@ -1,5 +1,5 @@
 'use client';
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import React, { createContext, useContext, useSyncExternalStore, ReactNode } from 'react';
 
 type ThemeContextType = {
     isDarkMode: boolean;
@@ -8,35 +8,22 @@ type ThemeContextType = {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+// The `dark` class on <html> is the one source for the theme. The script in the
+// root layout sets it before the first paint, from the saved or system choice.
+const isDark = () => document.documentElement.classList.contains('dark');
+
+const onThemeChange = (notify: () => void) => {
+    const observer = new MutationObserver(notify);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+};
+
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-    const [isDarkMode, setIsDarkMode] = useState(false);
-
-    useEffect(() => {
-        const root = window.document.documentElement;
-        const storedTheme = localStorage.getItem('theme');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-
-        let initialIsDark = false;
-
-        // 1. Check for a saved user preference in localStorage
-        if (storedTheme) {
-            initialIsDark = storedTheme === 'dark';
-        }
-        // 2. Fallback to the user's system preference
-        else {
-            initialIsDark = systemPrefersDark;
-        }
-
-        setIsDarkMode(initialIsDark);
-        root.classList.toggle('dark', initialIsDark);
-    }, []);
+    const isDarkMode = useSyncExternalStore(onThemeChange, isDark, () => false);
 
     const toggleDarkMode = () => {
-        const root = window.document.documentElement;
-        const newIsDarkMode = !isDarkMode;
-
-        setIsDarkMode(newIsDarkMode);
-        root.classList.toggle('dark', newIsDarkMode);
+        const newIsDarkMode = !isDark();
+        document.documentElement.classList.toggle('dark', newIsDarkMode);
         localStorage.setItem('theme', newIsDarkMode ? 'dark' : 'light');
     };
 

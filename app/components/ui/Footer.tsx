@@ -1,23 +1,13 @@
 import React from 'react';
 import Link from 'next/link';
-
-const readLinks = [
-  { label: 'Tales', href: '/tales' },
-  { label: 'Charm', href: '/charm' },
-  { label: 'Venom', href: '/raw' },
-];
-
-const siteLinks = [
-  { label: 'Home', href: '/' },
-  { label: 'About', href: '/about' },
-];
+import FooterLinks from './FooterLinks';
 
 const Footer = () => {
   return (
     <footer className="w-full border-t border-line">
       <div className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-10 sm:grid-cols-[1.6fr_1fr_1fr]">
-          <div>
+        <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 md:grid-cols-[1.8fr_1fr_1fr_1fr] md:gap-x-10">
+          <div className="col-span-full md:col-span-1">
             <Link href="/" className="font-display text-xl text-ink">
               Tales For Nights
             </Link>
@@ -30,41 +20,7 @@ const Footer = () => {
             </p>
           </div>
 
-          <nav aria-label="Read">
-            <h2 className="text-sm font-bold uppercase tracking-widest!">
-              Read
-            </h2>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {readLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted transition-colors duration-200 hover:text-ink"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <nav aria-label="Site">
-            <h2 className="text-sm font-bold uppercase tracking-widest!">
-              Site
-            </h2>
-            <ul className="mt-4 flex flex-col gap-2.5">
-              {siteLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted transition-colors duration-200 hover:text-ink"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <FooterLinks />
         </div>
 
         <div className="mt-12 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">

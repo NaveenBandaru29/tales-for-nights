@@ -1,132 +1,81 @@
 'use client';
 
 import { formatDate } from "@/app/utils/helpers";
-import Link from "next/link";
-import { useState } from "react";
-import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
-import { Divider, ListItemIcon, Menu, MenuItem } from "@mui/material";
-import IconButton from "@/app/components/ui/IconButton";
-import CustomTooltip from "@/app/components/ui/CustomTooltip";
-import { Trash2, Pencil, Ellipsis, Eye } from "lucide-react";
+import { hiddenLabel } from "@/app/utils/hiddenLabel";
+import { plainText, textParagraphs } from "@/app/utils/plainText";
+import ActionMenu, { type MenuAction } from "@/app/components/ui/ActionMenu";
+import { Trash2, Pencil, Pin, Eye } from "lucide-react";
+
+export type ManagedKind = "tale" | "raw" | "charm";
+
+export interface ManagedItem {
+	_id: string;
+	title?: string;
+	description?: string;
+	/** Not sent for tales. */
+	content?: string;
+	author?: string | null;
+	pinned?: boolean;
+	createdAt?: string;
+	status?: "published" | "draft";
+	publishAt?: string | null;
+}
 
 interface AdminManageCardProps {
-	item: any;
+	kind: ManagedKind;
+	item: ManagedItem;
+	/** For lists that mix pieces by different people. */
+	showAuthor?: boolean;
 	openDeleteModal: () => void;
 }
 
-const menuItemSx = {
-	gap: 1.5,
-	py: 1.25,
-	fontSize: "0.875rem",
-	color: "var(--muted)",
-	"&:hover": { backgroundColor: "var(--surface-2)", color: "var(--ink)" },
-} as const;
+/** The words of a raw or charm, one line of text for each paragraph. */
+const excerpt = (html = "") => textParagraphs(html).filter(Boolean).join("\n") || plainText(html);
 
-const AdminManageCard = ({ item, openDeleteModal }: AdminManageCardProps) => {
-	const isTale = !!item?.title;
-	const [menuAnchor, setMenuAnchor] = useState<null | HTMLElement>(null);
-	const closeMenu = () => setMenuAnchor(null);
+const AdminManageCard = ({ kind, item, showAuthor = false, openDeleteModal }: AdminManageCardProps) => {
+	const isTale = kind === "tale";
+	const hidden = hiddenLabel(item);
 
-	const links = [
-		{ label: "View", href: isTale ? `/tales/${item._id}` : "/raw", icon: <Eye size={18} /> },
-		{ label: "Edit", href: isTale ? `/admin/edit/${item._id}` : "/raw", icon: <Pencil size={18} /> },
+	const actions: MenuAction[] = [
+		{ label: "View", href: isTale ? `/tales/${item._id}` : `/${kind}`, icon: <Eye size={18} /> },
+		{ label: "Edit", href: isTale ? `/tales/edit/${item._id}` : `/${kind}?edit=${item._id}`, icon: <Pencil size={18} /> },
+		{ label: "Delete", icon: <Trash2 size={18} />, danger: true, onSelect: openDeleteModal },
 	];
 
 	return (
-		<li className="group border-b border-line last:border-b-0 transition-colors hover:bg-surface-2/60">
-			<div className="flex flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-6">
+		<li className="flex items-start gap-3 border-b border-line px-4 py-4 transition-colors last:border-b-0 hover:bg-surface-2/60 sm:items-center sm:gap-6 sm:px-6">
+			<div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
 				<div className="min-w-0 flex-1">
-					{item?.title && (
-						<h3 className="truncate font-display text-xl text-ink transition-colors group-hover:text-brass">
-							{item.title}
-						</h3>
-					)}
-					{item?.description ? (
-						<p className="mt-1 line-clamp-2 text-sm leading-relaxed text-muted">
-							{item.description}
-						</p>
+					{isTale ? (
+						<>
+							<h2 className="truncate text-lg text-ink">{item.title}</h2>
+							<p className="mt-0.5 line-clamp-1 break-words text-sm text-muted">{item.description}</p>
+						</>
 					) : (
-						<div className="max-h-24 overflow-hidden text-sm">
-							<EditorTextReadOnly content={item?.content} />
-						</div>
-					)}
-
-					{item?.createdAt && (
-						<p className="mt-3 text-[11px] tracking-[0.14em] text-muted">
-							{formatDate(item.createdAt)}
+						<p className="line-clamp-2 whitespace-pre-line break-words text-sm leading-relaxed text-ink">
+							{excerpt(item.content)}
 						</p>
 					)}
 				</div>
 
-				<div className="flex shrink-0 items-center justify-end">
-					<CustomTooltip title={menuAnchor ? '' : 'Item actions'}>
-						<IconButton
-						onClick={(e) => setMenuAnchor(e.currentTarget)}
-						size="sm"
-						variant={menuAnchor ? "brass" : "outline"}
-						aria-label="Item actions"
-						aria-haspopup="menu"
-						aria-expanded={Boolean(menuAnchor)}
-					>
-						<Ellipsis size={20} />
-					</IconButton>
-					</CustomTooltip>
-
-					<Menu
-						anchorEl={menuAnchor}
-						open={Boolean(menuAnchor)}
-						onClose={closeMenu}
-						anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-						transformOrigin={{ vertical: "top", horizontal: "right" }}
-						slotProps={{
-							paper: {
-								sx: {
-									mt: 1,
-									minWidth: 180,
-									border: "1px solid var(--line)",
-									borderRadius: "12px",
-									backgroundColor: "var(--surface)",
-									backgroundImage: "none",
-									boxShadow: "0 16px 40px -12px rgba(0,0,0,0.35)",
-								},
-							},
-						}}
-					>
-						{links.map(({ label, href, icon }) => (
-							<MenuItem
-								key={label}
-								component={Link}
-								href={href}
-								onClick={closeMenu}
-								sx={menuItemSx}
-							>
-								<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>{icon}</ListItemIcon>
-								{label}
-							</MenuItem>
-						))}
-						<Divider sx={{ borderColor: "var(--line)" }} />
-						<MenuItem
-							onClick={() => {
-								closeMenu();
-								openDeleteModal();
-							}}
-							sx={{
-								...menuItemSx,
-								color: "var(--danger)",
-								"&:hover": {
-									backgroundColor: "color-mix(in srgb, var(--danger) 10%, transparent)",
-									color: "var(--danger)",
-								},
-							}}
-						>
-							<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-								<Trash2 size={18} />
-							</ListItemIcon>
-							Delete
-						</MenuItem>
-					</Menu>
+				<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted sm:w-56 sm:shrink-0 sm:flex-col sm:flex-nowrap sm:items-start">
+					{showAuthor && item.author && <span className="max-w-full truncate text-ink">By {item.author}</span>}
+					{item.createdAt && <span className="tabular-nums">{formatDate(item.createdAt)}</span>}
+					{hidden && (
+						<span className="text-brass">
+							{hidden === "Scheduled" && item.publishAt ? `Scheduled for ${formatDate(item.publishAt)}` : hidden}
+						</span>
+					)}
+					{item.pinned && (
+						<span className="inline-flex items-center gap-1 text-brass">
+							<Pin size={12} aria-hidden="true" />
+							Pinned
+						</span>
+					)}
 				</div>
 			</div>
+
+			<ActionMenu label="Item actions" actions={actions} />
 		</li>
 	);
 };

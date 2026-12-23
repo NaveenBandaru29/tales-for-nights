@@ -1,18 +1,22 @@
 # Robots.txt for Tales For Nights
 # Allow search engines to crawl public content
-# Block crawling of admin, auth, and API endpoints
+# Block crawling of signed-in pages and API endpoints.
+# /login and /signup stay open: their pages say "noindex", and Google has to read
+# that. /_next/ stays open too: without the styles and scripts Google cannot see
+# the page as readers do.
 
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /admin/
-Disallow: /login
+Disallow: /dashboard
+Disallow: /users
+Disallow: /account
+Disallow: /submissions
+Disallow: /tales/new
+Disallow: /tales/edit
 Disallow: /api/
 Allow: /api/tales
 Allow: /api/charm
 Allow: /api/raw
-Disallow: /_next/
-Disallow: /favicon.ico
 
 # Sitemap location
 Sitemap: https://tales-for-nights.vercel.app/sitemap.xml

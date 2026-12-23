@@ -1,15 +1,16 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PaginationParams } from '@/app/types/Raw';
 import { getAllRaws, getRawById, getDeletedRaws } from '@/app/actions/raw';
 
 export const useGetRawsQuery = (
   params: PaginationParams,
-  options?: { enabled?: boolean }
+  options?: { enabled?: boolean; /** Show the last page until the next one is here. */ keepPrevious?: boolean }
 ) => {
   return useQuery({
     queryKey: ['raws', params],
     queryFn: () => getAllRaws(params),
     enabled: options?.enabled ?? true,
+    placeholderData: options?.keepPrevious ? keepPreviousData : undefined,
   });
 };
 

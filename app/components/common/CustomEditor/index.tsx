@@ -31,7 +31,7 @@ interface TabPanelProps {
 const TabPanel = React.memo(({ children, value, index }: TabPanelProps) => {
     if (value !== index) return null; // Do not render if not active tab
     return (
-        <Box sx={{ p: 2 }}>
+        <Box role="tabpanel" id={`tab-panel-${index}`} aria-labelledby={`tab-${index}`} sx={{ p: 2 }}>
             <Typography component="div">{children}</Typography>
         </Box>
     );
@@ -67,7 +67,7 @@ const TextEditor = React.memo(({ placeholder, content, setContent }: TextEditorP
         const editor = rteRef.current?.editor;
         if (!editor || editor.isFocused) return;
         if (content === editor.getHTML()) return;
-        editor.commands.setContent(content ?? "", false);
+        editor.commands.setContent(content ?? "", { emitUpdate: false });
     }, [content]);
 
     return (
@@ -76,6 +76,7 @@ const TextEditor = React.memo(({ placeholder, content, setContent }: TextEditorP
                 ref={rteRef}
                 content={content}
                 extensions={extensions}
+                editorProps={{ attributes: { role: 'textbox', 'aria-label': 'Text', 'aria-multiline': 'true' } }}
                 immediatelyRender={false} // Disable SSR rendering
                 onUpdate={handleUpdate}
                 renderControls={() => <EditorMenuControls />} // Editor toolbar
@@ -118,10 +119,10 @@ const CustomEditor = ({
                 palette: {
                     mode: isDarkMode ? "dark" : "light",
                     primary: {
-                        main: isDarkMode ? "#d9a45f" : "#96662a",
+                        main: isDarkMode ? "#d9a45f" : "#8a5c22",
                     },
                     secondary: {
-                        main: isDarkMode ? "#d9a45f" : "#96662a",
+                        main: isDarkMode ? "#d9a45f" : "#8a5c22",
                     },
                     background: {
                         default: isDarkMode ? "#0e0d0b" : "#f4f1e9",
@@ -129,7 +130,7 @@ const CustomEditor = ({
                     },
                     text: {
                         primary: isDarkMode ? "#f3eee3" : "#1b1813",
-                        secondary: isDarkMode ? "#a49d8e" : "#6e675a",
+                        secondary: isDarkMode ? "#a49d8e" : "#696255",
                     },
                     divider: isDarkMode ? "#2c2820" : "#ded6c5",
                 },
@@ -193,8 +194,8 @@ const CustomEditor = ({
                         },
                     }}
                 >
-                    <Tab label="Editor" id="tab-0" aria-controls="tab-panel-0" />
-                    <Tab label="Preview" id="tab-1" aria-controls="tab-panel-1" />
+                    <Tab label="Editor" id="tab-0" aria-controls={tabIndex === 0 ? 'tab-panel-0' : undefined} />
+                    <Tab label="Preview" id="tab-1" aria-controls={tabIndex === 1 ? 'tab-panel-1' : undefined} />
                 </Tabs>
 
                 <TabPanel value={tabIndex} index={0}>

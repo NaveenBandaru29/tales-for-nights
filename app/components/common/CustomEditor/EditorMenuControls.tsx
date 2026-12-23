@@ -1,4 +1,6 @@
-import { useTheme } from "@mui/material";
+"use client";
+
+import { useMediaQuery, useTheme } from "@mui/material";
 import {
     MenuButtonAddTable,
     MenuButtonBlockquote,
@@ -30,45 +32,29 @@ import {
     MenuSelectTextAlign,
     isTouchDevice,
 } from "mui-tiptap";
+import PhoneMenuControls from "./PhoneMenuControls";
+import { selectName } from "./selectName";
 
 export default function EditorMenuControls() {
     const theme = useTheme();
-    return (
-        <MenuControlsContainer>
-            <MenuSelectFontFamily
-                options={[
-                    { label: "Comic Sans", value: "Comic Sans MS, Comic Sans" },
-                    { label: "Cursive", value: "cursive" },
-                    { label: "Monospace", value: "monospace" },
-                    { label: "Serif", value: "serif" },
-                ]}
-            />
+    const isPhone = useMediaQuery(theme.breakpoints.down("sm"), { noSsr: true });
 
-            <MenuDivider />
+    const fontFamily = (
+        <MenuSelectFontFamily
+            {...selectName("Font")}
+            options={[
+                { label: "Comic Sans", value: "Comic Sans MS, Comic Sans" },
+                { label: "Cursive", value: "cursive" },
+                { label: "Monospace", value: "monospace" },
+                { label: "Serif", value: "serif" },
+            ]}
+        />
+    );
 
-            <MenuSelectHeading />
-
-            <MenuDivider />
-
-            <MenuSelectFontSize />
-
-            <MenuDivider />
-
-            <MenuButtonBold />
-
-            <MenuButtonItalic />
-
-            <MenuButtonUnderline />
-
-            <MenuButtonStrikethrough />
-
-            <MenuButtonSubscript />
-
-            <MenuButtonSuperscript />
-
-            <MenuDivider />
-
+    const colors = (
+        <>
             <MenuButtonTextColor
+                aria-label="Text color"
                 defaultTextColor={theme.palette.text.primary}
                 swatchColors={[
                     { value: "#000000", label: "Black" },
@@ -83,6 +69,7 @@ export default function EditorMenuControls() {
             />
 
             <MenuButtonHighlightColor
+                aria-label="Highlight color"
                 swatchColors={[
                     { value: "#595959", label: "Dark grey" },
                     { value: "#dddddd", label: "Light grey" },
@@ -94,45 +81,79 @@ export default function EditorMenuControls() {
                     { value: "#8085e9", label: "Light purple" },
                 ]}
             />
+        </>
+    );
+
+    if (isPhone) return <PhoneMenuControls fontFamily={fontFamily} colors={colors} />;
+
+    return (
+        <MenuControlsContainer>
+            {fontFamily}
 
             <MenuDivider />
 
-            <MenuButtonEditLink />
+            <MenuSelectHeading {...selectName("Text style")} />
 
             <MenuDivider />
 
-            <MenuSelectTextAlign />
+            <MenuSelectFontSize {...selectName("Font size")} />
 
             <MenuDivider />
 
-            <MenuButtonBulletedList />
+            <MenuButtonBold aria-label="Bold" />
 
-            <MenuButtonOrderedList />
+            <MenuButtonItalic aria-label="Italic" />
 
-            <MenuButtonTaskList />
+            <MenuButtonUnderline aria-label="Underline" />
+
+            <MenuButtonStrikethrough aria-label="Strikethrough" />
+
+            <MenuButtonSubscript aria-label="Subscript" />
+
+            <MenuButtonSuperscript aria-label="Superscript" />
+
+            <MenuDivider />
+
+            {colors}
+
+            <MenuDivider />
+
+            <MenuButtonEditLink aria-label="Link" />
+
+            <MenuDivider />
+
+            <MenuSelectTextAlign {...selectName("Text alignment")} />
+
+            <MenuDivider />
+
+            <MenuButtonBulletedList aria-label="Bulleted list" />
+
+            <MenuButtonOrderedList aria-label="Numbered list" />
+
+            <MenuButtonTaskList aria-label="Task checklist" />
 
             {isTouchDevice() && (
                 <>
-                    <MenuButtonIndent />
+                    <MenuButtonIndent aria-label="Indent" />
 
-                    <MenuButtonUnindent />
+                    <MenuButtonUnindent aria-label="Unindent" />
                 </>
             )}
 
             <MenuDivider />
 
-            <MenuButtonBlockquote />
+            <MenuButtonBlockquote aria-label="Blockquote" />
 
             <MenuDivider />
 
-            <MenuButtonCode />
+            <MenuButtonCode aria-label="Code" />
 
-            <MenuButtonCodeBlock />
+            <MenuButtonCodeBlock aria-label="Code block" />
 
             <MenuDivider />
-            <MenuButtonHorizontalRule />
+            <MenuButtonHorizontalRule aria-label="Insert horizontal line" />
 
-            <MenuButtonAddTable />
+            <MenuButtonAddTable aria-label="Insert table" />
 
             <MenuDivider />
 
@@ -140,8 +161,8 @@ export default function EditorMenuControls() {
 
             <MenuDivider />
 
-            <MenuButtonUndo />
-            <MenuButtonRedo />
+            <MenuButtonUndo aria-label="Undo" />
+            <MenuButtonRedo aria-label="Redo" />
         </MenuControlsContainer>
     );
 }

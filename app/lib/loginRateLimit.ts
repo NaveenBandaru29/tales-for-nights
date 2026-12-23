@@ -1,9 +1,10 @@
 import type { NextRequest } from 'next/server';
 import LoginAttempt from '../models/LoginAttempt';
 
-// A wrong password counts against the IP and the username. Five misses in
-// fifteen minutes stop further tries from either one. The window then closes
-// and a correct login works again.
+// Each try takes a slot for the IP and the username before the password is
+// checked, so many tries at once cannot slip by. A correct password gives the
+// slots back. Five misses in fifteen minutes stop further tries from either one
+// until the window closes.
 export const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 export const MAX_LOGIN_FAILURES = 5;
 
@@ -12,52 +13,45 @@ export function loginAttemptKeys(ip: string, username: string): string[] {
   return [`ip:${ip}`, `user:${username.trim().toLowerCase()}`];
 }
 
+/** One key for the account itself, so its username and email share a limit. */
+export function accountAttemptKey(userId: string): string {
+  return `id:${userId}`;
+}
+
+/**
+ * The caller's address. The sender can write anything into this header, and each
+ * proxy adds the address it saw at the end, so only the last entry can be
+ * trusted. Vercel replaces the header with one address.
+ */
 export function clientIp(request: NextRequest): string {
-  // Vercel and most proxies put the real address first in this header.
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-
-  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim();
+  return forwarded || request.headers.get('x-real-ip')?.trim() || 'unknown';
 }
 
-/** True when this IP or username has used up its five tries. */
-export async function isLoginBlocked(keys: string[]): Promise<boolean> {
-  const blocked = await LoginAttempt.countDocuments({
-    key: { $in: keys },
-    count: { $gte: MAX_LOGIN_FAILURES },
-    expiresAt: { $gt: new Date() },
-  });
-
-  return blocked > 0;
-}
-
-/** Add one miss to each key. An old window starts again from one. */
-export async function recordLoginFailure(keys: string[]): Promise<void> {
+/**
+ * Count one use of this key and say whether it is still within the limit. One
+ * database step does both, so many requests at the same moment cannot slip by.
+ */
+export async function takeSlot(key: string, max: number, windowMs: number): Promise<boolean> {
   const now = new Date();
-  const expiresAt = new Date(now.getTime() + LOGIN_WINDOW_MS);
 
-  await Promise.all(
-    keys.map(async (key) => {
-      const attempt = await LoginAttempt.findOne({ key });
+  // The TTL index removes old rows only about once a minute.
+  await LoginAttempt.deleteOne({ key, expiresAt: { $lte: now } });
+  const row = await LoginAttempt.findOneAndUpdate(
+    { key },
+    { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(now.getTime() + windowMs) } },
+    { upsert: true, returnDocument: 'after' }
+  ).lean();
 
-      if (!attempt || attempt.expiresAt <= now) {
-        await LoginAttempt.updateOne(
-          { key },
-          { $set: { count: 1, expiresAt } },
-          { upsert: true }
-        );
-        return;
-      }
-
-      attempt.count += 1;
-      await attempt.save();
-    })
-  );
+  return row !== null && row.count <= max;
 }
 
-/** A correct password clears the misses for this IP and username. */
+/** Give back one use, for a try that turned out not to be a miss. */
+export async function releaseSlot(key: string): Promise<void> {
+  await LoginAttempt.updateOne({ key, count: { $gt: 0 } }, { $inc: { count: -1 } });
+}
+
+/** A correct password clears the misses for this username and account. */
 export async function clearLoginFailures(keys: string[]): Promise<void> {
   await LoginAttempt.deleteMany({ key: { $in: keys } });
 }

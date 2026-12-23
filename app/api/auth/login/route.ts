@@ -1,17 +1,24 @@
 // app/api/auth/login/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import User from '../../../models/User';
+import User, { spendPasswordCheck } from '../../../models/User';
 import connectToDatabase from '../../../lib/mongodb';
-import { generateToken } from '../../../lib/jwt';
+import { readJsonObject } from '../../../lib/request';
+import { refuseForeignChange, setSessionCookie } from '../../../lib/session';
 import {
   LOGIN_WINDOW_MS,
+  MAX_LOGIN_FAILURES,
+  accountAttemptKey,
   clearLoginFailures,
   clientIp,
-  isLoginBlocked,
   loginAttemptKeys,
-  recordLoginFailure,
+  releaseSlot,
+  takeSlot,
 } from '../../../lib/loginRateLimit';
-import { LoginFormData } from '../../../types';
+
+// Longer than any name or password an account can have.
+const MAX_INPUT = 1000;
+
+const takeLoginSlot = (key: string) => takeSlot(key, MAX_LOGIN_FAILURES, LOGIN_WINDOW_MS);
 
 function tooManyAttempts() {
   return NextResponse.json(
@@ -26,50 +33,90 @@ function tooManyAttempts() {
   );
 }
 
-export async function POST(request: NextRequest) {
-  try {
-    await connectToDatabase();
-    const body: LoginFormData = await request.json();
-    const { username, password } = body;
+function wrongCredentials() {
+  return NextResponse.json(
+    { success: false, error: 'Wrong username/email or password' },
+    { status: 401 }
+  );
+}
 
-    if (!username || !password) {
+// The exact username goes first: it always finds the account it did before,
+// also for accounts that have no `usernameKey` yet.
+async function findByLogin(login: string) {
+  const key = login.trim().toLowerCase();
+
+  return (
+    (await User.findOne({ username: login })) ??
+    (await User.findOne({ usernameKey: key })) ??
+    (await User.findOne({ emailKey: key }))
+  );
+}
+
+export async function POST(request: NextRequest) {
+  const refused = refuseForeignChange(request);
+  if (refused) return refused;
+
+  try {
+    const { username, password } = (await readJsonObject(request)) ?? {};
+
+    // `username` holds whatever was typed: the username or the email.
+    if (
+      typeof username !== 'string' ||
+      typeof password !== 'string' ||
+      !username.trim() ||
+      !password
+    ) {
       return NextResponse.json(
-        { success: false, error: 'Username and password are required' },
+        { success: false, error: 'Username or email and password are required' },
         { status: 400 }
       );
     }
 
-    const keys = loginAttemptKeys(clientIp(request), username);
+    if (username.length > MAX_INPUT || password.length > MAX_INPUT) return wrongCredentials();
+
+    await connectToDatabase();
+    const [ipKey, nameKey] = loginAttemptKeys(clientIp(request), username);
 
     // Check the limit before the lookup, so a guessed name gives nothing away.
-    if (await isLoginBlocked(keys)) {
+    if (!(await takeLoginSlot(ipKey))) return tooManyAttempts();
+    if (!(await takeLoginSlot(nameKey))) {
+      // No password was tried, so this is not a miss for the address.
+      await releaseSlot(ipKey);
       return tooManyAttempts();
     }
 
     // Find user
-    const user = await User.findOne({ username });
+    const user = await findByLogin(username);
 
     if (!user) {
-      await recordLoginFailure(keys);
-      return NextResponse.json(
-        { success: false, error: 'Invalid credentials' },
-        { status: 401 }
-      );
+      await spendPasswordCheck(password);
+      return wrongCredentials();
+    }
+
+    const accountKey = accountAttemptKey(user._id.toString());
+    if (!(await takeLoginSlot(accountKey))) {
+      await releaseSlot(ipKey);
+      return tooManyAttempts();
     }
 
     // Verify password
     const isMatch = await user.comparePassword(password);
 
-    if (!isMatch) {
-      await recordLoginFailure(keys);
+    if (!isMatch) return wrongCredentials();
+
+    // A correct password starts the count for this account from zero. The address
+    // only gets this try back: signing in to one account must not allow more
+    // guesses at others.
+    await Promise.all([clearLoginFailures([nameKey, accountKey]), releaseSlot(ipKey)]);
+
+    // Say this only after the password matched, so guessing a name does not
+    // reveal that its account is deactivated.
+    if (user.isActive === false) {
       return NextResponse.json(
-        { success: false, error: 'Invalid credentials' },
-        { status: 401 }
+        { success: false, error: 'This account is deactivated. Contact the admin.' },
+        { status: 403 }
       );
     }
-
-    // A correct password starts the count from zero.
-    await clearLoginFailures(keys);
 
     // Upgrade a legacy plain-text password to a hash after a successful login.
     if (!user.password.startsWith('scrypt$')) {
@@ -78,34 +125,19 @@ export async function POST(request: NextRequest) {
       await user.save();
     }
 
-    // Generate JWT token
-    const token = generateToken({
-      userId: user._id.toString(),
-      username: user.username,
-      isAdmin: user.isAdmin,
-    });
-
-    // Return user info and token. The token also goes in a cookie, so Proxy
-    // can guard the admin pages on the server.
     const response = NextResponse.json({
       success: true,
       data: {
         user: {
           id: user._id,
           username: user.username,
+          name: user.name ?? '',
           isAdmin: user.isAdmin,
         },
-        token,
       },
     });
 
-    response.cookies.set('token', token, {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 60 * 60 * 24,
-    });
+    setSessionCookie(response, user);
 
     return response;
   } catch (error) {

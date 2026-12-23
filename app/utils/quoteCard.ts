@@ -10,8 +10,8 @@ export type QuoteCardData = {
   text: string;
   /** Optional heading, shown above the text. */
   title?: string;
-  /** Author shown at the bottom. Defaults to "Tales for Nights". */
-  author?: string;
+  /** Author shown at the bottom. Without one, the card has no author line. */
+  author?: string | null;
   /** Downloaded file name. Defaults to a slug of the title. */
   fileName?: string;
 };
@@ -23,7 +23,7 @@ const TOP_LINE_Y = 140;
 const TEXT_TOP = 270;
 const FOOTER_Y = 1140;
 const MAX_WIDTH = WIDTH - PAD_X * 2;
-const DEFAULT_AUTHOR = "Tales for Nights";
+const SITE_NAME = "Tales for Nights";
 
 const COLORS = {
   bg: "#0e0d0b",
@@ -86,9 +86,9 @@ export function stripHtml(html: string): string {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<[^>]+>/g, "");
 
-  const holder = document.createElement("div");
-  holder.innerHTML = withBreaks;
-  return (holder.textContent || "")
+  // A parsed document never runs scripts or loads anything, `innerHTML` can.
+  const text = new DOMParser().parseFromString(withBreaks, "text/html").body.textContent;
+  return (text || "")
     .replace(/[ \t]+/g, " ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -100,7 +100,7 @@ export async function renderQuoteCard(data: QuoteCardData): Promise<Blob> {
   if (!body) throw new Error("Nothing to draw on the quote card.");
 
   const title = (data.title || "").trim();
-  const author = (data.author || "").trim() || DEFAULT_AUTHOR;
+  const author = (data.author || "").trim();
 
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -116,6 +116,11 @@ export async function renderQuoteCard(data: QuoteCardData): Promise<Blob> {
   // Short brass rule at the top.
   ctx.fillStyle = COLORS.brass;
   ctx.fillRect(PAD_X, TOP_LINE_Y, 64, 4);
+
+  // Site name under the rule.
+  ctx.fillStyle = COLORS.muted;
+  ctx.font = `400 28px ${SANS}`;
+  ctx.fillText(SITE_NAME, PAD_X, TOP_LINE_Y + 52);
 
   const available = FOOTER_Y - TEXT_TOP - 80;
   const hasTitle = Boolean(title);
@@ -203,9 +208,11 @@ export async function renderQuoteCard(data: QuoteCardData): Promise<Blob> {
   }
 
   // Author at the bottom.
-  ctx.fillStyle = COLORS.muted;
-  ctx.font = `400 28px ${SANS}`;
-  ctx.fillText(truncate(ctx, `— ${author}`, MAX_WIDTH), PAD_X, FOOTER_Y);
+  if (author) {
+    ctx.fillStyle = COLORS.muted;
+    ctx.font = `400 28px ${SANS}`;
+    ctx.fillText(truncate(ctx, `— ${author}`, MAX_WIDTH), PAD_X, FOOTER_Y);
+  }
 
   return new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {

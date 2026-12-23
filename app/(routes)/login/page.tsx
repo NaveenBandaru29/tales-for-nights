@@ -3,35 +3,28 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { useSelector } from 'react-redux';
-import { RootState } from '@/app/store';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import dynamic from 'next/dynamic';
-import LazyLoader from '@/app/components/ui/Loader';
+import { LoginFormSkeleton } from '@/app/components/ui/Loader';
 import { ArrowLeft } from 'lucide-react';
 import LinkButton from '@/app/components/ui/LinkButton';
 
-const LoginForm = dynamic(() => import('@/app/components/auth/LoginForm'), { ssr: false, loading: () => <LazyLoader /> });
+const LoginForm = dynamic(() => import('@/app/components/auth/LoginForm'), { ssr: false, loading: () => <LoginFormSkeleton /> });
 
 export default function LoginPage() {
-  const { verified, user } = useSelector((state: RootState) => state.auth);
+  const { user } = useCurrentUser();
   const router = useRouter();
 
   useEffect(() => {
-    if (verified) {
-      if (user?.isAdmin) {
-        router.push('/admin');
-      } else {
-        router.push('/');
-      }
-    }
-  }, [verified, user, router]);
+    if (user) router.push('/dashboard');
+  }, [user, router]);
 
   return (
-    <div className="mx-auto flex min-h-[80vh] w-full max-w-md flex-col justify-center px-4 py-10 sm:px-0">
+    <div className="mx-auto flex min-h-[80vh] w-full max-w-md flex-col justify-center py-10">
       <div className="mb-6">
-        <p className="eyebrow">Admin</p>
-        <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Admin portal</h1>
-        <p className="mt-3 text-sm text-muted">Sign in to manage your tales.</p>
+        <p className="eyebrow">Welcome</p>
+        <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Sign in</h1>
+        <p className="mt-3 text-sm text-muted">Sign in to write and manage your pieces.</p>
       </div>
 
       <LoginForm />

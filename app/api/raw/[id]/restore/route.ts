@@ -1,14 +1,14 @@
-import { isAdmin } from '@/app/lib/jwt';
+import { getActiveUser } from '@/app/lib/session';
+import { restorableFilter, signInRequired } from '@/app/lib/ownership';
 import connectToDatabase from '@/app/lib/mongodb';
 import Raw from '@/app/models/Raw';
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 
-export async function PATCH(request: NextRequest, { params }: any) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
-        if (!isAdmin(request)) {
-            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
-        }
+        const user = await getActiveUser(request);
+        if (!user) return signInRequired();
 
         await connectToDatabase();
         const { id } = await params;
@@ -18,9 +18,9 @@ export async function PATCH(request: NextRequest, { params }: any) {
         }
 
         const raw = await Raw.findOneAndUpdate(
-            { _id: id, deletedAt: { $ne: null } },
-            { deletedAt: null },
-            { new: true }
+            { _id: id, deletedAt: { $ne: null }, ...restorableFilter(user) },
+            { $set: { deletedAt: null }, $unset: { deletedByAdmin: 1 } },
+            { returnDocument: 'after' }
         );
 
         if (!raw) {

@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- Tailwind loads this file as CommonJS. */
 const { typography } = require('@mui/system');
 
 module.exports = {

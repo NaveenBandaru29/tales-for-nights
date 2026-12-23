@@ -1,8 +1,8 @@
 'use client';
 
-import { Dialog } from '@mui/material';
-import SlideUpTransition from './SlideUpTransition';
+import AppDialog from './AppDialog';
 import Button from './Button';
+import { RecycleBinSkeleton } from './Loader';
 import IconButton from './IconButton';
 import { RotateCcw } from 'lucide-react';
 import CustomTooltip from './CustomTooltip';
@@ -17,8 +17,13 @@ interface RecycleBinDialogProps<T> {
   items: T[];
   getId: (item: T) => string;
   renderItem: (item: T) => React.ReactNode;
-  onRestore: (item: T) => void;
+  /** Asks first. */
+  onRestore: (item: T) => unknown;
   isRestoring: boolean;
+  /** Why this item cannot be restored here. The note replaces the button. */
+  lockedNote?: (item: T) => string | null;
+  /** Name of the button on each row. */
+  restoreLabel?: string;
 }
 
 export default function RecycleBinDialog<T>({
@@ -33,43 +38,44 @@ export default function RecycleBinDialog<T>({
   renderItem,
   onRestore,
   isRestoring,
+  lockedNote,
+  restoreLabel = 'Restore',
 }: RecycleBinDialogProps<T>) {
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      TransitionComponent={SlideUpTransition}
-      fullWidth
-      maxWidth="lg"
-    // fullScreen
-    >
-      <div className="p-6">
-        <h2 className="font-display text-2xl text-ink">{title}</h2>
-        <p className="mt-1 text-sm text-muted">{description}</p>
-        <div className="mt-4 flex flex-col gap-3">
+    <AppDialog open={open} onClose={onClose} title={title} description={description} maxWidth="lg">
+      <div className="overflow-y-auto px-5 pb-5 sm:px-6 sm:pb-6">
+        <div className="flex flex-col gap-3">
           {isLoading ? (
-            <p className="text-sm text-muted">Loading...</p>
+            <RecycleBinSkeleton />
           ) : items.length === 0 ? (
             <p className="text-sm text-muted">{emptyText}</p>
           ) : (
-            items.map((item) => (
-              <div
-                key={getId(item)}
-                className="flex items-center justify-between gap-3 rounded-lg border border-line p-3"
-              >
-                <div className="min-w-0">{renderItem(item)}</div>
-                <CustomTooltip title="Restore" placement="top">
-                  <IconButton
-                    //< variant="secondary"
-                    size="sm"
-                    onClick={() => onRestore(item)}
-                    disabled={isRestoring}
-                  >
-                    <RotateCcw size={18} className="text-muted" />
-                  </IconButton>
-                </CustomTooltip>
-              </div>
-            ))
+            items.map((item) => {
+              const locked = lockedNote?.(item);
+              return (
+                <div
+                  key={getId(item)}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-line p-3"
+                >
+                  <div className="min-w-0">
+                    {renderItem(item)}
+                    {locked && <p className="mt-1 text-xs text-muted">{locked}</p>}
+                  </div>
+                  {!locked && (
+                    <CustomTooltip title={restoreLabel} placement="top">
+                      <IconButton
+                        //< variant="secondary"
+                        size="sm"
+                        onClick={() => onRestore(item)}
+                        disabled={isRestoring}
+                      >
+                        <RotateCcw size={18} className="text-muted" />
+                      </IconButton>
+                    </CustomTooltip>
+                  )}
+                </div>
+              );
+            })
           )}
         </div>
         <div className="mt-6 flex justify-end">
@@ -78,6 +84,6 @@ export default function RecycleBinDialog<T>({
           </Button>
         </div>
       </div>
-    </Dialog>
+    </AppDialog>
   );
 }

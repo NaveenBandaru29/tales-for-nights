@@ -1,33 +1,41 @@
 "use client";
 
 import { Raw } from "@/app/types/Raw";
-import { formatDate } from "@/app/utils/helpers";
+import { useHydrated } from "@/app/hooks/useHydrated";
+import { hiddenLabel } from "@/app/utils/hiddenLabel";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { Pencil, Trash2, Pin } from 'lucide-react';
 import { motion } from "framer-motion";
+import LocalDate from '@/app/components/ui/LocalDate';
 import IconButton from '@/app/components/ui/IconButton';
 import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
 interface RawItemProps {
   raw: Raw;
-  isAdmin: boolean;
+  /** The reader is the owner or an admin. */
+  canManage: boolean;
   onEdit?: () => void,
   onDelete?: () => void
   onPin?: () => void,
 }
 
-export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawItemProps) {
+export default function RawItem({ raw, canManage, onDelete, onEdit, onPin }: RawItemProps) {
+  const hydrated = useHydrated();
+  // Only an admin gets such a piece in the list.
+  const hidden = hiddenLabel(raw);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
+      // Text sent with the page shows at once; the fade is for pieces that come later.
+      initial={hydrated && { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
       transition={{ duration: 0.3, ease: "easeInOut" }}
-      className={`group relative w-full rounded-xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-brass/40 sm:p-8 ${!isAdmin && "select-none"}`}
+      className={`group relative w-full rounded-xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-brass/40 sm:p-8 ${!canManage && "select-none"}`}
     >
-      <div className="min-w-0 pr-16">
+      {/* On phones the buttons are wider than the side gap, so the words start below them. */}
+      <div className={`min-w-0 pr-16 ${canManage ? "pt-9 sm:pt-0" : ""}`}>
         <EditorTextReadOnly content={raw.content} />
       </div>
 
@@ -46,15 +54,17 @@ export default function RawItem({ raw, isAdmin, onDelete, onEdit, onPin }: RawIt
           ))}
         </div>
         <div className="flex items-center justify-between gap-3 sm:justify-end">
-          <span className="text-[11px] tracking-[0.14em] text-muted">
-            {formatDate(raw.createdAt)}
+          <span className="min-w-0 break-words text-[11px] tracking-[0.14em] text-muted">
+            {raw.author && <span className="mr-3">By {raw.author}</span>}
+            <LocalDate date={raw.createdAt} withTime />
+            {hidden && <span className="ml-3 inline-block text-brass">{hidden}</span>}
           </span>
-          <QuoteCardButton content={raw.content} html fileName="quote-card" />
+          <QuoteCardButton content={raw.content} html author={raw.author} fileName="quote-card" />
         </div>
       </div>
 
-      {isAdmin && (
-        <div className="absolute right-3 top-3 flex items-center gap-1 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+      {canManage && (
+        <div className="absolute right-3 top-3 flex items-center gap-1 transition-opacity duration-200 [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           {onEdit && (
             <CustomTooltip title="Edit" placement="top" arrow>
               <IconButton

@@ -8,7 +8,8 @@ export const getAllCharms = async (params: PaginationParams) => {
     params: {
       page: params.page || 1,
       limit: params.limit || 10,
-      ...(params.query ? { search: params.query } : {})
+      ...(params.query ? { search: params.query } : {}),
+      ...(params.mine ? { mine: 1 } : {})
     },
   });
   return response;

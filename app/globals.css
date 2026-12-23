@@ -13,11 +13,11 @@
   --surface-2: #ece6d9;
   --line: #ded6c5;
   --ink: #1b1813;
-  --muted: #6e675a;
-  --brass: #96662a;
+  --muted: #696255;
+  --brass: #8a5c22;
   --brass-soft: #efe2ca;
   --danger: #b23a2f;
-  --success: #2f7a56;
+  --success: #2c7351;
   --info: #336699;
 }
 
@@ -202,6 +202,11 @@ h3 {
     font-size: 0.9rem;
   }
 
+  /* Edge draws its own eye in password inputs; ours is already there. */
+  .password-field::-ms-reveal {
+    display: none;
+  }
+
   .field::placeholder {
     color: var(--muted);
     opacity: 0.7;
@@ -211,6 +216,44 @@ h3 {
     outline: none;
     border-color: var(--brass);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent);
+  }
+
+  /* The phone input, drawn like .field. */
+  .phone-field {
+    --react-international-phone-height: 2.65rem;
+    --react-international-phone-font-size: 0.9rem;
+    --react-international-phone-border-radius: var(--radius-field);
+    --react-international-phone-border-color: transparent;
+    --react-international-phone-background-color: transparent;
+    --react-international-phone-text-color: var(--ink);
+    --react-international-phone-country-selector-background-color-hover: var(--surface-2);
+    --react-international-phone-country-selector-arrow-color: var(--muted);
+    --react-international-phone-dropdown-item-background-color: var(--surface);
+    --react-international-phone-dropdown-item-dial-code-color: var(--muted);
+    --react-international-phone-selected-dropdown-item-background-color: var(--surface-2);
+    --react-international-phone-dropdown-item-height: 36px;
+    --react-international-phone-dropdown-top: calc(100% + 6px);
+    border-radius: var(--radius-field);
+    border: 1px solid var(--line);
+    background-color: var(--surface);
+  }
+
+  .phone-field .react-international-phone-input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .phone-field .react-international-phone-country-selector-button {
+    min-width: 3rem;
+  }
+
+  .phone-field:focus-within {
+    border-color: var(--brass);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent);
+  }
+
+  .phone-field-error {
+    border-color: var(--danger);
   }
 
   .label {
@@ -319,6 +362,23 @@ h3 {
   border-color: var(--line);
 }
 
+/* A small gap between the paragraphs of a tale. An empty line that a writer left
+   as a gap keeps its height, with nothing added around it. */
+.tale-text p + p {
+  margin-top: 0.75em !important;
+}
+
+.tale-text :is([data-blank], p:has(> .ProseMirror-trailingBreak:only-child)),
+.tale-text :is([data-blank], p:has(> .ProseMirror-trailingBreak:only-child)) + p {
+  margin-top: 0 !important;
+}
+
+/* The link beside a heading shows on hover. Show it for the keyboard as well. */
+.prose .MuiTiptap-HeadingWithAnchorComponent-link:focus-visible {
+  opacity: 1;
+  outline: 2px solid var(--brass);
+}
+
 /* Rich text editor surface. The height applies only to the editable editor,
    so read-only cards stay as tall as their text. */
 
@@ -343,4 +403,37 @@ h3 {
 
 .editor-surface .ProseMirror:focus {
   outline: none;
+}
+
+/* The MUI date picker, drawn like .field. MUI puts its own styles outside every
+   layer, so these rules must stay outside too, or they lose to them. */
+.date-field .MuiPickersInputBase-root {
+  padding-left: 0;
+  border-radius: var(--radius-field);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.date-field .MuiPickersInputBase-sectionsContainer {
+  padding: calc(0.65rem + 1px) 0.8rem;
+  line-height: 1.5;
+}
+
+.date-field .MuiPickersInputBase-root:not(.Mui-error) .MuiPickersOutlinedInput-notchedOutline {
+  border-color: var(--line);
+}
+
+.date-field .MuiPickersInputBase-root.Mui-error .MuiPickersOutlinedInput-notchedOutline {
+  border-color: var(--danger);
+}
+
+.date-field .MuiPickersInputBase-root.Mui-focused {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass) 18%, transparent);
+}
+
+.date-field .MuiPickersInputBase-root.Mui-focused .MuiPickersOutlinedInput-notchedOutline {
+  border-width: 1px;
+  border-color: var(--brass);
 }

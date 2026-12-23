@@ -1,11 +1,15 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { PaginationParams } from '@/app/types/Charm';
 import { getAllCharms, getCharmById, getDeletedCharms } from '@/app/actions/charm';
 
-export const useGetCharmsQuery = (params: PaginationParams) => {
+export const useGetCharmsQuery = (
+  params: PaginationParams,
+  options?: { /** Show the last page until the next one is here. */ keepPrevious?: boolean }
+) => {
   return useQuery({
     queryKey: ['charms', params],
     queryFn: () => getAllCharms(params),
+    placeholderData: options?.keepPrevious ? keepPreviousData : undefined,
   });
 };
 

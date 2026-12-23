@@ -1,8 +1,5 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
   Archive,
   Trash2,
@@ -14,6 +11,7 @@ import {
   ArchiveRestore,
   type LucideIcon,
 } from 'lucide-react';
+import AppDialog from './AppDialog';
 import Button from './Button';
 
 export type ConfirmActionType =
@@ -136,132 +134,58 @@ export default function ConfirmDialog({
   const preset = PRESETS[actionType] ?? PRESETS.custom;
   const Icon = preset.Icon;
   const tone = preset.tone;
-  const titleId = useId();
-  const descriptionId = useId();
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const previousFocus = useRef<HTMLElement | null>(null);
-
-  // Escape closes the dialog, but never while the action is running.
-  useEffect(() => {
-    if (!open) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || isLoading) return;
-      event.preventDefault();
-      onCancel();
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
-  }, [open, isLoading, onCancel]);
-
-  // Keep the page still while the dialog is open.
-  useEffect(() => {
-    if (!open) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open]);
-
-  // Move focus into the dialog, and give it back on close.
-  useEffect(() => {
-    if (!open) return;
-    previousFocus.current = document.activeElement as HTMLElement | null;
-    const timer = window.setTimeout(() => cancelRef.current?.focus(), 0);
-    return () => {
-      window.clearTimeout(timer);
-      previousFocus.current?.focus?.();
-    };
-  }, [open]);
-
-  if (typeof document === 'undefined') return null;
-
   const showError = Boolean(errorMessage) && !isLoading;
 
-  return createPortal(
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          className="fixed inset-0 z-[1800] flex items-center justify-center bg-black/50 px-4 py-6 backdrop-blur-[2px]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          onMouseDown={(event) => {
-            if (event.target !== event.currentTarget || isLoading) return;
-            onCancel();
-          }}
+  return (
+    <AppDialog
+      open={open}
+      onClose={onCancel}
+      role="alertdialog"
+      maxWidth="xs"
+      isBusy={isLoading}
+      title={title ?? preset.title}
+      description={description ?? preset.description}
+      icon={
+        <span
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${TONE_ICON[tone]}`}
+          aria-hidden="true"
         >
-          <motion.div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-            aria-describedby={descriptionId}
-            aria-busy={isLoading}
-            initial={{ opacity: 0, y: 12, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 8, scale: 0.97 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6 shadow-2xl shadow-black/25"
+          <Icon size={22} />
+        </span>
+      }
+    >
+      <div className="overflow-y-auto px-5 pb-5 pt-1 sm:px-6 sm:pb-6">
+        {showError && (
+          <div
+            role="alert"
+            className="mb-5 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-xs leading-relaxed text-danger"
           >
-            <div className="flex items-start gap-4">
+            <CircleAlert size={16} className="mt-px shrink-0" />
+            <span className="min-w-0 break-words">{errorMessage}</span>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2">
+          {/* The safe answer has the focus first. */}
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={isLoading} autoFocus>
+            {cancelText}
+          </Button>
+          <Button
+            type="button"
+            variant={tone === 'danger' ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            disabled={isLoading}
+          >
+            {isLoading && (
               <span
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${TONE_ICON[tone]}`}
+                className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
                 aria-hidden="true"
-              >
-                <Icon size={22} />
-              </span>
-              <div className="min-w-0 pt-0.5">
-                <h2 id={titleId} className="font-display text-xl leading-snug text-ink">
-                  {title ?? preset.title}
-                </h2>
-                <p id={descriptionId} className="mt-2 text-sm leading-relaxed text-muted">
-                  {description ?? preset.description}
-                </p>
-              </div>
-            </div>
-
-            {showError && (
-              <div
-                role="alert"
-                className="mt-5 flex items-start gap-2 rounded-lg border border-danger/30 bg-danger/10 px-3 py-2.5 text-xs leading-relaxed text-danger"
-              >
-                <CircleAlert size={16} className="mt-px shrink-0" />
-                <span className="min-w-0 break-words">{errorMessage}</span>
-              </div>
+              />
             )}
-
-            <div className="mt-7 flex justify-end gap-2">
-              <Button
-                ref={cancelRef}
-                type="button"
-                variant="secondary"
-                onClick={onCancel}
-                disabled={isLoading}
-              >
-                {cancelText}
-              </Button>
-              <Button
-                type="button"
-                variant={tone === 'danger' ? 'danger' : 'primary'}
-                onClick={onConfirm}
-                disabled={isLoading}
-              >
-                {isLoading && (
-                  <span
-                    className="h-3.5 w-3.5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
-                    aria-hidden="true"
-                  />
-                )}
-                {confirmText ?? preset.confirmText}
-              </Button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
-    document.body
+            {confirmText ?? preset.confirmText}
+          </Button>
+        </div>
+      </div>
+    </AppDialog>
   );
 }

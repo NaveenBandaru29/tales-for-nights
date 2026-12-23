@@ -1,34 +1,29 @@
 // store/slices/authSlice.ts
 import { createSlice/* , PayloadAction */ } from '@reduxjs/toolkit';
-
-interface User {
-  id: string;
-  username: string;
-  isAdmin: boolean;
-}
+import type { User } from '../../types';
 
 interface AuthState {
   user: User | null;
-  token: string | null;
   isAuthenticated: boolean;
-  // True only after the server confirmed the saved token with /api/auth/me.
+  // True only after the server confirmed the session with /api/auth/me.
   // Admin controls must wait for this, because localStorage alone can be stale.
   verified: boolean;
   error: string | null;
 }
 
-// Initialize state from localStorage if available
+// Who was signed in last on this browser. This is only a hint for the first
+// paint: the login token is in an httpOnly cookie that no script can read.
 const loadAuthState = (): AuthState => {
   if (typeof window !== 'undefined') {
-    const token = localStorage.getItem('token');
+    // Older versions kept the token here. Remove any copy that is left.
+    localStorage.removeItem('token');
     const userStr = localStorage.getItem('user');
     
-    if (token && userStr) {
+    if (userStr) {
       try {
         const user = JSON.parse(userStr);
         return {
           user,
-          token,
           isAuthenticated: true,
           verified: false,
           error: null,
@@ -36,7 +31,6 @@ const loadAuthState = (): AuthState => {
       } catch (error) {
         // Handle parse error
         console.log("error:",error)
-        localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
     }
@@ -44,7 +38,6 @@ const loadAuthState = (): AuthState => {
   
   return {
     user: null,
-    token: null,
     isAuthenticated: false,
     verified: false,
     error: null,
@@ -58,21 +51,18 @@ const authSlice = createSlice({
   initialState,
   reducers: {
     setUser:(state,{payload})=>{
-      state.user = payload.user;
-      state.token = payload.token;
+      state.user = payload;
       state.isAuthenticated = true;
       state.verified = true;
       state.error = null;
     },
     logout: (state) => {
       state.user = null;
-      state.token = null;
       state.isAuthenticated = false;
       state.verified = false;
       
       // Clear localStorage
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('token');
         localStorage.removeItem('user');
       }
     },

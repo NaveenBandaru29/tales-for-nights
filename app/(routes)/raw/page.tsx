@@ -1,22 +1,28 @@
 import HeaderTitle from '@/app/components/common/HeaderTitle';
 import RawRecycleBin from '@/app/components/raw/RawRecycleBin';
+import FirstPieces from '@/app/components/raw/FirstPieces';
+import JsonLd from '@/app/components/seo/JsonLd';
+import { breadcrumbs, listMetadata } from '@/app/lib/seo';
+import { pageListQuery, type PageAddress } from '@/app/utils/listQuery';
 import { Metadata } from 'next';
-import dynamic from 'next/dynamic';
 
-const RawList = dynamic(() => import('@/app/components/raw/RawList'))
+interface PiecesPageProps {
+  searchParams: PageAddress;
+}
 
-export const metadata: Metadata = {
-  title: 'Venom - Unfiltered Emotions & Bold Outbursts',
-  description: 'Unfiltered emotions, bitter truths, and sharp outbursts. Raw thoughts that resonate with the soul.',
-  keywords: ['venom', 'raw emotions', 'unfiltered', 'outbursts', 'emotions', 'bitter truths'],
-  openGraph: {
-    title: 'Venom - Unfiltered Emotions & Bold Outbursts',
-    description: 'Unfiltered emotions, bitter truths, and sharp outbursts.',
-    type: 'website',
-  },
-};
+export async function generateMetadata({ searchParams }: PiecesPageProps): Promise<Metadata> {
+  return {
+    ...listMetadata(await pageListQuery(searchParams), {
+      title: 'Venom - Unfiltered Emotions & Bold Outbursts',
+      description:
+        'Unfiltered emotions, bitter truths, and sharp outbursts. Short raw lines on heartbreak, anger and letting go, for anyone who has felt the same.',
+      path: '/raw',
+    }),
+    keywords: ['venom', 'raw emotions', 'unfiltered', 'outbursts', 'emotions', 'bitter truths'],
+  };
+}
 
-export default function RawPage() {
+export default function RawPage({ searchParams }: PiecesPageProps) {
   return (
     <div className="relative w-full transition-all duration-300">
       {/* <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-8">
@@ -29,13 +35,14 @@ export default function RawPage() {
           </p>
         </div>
       </div> */}
+      <JsonLd graph={[breadcrumbs({ name: 'Venom', path: '/raw' })]} />
       <HeaderTitle
         title='RAW'
         subTitle='Unfiltered emotions, bitter truths, and sharp outbursts.'
         showAudioPlayer={false}
         actions={<RawRecycleBin />}
       />
-      <RawList />
+      <FirstPieces identifier="RAW" searchParams={searchParams} />
     </div>
   );
 }

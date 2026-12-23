@@ -3,7 +3,8 @@
 
 import axios from 'axios';
 import { useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useStore } from 'react-redux';
+import type { RootState } from '../../store';
 import { logout, setUser } from '../../store/slices/authSlice';
 
 interface AuthProviderProps {
@@ -12,32 +13,33 @@ interface AuthProviderProps {
 
 export default function AuthProvider({ children }: AuthProviderProps) {
   const dispatch = useDispatch();
+  const store = useStore<RootState>();
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    // Nobody signed in on this browser, so a guest costs no request.
+    if (!store.getState().auth.isAuthenticated) return;
 
     const checkAuth = async () => {
       try {
-        const response = await axios.get('/api/auth/me', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const response = await axios.get('/api/auth/me');
         const user = response.data?.data;
         if (user?.id) {
-          dispatch(setUser({ user, token }));
+          dispatch(setUser(user));
         } else {
           dispatch(logout());
         }
       } catch {
-        // The check failed: the token is stale, the server errored, or the
+        // The check failed: the session is over, the server errored, or the
         // network is down. Clear the session so the guard redirects instead of
         // waiting forever, and the UI never shows actions the API refuses.
         dispatch(logout());
+        // Drop the cookie as well, so the page and the server agree.
+        await axios.post('/api/auth/logout').catch(() => undefined);
       }
     };
 
     checkAuth();
-  }, [dispatch]);
+  }, [dispatch, store]);
 
   return <>{children}</>;
 }

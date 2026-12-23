@@ -1,21 +1,29 @@
-import CharmList from '@/app/components/charm/CharmList'
 import CharmRecycleBin from '@/app/components/charm/CharmRecycleBin'
 import HeaderTitle from '@/app/components/common/HeaderTitle'
+import FirstPieces from '@/app/components/raw/FirstPieces'
+import JsonLd from '@/app/components/seo/JsonLd'
+import { breadcrumbs, listMetadata } from '@/app/lib/seo'
+import { pageListQuery, type PageAddress } from '@/app/utils/listQuery'
 import { Metadata } from 'next'
 import React from 'react'
 
-export const metadata: Metadata = {
-  title: 'Charm - Playful Words & Sweet Nothings',
-  description: 'Playful words and sweet nothings — little lines to win her heart. Discover charming, romantic phrases.',
-  keywords: ['charm', 'romantic', 'pickup lines', 'flirt', 'sweet nothings', 'love lines'],
-  openGraph: {
-    title: 'Charm - Playful Words & Sweet Nothings',
-    description: 'Playful words and sweet nothings — little lines to win her heart.',
-    type: 'website',
-  },
-};
+interface PiecesPageProps {
+  searchParams: PageAddress;
+}
 
-const CharmPage = () => {
+export async function generateMetadata({ searchParams }: PiecesPageProps): Promise<Metadata> {
+  return {
+    ...listMetadata(await pageListQuery(searchParams), {
+      title: 'Charm - Playful Words & Sweet Nothings',
+      description:
+        'Playful words and sweet nothings: little romantic lines and gentle flirts to win a heart. Read one, keep it as an image, or say it out loud.',
+      path: '/charm',
+    }),
+    keywords: ['charm', 'romantic', 'pickup lines', 'flirt', 'sweet nothings', 'love lines'],
+  };
+}
+
+const CharmPage = ({ searchParams }: PiecesPageProps) => {
   return (
     <div className="relative w-full transition-all duration-300">
       {/* <div className='flex gap-4 justify-between items-center mb-2 md:mb-4'>
@@ -27,12 +35,13 @@ const CharmPage = () => {
         </div>
         <AudioPlayer source={"/theme.mp3"} />
       </div> */}
+      <JsonLd graph={[breadcrumbs({ name: 'Charm', path: '/charm' })]} />
       <HeaderTitle
         title='Charm'
         subTitle='Playful words and sweet nothings — little lines to win her heart.'
         actions={<CharmRecycleBin />}
       />
-      <CharmList />
+      <FirstPieces identifier="CHARM" searchParams={searchParams} />
     </div>
   )
 }

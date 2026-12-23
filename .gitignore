@@ -44,3 +44,6 @@ next-env.d.ts
 # awesome design md
 /awesome-design-md
 .cloud-attachments
+
+graphify-out/cache/hook_sessions
+graphify-out/.graphify_labels.pending.json

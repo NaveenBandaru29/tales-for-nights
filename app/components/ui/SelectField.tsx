@@ -1,6 +1,6 @@
 import React from 'react';
 import CreatableSelect from "react-select/creatable";
-import { CSSObjectWithLabel } from 'react-select';
+import type { MultiValue, StylesConfig } from 'react-select';
 
 export interface OptionsType {
     label: string;
@@ -8,22 +8,26 @@ export interface OptionsType {
 }
 
 interface CreatableSelectProps {
-    isMulti: boolean;
+    isMulti: true;
     isClearable: boolean;
     options: OptionsType[];
-    value: any;
-    onChange: any;
-    getOptionLabel?: any; // Ensure label is shown correctly
-    getOptionValue?: any;
+    value: MultiValue<OptionsType>;
+    onChange: (value: MultiValue<OptionsType>) => void;
+    getOptionLabel?: (option: OptionsType) => string; // Ensure label is shown correctly
+    getOptionValue?: (option: OptionsType) => string;
     placeholder?: string;
+    /** The name a screen reader says for the field. */
+    label?: string;
     className?: string;
+    /** Draws the list above a dialog, so the dialog's edge does not cut it. */
+    overDialog?: boolean;
 }
 
 const SelectField = (props: CreatableSelectProps) => {
 
     const {
         isClearable,
-        isMulti = false,
+        isMulti,
         onChange,
         options,
         value,
@@ -31,10 +35,12 @@ const SelectField = (props: CreatableSelectProps) => {
         getOptionLabel,
         getOptionValue,
         placeholder,
+        label,
+        overDialog = false,
     } = props;
 
-    const customStyles = {
-        control: (styles: CSSObjectWithLabel, { isFocused }: any) => ({
+    const customStyles: StylesConfig<OptionsType, true> = {
+        control: (styles, { isFocused }) => ({
             ...styles,
             backgroundColor: 'var(--surface)',
             borderColor: isFocused ? 'var(--brass)' : 'var(--line)',
@@ -46,7 +52,7 @@ const SelectField = (props: CreatableSelectProps) => {
                 borderColor: isFocused ? 'var(--brass)' : 'var(--muted)',
             },
         }),
-        option: (styles: CSSObjectWithLabel, { isSelected, isFocused }: any) => ({
+        option: (styles, { isSelected, isFocused }) => ({
             ...styles,
             backgroundColor: isSelected
                 ? 'var(--brass)'
@@ -61,7 +67,7 @@ const SelectField = (props: CreatableSelectProps) => {
                 backgroundColor: isSelected ? 'var(--brass)' : 'var(--surface-2)',
             },
         }),
-        menu: (styles: CSSObjectWithLabel) => ({
+        menu: (styles) => ({
             ...styles,
             backgroundColor: 'var(--surface)',
             border: '1px solid var(--line)',
@@ -70,38 +76,42 @@ const SelectField = (props: CreatableSelectProps) => {
             overflow: 'hidden',
             zIndex: 20,
         }),
-        menuList: (styles: CSSObjectWithLabel) => ({
+        menuPortal: (styles) => ({
+            ...styles,
+            zIndex: 1400,
+        }),
+        menuList: (styles) => ({
             ...styles,
             padding: '4px',
         }),
-        input: (styles: CSSObjectWithLabel) => ({
+        input: (styles) => ({
             ...styles,
             color: 'var(--ink)',
             fontSize: '14px',
             padding: '4px',
         }),
-        placeholder: (styles: CSSObjectWithLabel) => ({
+        placeholder: (styles) => ({
             ...styles,
             color: 'var(--muted)',
             fontSize: '14px',
         }),
-        singleValue: (styles: CSSObjectWithLabel) => ({
+        singleValue: (styles) => ({
             ...styles,
             color: 'var(--ink)',
         }),
-        multiValue: (styles: CSSObjectWithLabel) => ({
+        multiValue: (styles) => ({
             ...styles,
             backgroundColor: 'var(--brass-soft)',
             border: '1px solid var(--line)',
             borderRadius: '999px',
         }),
-        multiValueLabel: (styles: CSSObjectWithLabel) => ({
+        multiValueLabel: (styles) => ({
             ...styles,
             color: 'var(--ink)',
             fontSize: '12px',
             paddingLeft: '8px',
         }),
-        multiValueRemove: (styles: CSSObjectWithLabel) => ({
+        multiValueRemove: (styles) => ({
             ...styles,
             color: 'var(--muted)',
             borderRadius: '999px',
@@ -110,25 +120,25 @@ const SelectField = (props: CreatableSelectProps) => {
                 color: 'var(--ink)',
             },
         }),
-        clearIndicator: (styles: CSSObjectWithLabel) => ({
+        clearIndicator: (styles) => ({
             ...styles,
             color: 'var(--muted)',
             '&:hover': {
                 color: 'var(--ink)',
             },
         }),
-        dropdownIndicator: (styles: CSSObjectWithLabel) => ({
+        dropdownIndicator: (styles) => ({
             ...styles,
             color: 'var(--muted)',
             '&:hover': {
                 color: 'var(--ink)',
             },
         }),
-        indicatorSeparator: (styles: CSSObjectWithLabel) => ({
+        indicatorSeparator: (styles) => ({
             ...styles,
             backgroundColor: 'var(--line)',
         }),
-        noOptionsMessage: (styles: CSSObjectWithLabel) => ({
+        noOptionsMessage: (styles) => ({
             ...styles,
             color: 'var(--muted)',
             fontSize: '13px',
@@ -137,16 +147,21 @@ const SelectField = (props: CreatableSelectProps) => {
 
     return (
         <CreatableSelect
+            aria-label={label}
             isMulti={isMulti}
             isClearable={isClearable}
             styles={customStyles}
             onChange={onChange}
-            options={options as OptionsType[]}
+            options={options}
             value={value}
             className={className || ""}
             getOptionLabel={getOptionLabel}
             getOptionValue={getOptionValue}
             placeholder={placeholder || "-- Select --"}
+            menuPortalTarget={overDialog ? document.body : undefined}
+            // "fixed" opens the list upwards when there is no room, and never scrolls the page.
+            menuPosition={overDialog ? "fixed" : "absolute"}
+            menuPlacement={overDialog ? "auto" : "bottom"}
         />
     );
 };

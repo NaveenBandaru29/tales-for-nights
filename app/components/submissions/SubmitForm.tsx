@@ -1,16 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Check } from 'lucide-react';
 import Button from '@/app/components/ui/Button';
+import { EditorSkeleton } from '@/app/components/ui/Loader';
+import TextField, { TextAreaField } from '@/app/components/ui/TextField';
+import { focusFirstError } from '@/app/utils/focusFirstError';
+import { submissionLimits } from '@/app/utils/submissionRules';
 import { plainText } from '@/app/utils/plainText';
 
 // The editor needs the browser, so it is not rendered on the server.
 const CustomEditor = dynamic(() => import('@/app/components/common/CustomEditor'), {
   ssr: false,
-  loading: () => <div className="h-48 rounded-xl border border-line bg-surface" />,
+  loading: () => <EditorSkeleton />,
 });
 
 type Kind = 'tale' | 'raw' | 'charm';
@@ -52,11 +56,24 @@ export default function SubmitForm() {
   const [tags, setTags] = useState<string[]>([]);
   const [rightsAccepted, setRightsAccepted] = useState(false);
   const [errors, setErrors] = useState<FormErrors>({});
+  // Stays empty for people; see the hidden field in the form.
+  const [website, setWebsite] = useState('');
   const [serverError, setServerError] = useState('');
   const [isSending, setIsSending] = useState(false);
   const [sent, setSent] = useState(false);
 
+  const errorRef = useRef<HTMLDivElement>(null);
+  const sentRef = useRef<HTMLHeadingElement>(null);
+
   const needsTitle = kind !== 'charm';
+
+  // The send button is at the end of a long page and the answer shows at its
+  // start, so bring the answer into view.
+  useEffect(() => {
+    const note = sent ? sentRef.current : serverError ? errorRef.current : null;
+    note?.scrollIntoView({ block: 'center' });
+    note?.focus({ preventScroll: true });
+  }, [sent, serverError]);
 
   const toggleTag = (tag: string) => {
     setTags((prev) => (prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]));
@@ -76,10 +93,13 @@ export default function SubmitForm() {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setServerError('');
-    if (!validate()) return;
+    if (!validate()) {
+      focusFirstError(event.currentTarget);
+      return;
+    }
 
     setIsSending(true);
     try {
@@ -95,6 +115,7 @@ export default function SubmitForm() {
           content,
           tags,
           rightsAccepted,
+          website,
         }),
       });
       const result = await response.json();
@@ -118,7 +139,7 @@ export default function SubmitForm() {
         <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-brass-soft text-brass">
           <Check size={22} />
         </span>
-        <h2 className="mt-5 font-display text-3xl text-ink">Your words are with us.</h2>
+        <h2 ref={sentRef} tabIndex={-1} className="mt-5 font-display text-3xl text-ink outline-none!">Your words are with us.</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Thank you, {authorName.trim() || 'friend'}. We read every piece by hand. If we publish
           yours, it will carry your name.
@@ -152,10 +173,32 @@ export default function SubmitForm() {
   return (
     <form onSubmit={handleSubmit} className="w-full">
       {serverError && (
-        <div className="mb-6 rounded-[var(--radius-field)] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div
+          ref={errorRef}
+          role="alert"
+          tabIndex={-1}
+          className="mb-6 rounded-[var(--radius-field)] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger"
+        >
           {serverError}
         </div>
       )}
+
+      {/* A trap for spam scripts. It is off screen, out of the tab order and
+          hidden from screen readers, so no person fills it in. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input
+          id="website"
+          name="website"
+          type="text"
+          tabIndex={-1}
+          autoComplete="off"
+          data-1p-ignore
+          data-lpignore="true"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+        />
+      </div>
 
       <div className="mb-8 grid gap-3 sm:grid-cols-3">
         {kinds.map((item) => {
@@ -186,38 +229,28 @@ export default function SubmitForm() {
 
       <div className="surface p-5 sm:p-8">
         <div className="mb-8 grid gap-6 sm:grid-cols-2">
-          <div>
-            <label htmlFor="authorName" className="label">
-              Your name
-            </label>
-            <input
-              id="authorName"
-              type="text"
-              value={authorName}
-              onChange={(e) => setAuthorName(e.target.value)}
-              autoComplete="name"
-              placeholder="How we should sign it"
-              className={`field ${errors.authorName ? 'border-danger' : ''}`}
-            />
-            {errors.authorName && <p className="mt-2 text-xs text-danger">{errors.authorName}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="authorEmail" className="label">
-              Email
-            </label>
-            <input
-              id="authorEmail"
-              type="email"
-              value={authorEmail}
-              onChange={(e) => setAuthorEmail(e.target.value)}
-              autoComplete="email"
-              placeholder="you@example.com"
-              className={`field ${errors.authorEmail ? 'border-danger' : ''}`}
-            />
-            <p className="mt-2 text-xs text-muted">Only for our reply. Never shown.</p>
-            {errors.authorEmail && <p className="mt-1 text-xs text-danger">{errors.authorEmail}</p>}
-          </div>
+          <TextField
+            id="authorName"
+            label="Your name"
+            value={authorName}
+            onChange={(e) => setAuthorName(e.target.value)}
+            autoComplete="name"
+            maxLength={submissionLimits.authorName}
+            placeholder="How we should sign it"
+            error={errors.authorName}
+          />
+          <TextField
+            id="authorEmail"
+            label="Email"
+            type="email"
+            value={authorEmail}
+            onChange={(e) => setAuthorEmail(e.target.value)}
+            autoComplete="email"
+            maxLength={submissionLimits.authorEmail}
+            placeholder="you@example.com"
+            hint="Only for our reply. Never shown."
+            error={errors.authorEmail}
+          />
         </div>
 
         {needsTitle && (
@@ -232,38 +265,37 @@ export default function SubmitForm() {
               onChange={(e) => setTitle(e.target.value)}
               autoComplete="off"
               placeholder="Give it a name..."
+              maxLength={submissionLimits.title}
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? 'title-note' : undefined}
               className={`w-full border-0 border-b-2 bg-transparent pb-2 font-display text-2xl leading-tight text-ink outline-none transition-colors placeholder:text-muted/50 sm:text-4xl ${
                 errors.title ? 'border-danger' : 'border-line focus:border-brass'
               }`}
             />
-            {errors.title && <p className="mt-2 text-xs text-danger">{errors.title}</p>}
+            {errors.title && <p id="title-note" className="mt-2 text-xs text-danger">{errors.title}</p>}
           </div>
         )}
 
         {kind === 'tale' && (
           <div className="mb-8">
-            <label htmlFor="description" className="label">
-              Overview
-            </label>
-            <textarea
+            <TextAreaField
               id="description"
+              label="Overview"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={3}
+              maxLength={submissionLimits.description}
               placeholder="One or two lines about the tale..."
-              className={`field min-h-24 resize-y leading-relaxed ${
-                errors.description ? 'border-danger' : ''
-              }`}
+              className="min-h-24 resize-y leading-relaxed"
+              error={errors.description}
             />
-            {errors.description && (
-              <p className="mt-2 text-xs text-danger">{errors.description}</p>
-            )}
           </div>
         )}
 
         <div className="mb-8">
           <span className="label">Your words</span>
           <div
+            data-invalid={Boolean(errors.content)}
             className={`rounded-[var(--radius-card)] ${
               errors.content ? 'ring-1 ring-danger' : ''
             }`}
@@ -291,7 +323,7 @@ export default function SubmitForm() {
                   type="button"
                   onClick={() => toggleTag(tag)}
                   aria-pressed={selected}
-                  className={`rounded-full border px-3 py-1.5 text-xs transition-colors duration-150 ${
+                  className={`min-h-11 rounded-full border px-3.5 py-1.5 text-xs transition-colors sm:min-h-0 sm:px-3 duration-150 ${
                     selected
                       ? 'border-brass bg-brass-soft text-brass'
                       : 'border-line bg-surface-2 text-muted hover:text-ink'
@@ -310,6 +342,8 @@ export default function SubmitForm() {
               id="rights"
               type="checkbox"
               checked={rightsAccepted}
+              aria-invalid={Boolean(errors.rights)}
+              aria-describedby={errors.rights ? 'rights-note' : undefined}
               onChange={(e) => {
                 setRightsAccepted(e.target.checked);
                 if (errors.rights) setErrors((prev) => ({ ...prev, rights: undefined }));
@@ -320,10 +354,10 @@ export default function SubmitForm() {
               This is my own work, and I give Tales For Nights the right to publish it with my name.
             </span>
           </label>
-          {errors.rights && <p className="mt-2 text-xs text-danger">{errors.rights}</p>}
+          {errors.rights && <p id="rights-note" className="mt-2 text-xs text-danger">{errors.rights}</p>}
 
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-muted">One piece per day. We read every one.</p>
+            <p className="text-xs text-muted">Up to 3 pieces a day. We read every one.</p>
             <Button
               type="submit"
               variant="primary"

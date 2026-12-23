@@ -1,19 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGetAllTalesQuery } from '@/app/hooks/queries/useTalesQuery';
 import { useDeleteTaleMutation } from '@/app/hooks/mutations/useTalesMutation';
 import TaleCard from './TaleCard';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../store';
-import { PaginationParams, Tale } from '@/app/types';
+import { Tale } from '@/app/types';
 import { TalesListSkeleton } from '../ui/Loader';
 import Paginator from '../ui/Paginator';
+import LoadError from '../ui/LoadError';
+import SearchBar from '../raw/SearchBar';
 import { motion } from 'framer-motion';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Plus } from 'lucide-react';
 import LinkButton from '@/app/components/ui/LinkButton';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useHydrated } from '@/app/hooks/useHydrated';
+import { useListAddress } from '@/app/hooks/useListAddress';
 import { useConfirm } from '@/app/context/ConfirmProvider';
 
 const containerVariants = {
@@ -39,24 +41,20 @@ const cardItemVariants = {
 };
 
 export default function TalesList() {
-  const [searchParams, setSearchParams] = useState<PaginationParams>({
-    query: "",
-    page: 1,
-    limit: 10,
-  });
-  const { data, isLoading, error, isFetching } = useGetAllTalesQuery(searchParams);
+  const { params: searchParams, show, stepBackTo, pageHref } = useListAddress();
+  const { data, isLoading, error, isFetching, refetch } = useGetAllTalesQuery(searchParams);
   const tales = data?.data || [];
   const totalPages = data?.pagination?.pages || 1;
   const { mutateAsync: deleteTale } = useDeleteTaleMutation();
   const router = useRouter();
-  const hydrated = useHydrated();
-  const { verified, user } = useSelector((state: RootState) => state.auth);
-  const isAdmin = hydrated && verified && user?.isAdmin;
+  const { user, canManage } = useCurrentUser();
 
+  const hydrated = useHydrated();
   const confirm = useConfirm();
+  const topRef = useRef<HTMLDivElement>(null);
 
   const handleEdit = (id: string) => {
-    router.push(`/admin/edit/${id}`);
+    router.push(`/tales/edit/${id}`);
   };
 
   // Delete runs only after the user confirms the popup.
@@ -70,41 +68,61 @@ export default function TalesList() {
     });
   };
 
+  // An old address, or deleting the last tale of the last page, can point past the end.
+  if (hydrated && data && !isFetching && searchParams.page > totalPages) {
+    stepBackTo(totalPages);
+  }
+
+  const handleSearch = (text: string) => {
+    const query = text.trim();
+    // The box also reports the search it starts with. That must not change the page.
+    if (query !== searchParams.query) show(query, 1);
+  };
+
   const handlePageChange = (_event: unknown, page: number) => {
-    setSearchParams((prev) => ({
-      ...prev,
-      page,
-    }));
+    show(searchParams.query, page);
+    // The page buttons are at the end, so start the new page from its first tale.
+    topRef.current?.scrollIntoView();
   };
 
   return (
-    <>
+    <div ref={topRef} className="scroll-mt-28">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <SearchBar placeholder="Search by title, tag or author..." initialQuery={searchParams.query} onSearch={handleSearch} />
+        {user && (
+          <LinkButton href="/tales/new" variant="primary">
+            <Plus size={18} />
+            Add Tale
+          </LinkButton>
+        )}
+      </div>
+
       {isLoading || isFetching ? (
         <TalesListSkeleton count={6} />
       ) : error ? (
-        <div className="surface p-8 text-center">
-          <p className="font-display text-2xl text-ink">Failed to load tales.</p>
-          <p className="mt-2 text-sm text-muted">Please check your connection and try again later.</p>
-        </div>
+        <LoadError title="Failed to load tales." onRetry={refetch} />
       ) : tales.length === 0 ? (
         <motion.div
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           className="rounded-xl border border-dashed border-line px-6 py-20 text-center"
         >
-          <BookOpen size={36} className="text-muted" />
+          <BookOpen size={36} className="mx-auto text-muted" />
           <p className="mt-4 font-display text-2xl text-ink">No tales found</p>
-          <p className="mx-auto mt-2 max-w-sm text-sm text-muted">
-            It looks quiet here. Check back soon for new stories.
+          <p className="mx-auto mt-2 max-w-sm break-words text-sm text-muted">
+            {searchParams.query
+              ? `Nothing matches “${searchParams.query}”. Try another title, tag or author.`
+              : 'It looks quiet here. Check back soon for new stories.'}
           </p>
-          {isAdmin && (
-            <LinkButton href="/admin/create" variant="primary" className="mt-6">Create first tale</LinkButton>
+          {user && !searchParams.query && (
+            <LinkButton href="/tales/new" variant="primary" className="mt-6">Create first tale</LinkButton>
           )}
         </motion.div>
       ) : (
         <motion.div
           variants={containerVariants}
-          initial="hidden"
+          // Cards sent with the page show at once; the fade is for later pages.
+          initial={hydrated && 'hidden'}
           animate="visible"
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
         >
@@ -116,8 +134,8 @@ export default function TalesList() {
             >
               <TaleCard
                 tale={tale}
-                onEdit={isAdmin ? () => handleEdit(tale._id) : undefined}
-                onDelete={isAdmin ? () => handleDelete(tale) : undefined}
+                onEdit={canManage(tale) ? () => handleEdit(tale._id) : undefined}
+                onDelete={canManage(tale) ? () => handleDelete(tale) : undefined}
               />
             </motion.div>
           ))}
@@ -126,10 +144,9 @@ export default function TalesList() {
 
       {tales.length > 0 && totalPages > 1 && (
         <div className="mt-12 flex justify-center">
-          <Paginator count={totalPages} onChange={handlePageChange} page={searchParams.page || 1} />
+          <Paginator count={totalPages} onChange={handlePageChange} page={searchParams.page} pageHref={pageHref} />
         </div>
       )}
-
-    </>
+    </div>
   );
 }

@@ -1,16 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Tag, TaleFormData } from '../../types';
+import { Tag, Tale, TaleFormData } from '../../types';
 import { useCreateTaleMutation, useUpdateTaleMutation } from '@/app/hooks/mutations/useTalesMutation';
 import { useGetTaleByIdQuery } from '@/app/hooks/queries/useTalesQuery';
-import { Loader } from '../ui/Loader';
+import { TaleFormSkeleton } from '../ui/Loader';
 import { MultiValue } from 'react-select';
 import SelectField from '../ui/SelectField';
+import { TextAreaField } from '@/app/components/ui/TextField';
 import CustomEditor from '../common/CustomEditor';
 import { ArrowLeft } from 'lucide-react';
 import Button from '../ui/Button';
+import { useConfirm, useNotify } from '@/app/context/ConfirmProvider';
+import { focusFirstError } from '@/app/utils/focusFirstError';
+import { isBlankHtml } from '@/app/utils/plainText';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 
 interface TaleFormProps {
   id?: string;
@@ -44,15 +49,18 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
   });
 
   const router = useRouter();
+  const notify = useNotify();
+  const confirm = useConfirm();
+  const { canManage } = useCurrentUser();
   const { mutateAsync: createTale, isPending: isCreating, error: createError } = useCreateTaleMutation();
   const { mutateAsync: updateTale, isPending: isUpdating, error: updateError } = useUpdateTaleMutation();
 
   const { data, isLoading: isFetching } = useGetTaleByIdQuery(id || '', {
     skip: !id || !isEdit
   });
-  const isNewFormat = Array.isArray(data) && data.length === 3;
-  const tale = isNewFormat ? data[1] : (data && (Array.isArray(data) ? data[0] : data)) || null;
+  const tale = data?.[1] ?? null;
   const [selectedTags, setSelectedTags] = useState<MultiValue<Tag>>([])
+  const [loadedTale, setLoadedTale] = useState<Tale | null>(null);
   const isLoading = isCreating || isUpdating || isFetching;
   const error = createError || updateError;
 
@@ -63,18 +71,17 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
     setSelectedTags(newValues)
   }
 
-  useEffect(() => {
-    if (tale && isEdit) {
-      setFormData({
-        title: tale.title,
-        description: tale.description,
-        content: tale.content,
-        tags: tale.tags
-      });
-      // console.log(tale?.tags/* .map(tag => ({ value: tag, label: tag })) */)
-      setSelectedTags(tale?.tags?.map((tag: string) => ({ value: tag, label: tag })) || [])
-    }
-  }, [tale, isEdit]);
+  // Fill the form when the tale arrives, and again if a newer copy replaces it.
+  if (isEdit && tale && tale !== loadedTale) {
+    setLoadedTale(tale);
+    setFormData({
+      title: tale.title,
+      description: tale.description,
+      content: tale.content,
+      tags: tale.tags
+    });
+    setSelectedTags(tale.tags?.map((tag: string) => ({ value: tag, label: tag })) || [])
+  }
 
   const validateForm = (): boolean => {
     let valid = true;
@@ -94,7 +101,7 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
       valid = false;
     }
 
-    if (!formData.content.trim()) {
+    if (isBlankHtml(formData.content)) {
       newErrors.content = 'Content is required';
       valid = false;
     }
@@ -135,10 +142,11 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
     }
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     if (!validateForm()) {
+      focusFirstError(e.currentTarget);
       return;
     }
     const taleData = { ...formData, tags: selectedTags.map(tag => tag.label) }
@@ -149,39 +157,67 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
       } else {
         await createTale(taleData);
       }
-      router.push('/admin');
+      notify(isEdit ? 'Changes saved.' : 'Tale published.');
+      router.push('/dashboard');
     } catch (err) {
       console.error('Failed to save tale:', err);
     }
   };
 
+  const savedTags = loadedTale?.tags ?? [];
+  const hasChanges =
+    formData.title !== (loadedTale?.title ?? '') ||
+    formData.description !== (loadedTale?.description ?? '') ||
+    (loadedTale ? formData.content !== loadedTale.content : !isBlankHtml(formData.content)) ||
+    selectedTags.length !== savedTags.length ||
+    selectedTags.some((tag, index) => tag.label !== savedTags[index]);
+
+  const handleCancel = () => {
+    if (!hasChanges) return router.back();
+
+    void confirm({
+      actionType: 'remove',
+      title: 'Discard your changes?',
+      description: 'What you wrote here will be lost.',
+      confirmText: 'Discard',
+      cancelText: 'Keep writing',
+      onConfirm: () => router.back(),
+    });
+  };
 
   if (isFetching) {
+    return <TaleFormSkeleton />;
+  }
+
+  // Readers can load a public tale by ID, but only its owner or an admin may save it.
+  if (isEdit && !canManage(tale)) {
     return (
-      <Loader loadingText='Loading Tale...' />
+      <p role="alert" className="mx-auto my-16 max-w-3xl px-4 text-center text-sm text-muted">
+        You cannot edit this tale, or it no longer exists.
+      </p>
     );
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">
+    <div className="mx-auto w-full max-w-3xl pb-16 pt-6 sm:pt-10">
 
       <div className="mb-6 flex items-center justify-between gap-4">
         <Button
           type="button"
-          onClick={() => router.back()}
+          onClick={handleCancel}
           variant="ghost"
           className="-ml-2.5"
         >
           <ArrowLeft size={18} />
           Cancel
         </Button>
-        <p className="eyebrow">
+        <h1 className="eyebrow font-sans!">
           {isEdit ? 'Editing tale' : 'New tale'}
-        </p>
+        </h1>
       </div>
 
       {error && (
-        <div className="mb-6 rounded-[var(--radius-field)] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
+        <div role="alert" className="mb-6 rounded-[var(--radius-field)] border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger">
           Failed to {isEdit ? 'update' : 'create'} tale. Please try again.
         </div>
       )}
@@ -197,13 +233,15 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
             value={formData.title}
             onChange={handleChange}
             autoComplete="off"
+            aria-invalid={Boolean(formErrors.title)}
+            aria-describedby={formErrors.title ? 'title-note' : undefined}
             className={`w-full border-0 border-b-2 bg-transparent pb-2 font-display text-2xl leading-tight text-ink outline-none transition-colors placeholder:text-muted/50 sm:text-4xl ${formErrors.title
               ? 'border-danger'
               : 'border-line focus:border-brass'
               }`}
             placeholder="Tale title..."
           />
-          {formErrors.title && <p className="mt-2 text-xs text-danger">{formErrors.title}</p>}
+          {formErrors.title && <p id="title-note" className="mt-2 text-xs text-danger">{formErrors.title}</p>}
         </div>
 
         <div className="mb-8">
@@ -215,26 +253,26 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
             value={selectedTags}
             onChange={handleTagsChange}
             placeholder="Select tags..."
+            label="Tags"
           />
         </div>
 
         <div className="mb-8">
-          <label htmlFor="description" className="label">Overview</label>
-          <textarea
+          <TextAreaField
             id="description"
-            name="description"
+            label="Overview"
             value={formData.description}
             onChange={handleChange}
             rows={3}
-            className={`field min-h-24 resize-y leading-relaxed ${formErrors.description ? 'border-danger' : ''}`}
+            className="min-h-24 resize-y leading-relaxed"
             placeholder="Write a brief overview..."
+            error={formErrors.description}
           />
-          {formErrors.description && <p className="mt-2 text-xs text-danger">{formErrors.description}</p>}
         </div>
 
         <div className="mb-8">
           <span className="label">Content</span>
-          <div className={`rounded-[var(--radius-card)] ${formErrors.content ? 'ring-1 ring-danger' : ''}`}>
+          <div data-invalid={Boolean(formErrors.content)} className={`tale-text rounded-[var(--radius-card)] ${formErrors.content ? 'ring-1 ring-danger' : ''}`}>
             <CustomEditor content={formData.content} setContent={setContent} showPreview />
           </div>
           {formErrors.content && <p className="mt-2 text-xs text-danger">{formErrors.content}</p>}

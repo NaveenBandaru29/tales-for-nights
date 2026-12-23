@@ -8,10 +8,12 @@ import { Suspense } from 'react';
 import { LazyLoader } from './components/ui/Loader';
 import dynamic from 'next/dynamic';
 import { ThemeProvider } from './context/ThemeContext';
+import EmotionRegistry from './context/EmotionRegistry';
 import { MuiThemeBridge } from './context/MuiThemeBridge';
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import TanstackProvider from './context/TanstackProvider';
 import { ConfirmProvider } from './context/ConfirmProvider';
+import { SHARE_IMAGE, SITE_NAME, SITE_URL } from './lib/seo';
 
 const NavTags = dynamic(() => import('@/app/components/common/Navtags/NavTags'));
 
@@ -30,17 +32,16 @@ const displaySerif = Instrument_Serif({
   variable: '--font-display-serif',
 });
 
-// Get the canonical domain from environment or default to production domain
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://tales-for-nights.vercel.app';
-
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
 };
 
+// No canonical address here: every page would inherit it and name the home page as
+// its original. Public pages set their own with `pageMetadata` (`app/lib/seo.ts`).
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: 'Tales For Nights 💤 - Stories of Love, Loss & Heartache',
     template: '%s | Tales For Nights',
@@ -54,10 +55,6 @@ export const metadata: Metadata = {
     email: false,
     telephone: false,
     address: false,
-  },
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
   },
   robots: {
     index: true,
@@ -75,29 +72,16 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: siteUrl,
-    siteName: 'Tales For Nights',
+    siteName: SITE_NAME,
     title: 'Tales For Nights 💤 - Stories of Love, Loss & Heartache',
     description: 'Dive into the world of tales which make you cry before bed. Stories of love, loss, and the pain that never really fades.',
-    images: [
-      {
-        url: '/TFN_LOGO.png',
-        width: 1200,
-        height: 630,
-        alt: 'Tales For Nights - Stories of Love, Loss & Heartache',
-        type: 'image/png',
-      },
-    ],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    site: '@talesforhightsnight',
     title: 'Tales For Nights 💤 - Stories of Love, Loss & Heartache',
     description: 'Dive into the world of tales which make you cry before bed.',
-    images: ['/TFN_LOGO.png'],
-  },
-  alternates: {
-    canonical: siteUrl,
+    images: [SHARE_IMAGE],
   },
   other: {
     'mobile-web-app-capable': 'yes',
@@ -112,7 +96,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         {/* Set the saved theme before first paint so the shell does not flash light. */}
         <script
@@ -123,28 +107,36 @@ export default function RootLayout({
         />
       </head>
       <body className={`${outfit.variable} ${displaySerif.variable} min-h-screen bg-paper font-sans text-ink antialiased transition-colors duration-300`}>
-        <Suspense fallback={<LazyLoader />}>
-          <ReduxProvider>
-            <TanstackProvider>
-              <ThemeProvider>
-                <MuiThemeBridge>
-                  <AuthProvider>
-                    <ConfirmProvider>
-                      <div className="flex min-h-screen flex-col">
-                        <Navbar />
-                        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
-                          <NavTags />
-                          {children}
-                        </main>
-                        <Footer />
-                      </div>
-                    </ConfirmProvider>
-                  </AuthProvider>
-                </MuiThemeBridge>
-              </ThemeProvider>
-            </TanstackProvider>
-          </ReduxProvider>
-        </Suspense>
+        <EmotionRegistry>
+          <Suspense fallback={<LazyLoader />}>
+            <ReduxProvider>
+              <TanstackProvider>
+                <ThemeProvider>
+                  <MuiThemeBridge>
+                    <AuthProvider>
+                      <ConfirmProvider>
+                        <div className="flex min-h-screen flex-col">
+                          <a
+                            href="#content"
+                            className="btn-primary sr-only rounded-lg px-4 py-2 text-sm focus:not-sr-only focus:fixed! focus:left-4 focus:top-4 focus:z-[60] focus:px-4! focus:py-2!"
+                          >
+                            Skip to the page
+                          </a>
+                          <Navbar />
+                          <main id="content" tabIndex={-1} className="outline-none! mx-auto w-full max-w-6xl flex-1 px-4 pb-20 pt-24 sm:px-6 sm:pt-28">
+                            <NavTags />
+                            {children}
+                          </main>
+                          <Footer />
+                        </div>
+                      </ConfirmProvider>
+                    </AuthProvider>
+                  </MuiThemeBridge>
+                </ThemeProvider>
+              </TanstackProvider>
+            </ReduxProvider>
+          </Suspense>
+        </EmotionRegistry>
         <SpeedInsights />
       </body>
     </html>

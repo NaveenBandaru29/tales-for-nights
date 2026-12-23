@@ -1,12 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useLoginMutation } from '@/app/hooks/mutations/useAuthMutation';
 import { useDispatch } from 'react-redux';
 import { setUser } from '@/app/store/slices/authSlice';
 import { Backdrop, CircularProgress } from '@mui/material';
 import Button from '../ui/Button';
+import PasswordField from '../ui/PasswordField';
+import TextField from '../ui/TextField';
 
 export default function LoginForm() {
   const [username, setUsername] = useState('');
@@ -15,6 +18,7 @@ export default function LoginForm() {
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const justRegistered = useSearchParams().get('registered') === '1';
   const dispatch = useDispatch();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -22,30 +26,36 @@ export default function LoginForm() {
     setLoading(true);
 
     login({ username, password }, {
-      onSuccess: (response: any) => {
-        console.log('Login success:', response);
+      onSuccess: (response) => {
         if (response) {
-          const { token, user } = response;
-          localStorage.setItem("token", token);
+          const { user } = response;
           localStorage.setItem("user", JSON.stringify(user));
-          dispatch(setUser({ user, token }));
-          router.push('/admin');
+          dispatch(setUser(user));
+          router.push('/dashboard');
           setError("");
         }
       },
-      onError: (error: any) => {
-        console.log('Login failed:', error?.error);
-        setError(error?.error || "Login Failed. Please try again")
+      onError: (error) => {
+        console.log('Login failed:', error?.message);
+        setError(error?.message || "Login Failed. Please try again")
       }
     });
 
     setLoading(false);
-    setUsername("");
     setPassword("");
   };
 
   return (
     <div className="surface w-full p-5 sm:p-6">
+      {justRegistered && !error && (
+        <div
+          role="status"
+          className="mb-6 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success"
+        >
+          Your account is ready. Sign in to start writing.
+        </div>
+      )}
+
       {error && (
         <div
           role="alert"
@@ -63,35 +73,25 @@ export default function LoginForm() {
       </Backdrop>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label className="label" htmlFor="username">
-            Username
-          </label>
-          <input
-            id="username"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your username"
-            className="field"
-            required
-          />
-        </div>
+        <TextField
+          id="username"
+          label="Username or email"
+          autoComplete="username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          placeholder="Enter your username or email"
+          required
+        />
 
-        <div>
-          <label className="label" htmlFor="password">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            className="field"
-            required
-          />
-        </div>
+        <PasswordField
+          id="password"
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          placeholder="Enter your password"
+          required
+        />
 
         <Button
           type="submit"
@@ -102,6 +102,13 @@ export default function LoginForm() {
           {isLoading || loading ? 'Authenticating...' : 'Sign In'}
         </Button>
       </form>
+
+      <p className="mt-6 text-center text-sm text-muted">
+        New here?{' '}
+        <Link href="/signup" className="text-brass underline underline-offset-4">
+          Create an account
+        </Link>
+      </p>
     </div>
   );
 }

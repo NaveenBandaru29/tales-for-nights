@@ -1,34 +1,31 @@
 'use client';
 
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../store';
 import { useGetDeletedTalesQuery } from '@/app/hooks/queries/useTalesQuery';
 import { useRestoreTaleMutation } from '@/app/hooks/mutations/useTalesMutation';
 import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
-import { useHydrated } from '@/app/hooks/useHydrated';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useConfirm } from '@/app/context/ConfirmProvider';
+import { restoreLock } from '@/app/utils/restoreLock';
 
 export default function TalesRecycleBin() {
-  const hydrated = useHydrated();
-  const { verified, user } = useSelector((state: RootState) => state.auth);
-  const isAdmin = hydrated && verified && user?.isAdmin;
+  const { user } = useCurrentUser();
 
 
 
   const [recycleOpen, setRecycleOpen] = useState(false);
   const { data: deletedTales = [], isFetching: isFetchingDeleted } = useGetDeletedTalesQuery(
-    isAdmin && recycleOpen
+    Boolean(user) && recycleOpen
   );
 
 
   const { mutateAsync: restoreTale, isPending: isRestoring } = useRestoreTaleMutation();
   const confirm = useConfirm();
 
-  if (!isAdmin) return null;
+  if (!user) return null;
 
   // Restore asks for confirmation first.
   const handleRestore = async (tale: { _id: string; title?: string }) => {
@@ -68,6 +65,7 @@ export default function TalesRecycleBin() {
         )}
         onRestore={handleRestore}
         isRestoring={isRestoring}
+        lockedNote={(tale) => restoreLock(user, tale)}
       />
     </>
   );

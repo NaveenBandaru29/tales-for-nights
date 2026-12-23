@@ -8,18 +8,22 @@ export const getAllTales = async (params: PaginationParams) => {
     params: {
       page: params.page || 1,
       limit: params.limit || 10,
-      ...(params.query ? { search: params.query } : {})
+      ...(params.query ? { search: params.query } : {}),
+      ...(params.mine ? { mine: 1 } : {})
     },
   });
   return response;
 };
 
+/** The tale with its neighbours: `[newer, tale, older]`. */
+export type TaleWithNeighbours = [Tale | null, Tale, Tale | null];
+
 export const getTaleById = async (id: string) => {
-  const response = await apiRequest<ApiResponse<Tale | Tale[]>>({
+  const response = await apiRequest<ApiResponse<TaleWithNeighbours>>({
     url: `/tales/${id}`,
     method: 'GET',
   });
-  return response.data as any; // Using any to match previous casting
+  return response.data as TaleWithNeighbours;
 };
 
 export const createTale = async (taleData: TaleFormData) => {

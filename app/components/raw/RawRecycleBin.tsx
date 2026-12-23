@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../store';
 import { useGetDeletedRawsQuery } from '@/app/hooks/queries/useRawQuery';
 import { useRestoreRawMutation } from '@/app/hooks/mutations/useRawMutation';
 import { Raw } from '@/app/types/Raw';
@@ -10,23 +8,22 @@ import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
-import { useHydrated } from '@/app/hooks/useHydrated';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useConfirm } from '@/app/context/ConfirmProvider';
+import { restoreLock } from '@/app/utils/restoreLock';
 import EditorTextReadOnly from '../common/CustomEditor/EditorTextReadOnly';
 
 export default function RawRecycleBin() {
-  const hydrated = useHydrated();
-  const { verified, user } = useSelector((state: RootState) => state.auth);
-  const isAdmin = hydrated && verified && user?.isAdmin;
+  const { user } = useCurrentUser();
 
   const [recycleOpen, setRecycleOpen] = useState(false);
   const { data: deletedRaws = [], isFetching: isFetchingDeleted } = useGetDeletedRawsQuery(
-    isAdmin && recycleOpen
+    Boolean(user) && recycleOpen
   );
   const { mutateAsync: restoreRaw, isPending: isRestoring } = useRestoreRawMutation();
   const confirm = useConfirm();
 
-  if (!isAdmin) return null;
+  if (!user) return null;
 
   // Restore asks for confirmation first.
   const handleRestore = async (raw: Raw) => {
@@ -61,6 +58,7 @@ export default function RawRecycleBin() {
         )}
         onRestore={handleRestore}
         isRestoring={isRestoring}
+        lockedNote={(raw) => restoreLock(user, raw)}
       />
     </>
   );

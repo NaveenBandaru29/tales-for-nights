@@ -4,6 +4,13 @@ export interface Tale {
   description: string;
   content: string;
   tags: string[];
+  /** Name for readers: the guest or the owner's display name. Null when there is none to show. */
+  author?: string | null;
+  authorId?: string | null;
+  status?: 'published' | 'draft';
+  publishAt?: string | null;
+  /** Only on deleted pieces. */
+  deletedByAdmin?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -14,8 +21,41 @@ export interface Tag {
 export interface User {
   id: string;
   username: string;
-  password: string; // This would be hashed
+  name: string;
   isAdmin: boolean;
+}
+
+/** An account as the users page lists it. */
+export interface ManagedUser {
+  id: string;
+  username: string;
+  name: string;
+  isAdmin: boolean;
+  isActive: boolean;
+  createdAt: string | null;
+}
+
+/** One account with everything it gave at signup. */
+export interface UserDetails extends ManagedUser {
+  email: string;
+  phone: string;
+  /** `YYYY-MM-DD`, or empty. */
+  dateOfBirth: string;
+}
+
+export type UserStatus = 'active' | 'deactivated';
+
+export type UserAction = 'deactivate' | 'reactivate' | 'promote' | 'demote';
+
+export interface UserPageResponse {
+  success: boolean;
+  data: ManagedUser[];
+  pagination: {
+    total: number;
+    page: number;
+    limit: number;
+    pages: number;
+  };
 }
 
 // For API responses
@@ -91,6 +131,8 @@ export interface PaginationParams {
   page?: number;
   limit?: number;
   query?: string;
+  /** Only the signed-in user's own pieces, drafts included. */
+  mine?: boolean;
 }
 
 export interface PaginatedResponse {

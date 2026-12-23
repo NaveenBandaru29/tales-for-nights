@@ -30,7 +30,7 @@ export async function sendAdminNotice(notice: AdminNotice, site = ''): Promise<v
     '',
     notice.preview,
     '',
-    site ? `Read it in the review queue: ${site}/admin/submissions` : null,
+    site ? `Read it in the review queue: ${site}/submissions` : null,
   ].filter((line) => line !== null);
 
   await sendMail({

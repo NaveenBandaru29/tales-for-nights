@@ -17,9 +17,10 @@ const variants: Record<IconButtonVariant, string> = {
     'border border-line bg-surface text-muted hover:border-danger/50 hover:text-danger',
 };
 
+// On phones both are 44px, large enough for a finger.
 const sizes: Record<IconButtonSize, string> = {
-  sm: 'h-8 w-8',
-  md: 'h-10 w-10',
+  sm: 'h-11 w-11 sm:h-8 sm:w-8',
+  md: 'h-11 w-11 sm:h-10 sm:w-10',
 };
 
 interface IconButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {

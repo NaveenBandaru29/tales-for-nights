@@ -1,14 +1,14 @@
 "use client";
 
 import { useGetTaleByIdQuery } from "@/app/hooks/queries/useTalesQuery";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store";
+import { useCurrentUser } from "@/app/hooks/useCurrentUser";
 import Link from "next/link";
 import LinkButton from "@/app/components/ui/LinkButton";
 import { ChevronLeft, ChevronRight, ArrowLeft, Pencil } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { TaleDetailSkeleton } from "../ui/Loader";
-import { formatDate } from "@/app/utils/helpers";
+import LocalDate from "@/app/components/ui/LocalDate";
+import { useHydrated } from "@/app/hooks/useHydrated";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { motion } from "framer-motion";
@@ -21,13 +21,11 @@ interface TaleDetailProps {
 
 export default function TaleDetail({ id }: TaleDetailProps) {
   const { data, isLoading, error } = useGetTaleByIdQuery(id);
-  const { verified, user } = useSelector((state: RootState) => state.auth);
+  const { canManage } = useCurrentUser();
+  const hydrated = useHydrated();
   const router = useRouter();
-  const isAdmin = verified && user?.isAdmin;
-  const isNewFormat = Array.isArray(data) && data.length === 3;
-  const tale = isNewFormat ? data[1] : (data && (Array.isArray(data) ? data[0] : data)) || null;
-  const prevTale = isNewFormat ? data[0] : tale?.prevTale;
-  const nextTale = isNewFormat ? data[2] : tale?.nextTale;
+  const [prevTale, tale, nextTale] = data ?? [null, null, null];
+  const isManager = canManage(tale);
 
   // An error has no data, so this check must come before the loading one.
   if (error) {
@@ -99,10 +97,11 @@ export default function TaleDetail({ id }: TaleDetailProps) {
       </div>
 
       <motion.article
-        initial={{ opacity: 0, y: 12 }}
+        // Text sent with the page shows at once; the fade is for later visits.
+        initial={hydrated && { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className={`surface overflow-hidden ${!isAdmin && "select-none"}`}
+        className={`surface overflow-hidden ${!isManager && "select-none"}`}
       >
         <div className="px-5 py-8 sm:px-10 sm:py-12">
 
@@ -118,11 +117,16 @@ export default function TaleDetail({ id }: TaleDetailProps) {
           {/* Header */}
           <header className="mt-8 border-b border-line pb-8">
             <p className="text-[11px] tracking-[0.16em] text-muted">
-              {formatDate(tale.createdAt)}
+              <LocalDate date={tale.createdAt} withTime />
             </p>
             <h1 className="mt-4 font-display text-4xl leading-[1.08] text-ink sm:text-5xl">
               {tale.title}
             </h1>
+            {tale.author && (
+              <p className="mt-4 break-words text-sm text-muted">
+                By <span className="text-ink">{tale.author}</span>
+              </p>
+            )}
           </header>
 
           {/* Description */}
@@ -144,16 +148,15 @@ export default function TaleDetail({ id }: TaleDetailProps) {
           )}
 
           {/* Tale content */}
-          <div className="mt-10 max-w-none break-words">
+          <div className="tale-text mt-10 max-w-none break-words">
             <EditorTextReadOnly content={tale.content} />
           </div>
 
           {/* Previous / Next */}
           <div className="mt-14 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2">
             {prevTale?._id ? (
-              <button
-                type="button"
-                onClick={() => navigateToTaleById(prevTale._id)}
+              <Link
+                href={`/tales/${prevTale._id}`}
                 className="group flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:bg-surface-2"
               >
                 <ChevronLeft size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
@@ -163,13 +166,12 @@ export default function TaleDetail({ id }: TaleDetailProps) {
                     {prevTale.title || "Previous Tale"}
                   </span>
                 </span>
-              </button>
+              </Link>
             ) : <div />}
 
             {nextTale?._id ? (
-              <button
-                type="button"
-                onClick={() => navigateToTaleById(nextTale._id)}
+              <Link
+                href={`/tales/${nextTale._id}`}
                 className="group flex w-full items-center justify-end gap-3 rounded-xl border border-line bg-surface p-4 text-right transition-colors hover:bg-surface-2"
               >
                 <span className="flex min-w-0 flex-col">
@@ -179,7 +181,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
                   </span>
                 </span>
                 <ChevronRight size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
-              </button>
+              </Link>
             ) : <div />}
           </div>
         </div>
@@ -200,10 +202,11 @@ export default function TaleDetail({ id }: TaleDetailProps) {
               content={tale.description || tale.content}
               html={!tale.description}
               title={tale.title}
+              author={tale.author}
             />
 
-            {isAdmin && (
-              <LinkButton href={`/admin/edit/${tale._id}`} variant="primary">
+            {isManager && (
+              <LinkButton href={`/tales/edit/${tale._id}`} variant="primary">
                 <Pencil size={18} />
                 Edit tale
               </LinkButton>

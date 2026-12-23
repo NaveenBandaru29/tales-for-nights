@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Tale from '../../../../models/Tale';
 import connectToDatabase from '../../../../lib/mongodb';
-import { isAdmin } from '../../../../lib/jwt';
+import { getActiveUser } from '../../../../lib/session';
+import { restorableFilter, signInRequired } from '../../../../lib/ownership';
 import mongoose from 'mongoose';
 
-export async function PATCH(request: NextRequest, { params }: any) {
+export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
-    if (!isAdmin(request)) {
-      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
-    }
+    const user = await getActiveUser(request);
+    if (!user) return signInRequired();
 
     const { id } = await params;
 
@@ -18,9 +18,9 @@ export async function PATCH(request: NextRequest, { params }: any) {
 
     await connectToDatabase();
     const tale = await Tale.findOneAndUpdate(
-      { _id: id, deletedAt: { $ne: null } },
-      { deletedAt: null },
-      { new: true }
+      { _id: id, deletedAt: { $ne: null }, ...restorableFilter(user) },
+      { $set: { deletedAt: null }, $unset: { deletedByAdmin: 1 } },
+      { returnDocument: 'after' }
     );
 
     if (!tale) {

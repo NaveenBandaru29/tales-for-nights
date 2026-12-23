@@ -1,16 +1,16 @@
-import { isAdmin } from '@/app/lib/jwt';
+import { getActiveUser } from '@/app/lib/session';
+import { manageableFilter, signInRequired } from '@/app/lib/ownership';
 import connectToDatabase from '@/app/lib/mongodb';
 import Charm from '@/app/models/Charm';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(request: NextRequest) {
     try {
-        if (!isAdmin(request)) {
-            return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
-        }
+        const user = await getActiveUser(request);
+        if (!user) return signInRequired();
 
         await connectToDatabase();
-        const charms = await Charm.find({ deletedAt: { $ne: null } }).sort({ deletedAt: -1 });
+        const charms = await Charm.find({ deletedAt: { $ne: null }, ...manageableFilter(user) }).sort({ deletedAt: -1 });
 
         return NextResponse.json({ success: true, data: charms });
     } catch (error) {

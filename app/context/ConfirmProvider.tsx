@@ -21,6 +21,7 @@ export interface ConfirmOptions {
 export type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
 
 const ConfirmContext = createContext<ConfirmFn | null>(null);
+const NotifyContext = createContext<((message: string) => void) | null>(null);
 
 interface DialogState {
   options: ConfirmOptions;
@@ -36,14 +37,19 @@ const TOAST_MS = 3200;
 
 export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [dialog, setDialog] = useState<DialogState | null>(null);
+  // The words stay while the dialog slides away, so they do not change on the way out.
+  const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [toast, setToast] = useState<ToastState | null>(null);
   const resolveRef = useRef<((result: boolean) => void) | null>(null);
+
+  const notify = useCallback((message: string) => setToast({ id: Date.now(), message }), []);
 
   const confirm = useCallback<ConfirmFn>((options) => {
     // A second request replaces the open dialog, so settle the old one first.
     resolveRef.current?.(false);
     setDialog({ options, error: null });
+    setIsOpen(true);
     setIsLoading(false);
 
     return new Promise<boolean>((resolve) => {
@@ -52,7 +58,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const close = useCallback((result: boolean) => {
-    setDialog(null);
+    setIsOpen(false);
     setIsLoading(false);
     const resolve = resolveRef.current;
     resolveRef.current = null;
@@ -60,7 +66,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const handleConfirm = useCallback(async () => {
-    if (!dialog || isLoading) return;
+    if (!dialog || !isOpen || isLoading) return;
 
     setIsLoading(true);
     setDialog((current) => (current ? { ...current, error: null } : current));
@@ -68,7 +74,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
     try {
       await dialog.options.onConfirm();
       const message = dialog.options.successMessage;
-      if (message) setToast({ id: Date.now(), message });
+      if (message) notify(message);
       close(true);
     } catch (error) {
       console.error('Confirmed action failed:', error);
@@ -79,12 +85,12 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       setDialog((current) => (current ? { ...current, error: message } : current));
       setIsLoading(false);
     }
-  }, [dialog, isLoading, close]);
+  }, [dialog, isOpen, isLoading, close, notify]);
 
   const handleCancel = useCallback(() => {
-    if (isLoading) return;
+    if (!isOpen || isLoading) return;
     close(false);
-  }, [isLoading, close]);
+  }, [isOpen, isLoading, close]);
 
   // Hide the success note on its own.
   useEffect(() => {
@@ -95,10 +101,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <ConfirmContext.Provider value={confirm}>
-      {children}
+      <NotifyContext.Provider value={notify}>{children}</NotifyContext.Provider>
 
       <ConfirmDialog
-        open={Boolean(dialog)}
+        open={isOpen}
         actionType={dialog?.options.actionType ?? 'custom'}
         title={dialog?.options.title}
         description={dialog?.options.description}
@@ -131,6 +137,15 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       </div>
     </ConfirmContext.Provider>
   );
+}
+
+/** Shows the small green note that says an action worked. */
+export function useNotify() {
+  const context = useContext(NotifyContext);
+  if (!context) {
+    throw new Error('useNotify must be used inside <ConfirmProvider>.');
+  }
+  return context;
 }
 
 export function useConfirm() {

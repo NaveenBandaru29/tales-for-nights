@@ -1,30 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Submission, { SubmissionKind } from '@/app/models/Submission';
 import connectToDatabase from '@/app/lib/mongodb';
-import { isAdmin } from '@/app/lib/jwt';
+import { pieceLimits } from '@/app/lib/pieceInput';
+import { readJsonObject, readPaging } from '@/app/lib/request';
+import { isActiveAdmin, refuseForeignChange } from '@/app/lib/session';
+import { clientIp, takeSlot } from '@/app/lib/loginRateLimit';
 import { notifyAdminOfSubmission } from '@/app/lib/notifyAdmin';
 import { plainText } from '@/app/utils/plainText';
+import { submissionLimits } from '@/app/utils/submissionRules';
 
 const KINDS: SubmissionKind[] = ['tale', 'raw', 'charm'];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAILY_LIMIT = 3;
+// Higher than the limit per email: people at one address can share a network.
+const DAILY_LIMIT_PER_IP = 5;
+
+function tooMany(error: string) {
+  return NextResponse.json({ success: false, error }, { status: 429 });
+}
 
 // Admin only: the review queue, newest first.
 export async function GET(request: NextRequest) {
   try {
-    if (!isAdmin(request)) {
+    if (!(await isActiveAdmin(request))) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
     await connectToDatabase();
 
     const searchParams = request.nextUrl.searchParams;
-    const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
-    const limit = Math.min(
-      50,
-      Math.max(1, parseInt(searchParams.get('limit') || '10', 10) || 10)
-    );
+    const { page, limit } = readPaging(searchParams);
 
     const filter = { status: 'pending' };
     const [submissions, total] = await Promise.all([
@@ -57,8 +63,23 @@ export async function GET(request: NextRequest) {
 
 // Public route: anyone can send a piece. No account needed.
 export async function POST(request: NextRequest) {
+  const refused = refuseForeignChange(request);
+  if (refused) return refused;
+
   try {
-    const body = await request.json();
+    const body = await readJsonObject(request);
+    if (!body) {
+      return NextResponse.json(
+        { success: false, error: 'Send the piece as a JSON object.' },
+        { status: 400 }
+      );
+    }
+
+    // The form hides this field from people, so only a script fills it in. Answer
+    // as if it worked, or the script learns what to leave out.
+    if (body.website) {
+      return NextResponse.json({ success: true, data: { status: 'pending' } }, { status: 201 });
+    }
 
     const kind = String(body.kind || '').trim() as SubmissionKind;
     const authorName = String(body.authorName || '').trim();
@@ -105,6 +126,22 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: 'A title is required.' }, { status: 400 });
     }
 
+    const lengths: [string, string, number][] = [
+      ['name', authorName, submissionLimits.authorName],
+      ['email', authorEmail, submissionLimits.authorEmail],
+      ['title', title, submissionLimits.title],
+      ['overview', description, submissionLimits.description],
+      ['piece', rawContent, pieceLimits.content],
+      ...tags.map((tag): [string, string, number] => ['tag', tag, pieceLimits.tag]),
+    ];
+    const tooLong = lengths.find(([, text, limit]) => text.length > limit);
+    if (tooLong) {
+      return NextResponse.json(
+        { success: false, error: `Your ${tooLong[0]} is too long. Use up to ${tooLong[2]} characters.` },
+        { status: 400 }
+      );
+    }
+
     await connectToDatabase();
 
     // Three pieces per email in any 24 hours.
@@ -114,10 +151,12 @@ export async function POST(request: NextRequest) {
     });
 
     if (recentCount >= DAILY_LIMIT) {
-      return NextResponse.json(
-        { success: false, error: 'You can send 3 pieces a day. Please come back tomorrow.' },
-        { status: 429 }
-      );
+      return tooMany('You can send 3 pieces a day. Please come back tomorrow.');
+    }
+
+    // A script can use a new email each time, so count the address it sends from.
+    if (!(await takeSlot(`submit:${clientIp(request)}`, DAILY_LIMIT_PER_IP, DAY_MS))) {
+      return tooMany('Too many pieces came from your network today. Please come back tomorrow.');
     }
 
     const submission = await Submission.create({

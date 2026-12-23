@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
+import { useHydrated } from '@/app/hooks/useHydrated';
 
 const navLinks = [
   { label: "Tales", path: "/tales", show: true },
@@ -12,6 +13,7 @@ const navLinks = [
 ];
 
 const NavTags = () => {
+  const hydrated = useHydrated();
   const pathname = usePathname();
   const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
@@ -30,7 +32,8 @@ const NavTags = () => {
             <span className={`relative z-10 ${isActive(link.path) ? "text-ink" : "text-muted"}`}>
               {link.label}
             </span>
-            {isActive(link.path) && (
+            {/* The ready-made 404 page does not know its address, so the pill waits for the browser. */}
+            {hydrated && isActive(link.path) && (
               <motion.span
                 layoutId="navtags-active-pill"
                 className="absolute inset-0 rounded-full border border-line bg-surface-2"

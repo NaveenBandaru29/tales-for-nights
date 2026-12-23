@@ -16,14 +16,14 @@ export function MuiThemeBridge({ children }: { children: ReactNode }) {
       createTheme({
         palette: {
           mode: isDarkMode ? 'dark' : 'light',
-          primary: { main: isDarkMode ? '#d9a45f' : '#96662a' },
+          primary: { main: isDarkMode ? '#d9a45f' : '#8a5c22' },
           background: {
             default: isDarkMode ? '#0e0d0b' : '#f4f1e9',
             paper: isDarkMode ? '#16140f' : '#fffdf8',
           },
           text: {
             primary: isDarkMode ? '#f3eee3' : '#1b1813',
-            secondary: isDarkMode ? '#a49d8e' : '#6e675a',
+            secondary: isDarkMode ? '#a49d8e' : '#696255',
           },
           divider: isDarkMode ? '#2c2820' : '#ded6c5',
         },

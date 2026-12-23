@@ -4,13 +4,13 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Typography from '@mui/material/Typography';
 import dynamic from 'next/dynamic';
-import { Loader } from '../ui/Loader';
+import { EditorSkeleton } from '../ui/Loader';
 const EditorTextReadOnly = dynamic(() => import('../common/CustomEditor/EditorTextReadOnly'),
-    { ssr: false, loading: () => <Loader loadingText='Loading Editor...' /> })
+    { ssr: false, loading: () => <EditorSkeleton /> })
 
 const CustomEditor = dynamic(() => import('../common/CustomEditor'), {
     ssr: false,
-    loading: () => <Loader loadingText="Loading Editor..." />,
+    loading: () => <EditorSkeleton />,
 });
 
 interface TaleEditorProps {

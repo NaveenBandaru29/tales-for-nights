@@ -1,5 +1,8 @@
-import { isAdmin } from '@/app/lib/jwt';
-import { publicListFilter } from '@/app/lib/visibility';
+import { getActiveUser } from '@/app/lib/session';
+import { newPieceFields, signInRequired } from '@/app/lib/ownership';
+import { getCharmsPage } from '@/app/lib/pieces';
+import { readPiece } from '@/app/lib/pieceInput';
+import { readPaging, readSearch } from '@/app/lib/request';
 import connectToDatabase from '@/app/lib/mongodb';
 import Charm from '@/app/models/Charm'
 import { NextRequest, NextResponse } from 'next/server';
@@ -8,35 +11,18 @@ import { NextRequest, NextResponse } from 'next/server';
 // GET - Get all Charm with pagination and search
 export async function GET(request: NextRequest) {
     try {
-        await connectToDatabase();
-
+        const user = await getActiveUser(request);
         const searchParams = request.nextUrl.searchParams;
-        const page = parseInt(searchParams.get('page') || '1');
-        const limit = parseInt(searchParams.get('limit') || '10');
+        const mine = searchParams.get('mine') === '1';
+        if (mine && !user) return signInRequired();
 
-        const skip = (page - 1) * limit;
-
-        // Execute query with pagination
-        const filter = { deletedAt: null, ...publicListFilter(request) };
-
-        const charms = await Charm.find(filter)
-            .sort({ pinned: -1, createdAt: -1 })
-            .skip(skip)
-            .limit(limit);
-
-        // Get total count for pagination
-        const total = await Charm.countDocuments(filter);
-
-        return NextResponse.json({
-            success: true,
-            data: charms,
-            pagination: {
-                total,
-                page,
-                limit,
-                pages: Math.ceil(total / limit),
-            },
+        const result = await getCharmsPage(user, {
+            ...readPaging(searchParams),
+            mine,
+            search: readSearch(searchParams),
         });
+
+        return NextResponse.json({ success: true, ...result });
     } catch (error) {
         console.error('Error fetching charms:', error);
         return NextResponse.json(
@@ -46,23 +32,17 @@ export async function GET(request: NextRequest) {
     }
 }
 
-// POST - Create a new charm (admin only)
+// POST - Create a new charm (any signed-in user)
 export async function POST(request: NextRequest) {
     try {
-        // Get authorization header
+        const user = await getActiveUser(request);
+        if (!user) return signInRequired();
 
-        // Check if user is admin
-        if (!isAdmin(request)) {
-            return NextResponse.json(
-                { success: false, error: 'Unauthorized' },
-                { status: 403 }
-            );
+        const input = await readPiece(request, ['content']);
+        if (input.error !== undefined) {
+            return NextResponse.json({ success: false, error: input.error }, { status: 400 });
         }
-
-        await connectToDatabase();
-
-        const body = await request.json();
-        const { content, pinned, tags } = body;
+        const { content, pinned, tags } = input.piece;
 
         if (!content) {
             return NextResponse.json(
@@ -71,7 +51,14 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const newCharm = await Charm.create({ content, pinned, tags });
+        await connectToDatabase();
+        const newCharm = await Charm.create({
+            content,
+            tags,
+            // Only an admin may pin.
+            pinned: user.isAdmin && pinned === true,
+            ...newPieceFields(user),
+        });
 
         return NextResponse.json({ success: true, data: newCharm }, { status: 201 });
     } catch (error) {

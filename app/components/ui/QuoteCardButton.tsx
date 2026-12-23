@@ -14,8 +14,8 @@ interface QuoteCardButtonProps {
   html?: boolean;
   /** Optional heading shown above the text. */
   title?: string;
-  /** Author shown at the bottom. Defaults to "Tales for Nights". */
-  author?: string;
+  /** Author shown at the bottom. Without one, the card has no author line. */
+  author?: string | null;
   /** Base name for the downloaded file. */
   fileName?: string;
   /** Icon button (default) or a labelled button. */

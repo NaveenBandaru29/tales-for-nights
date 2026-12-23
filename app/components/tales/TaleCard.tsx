@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { Tale } from '../../types';
-import { useSelector } from 'react-redux';
-import { RootState } from '../../store';
+import { hiddenLabel } from '@/app/utils/hiddenLabel';
+import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { Pencil, Trash2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import IconButton from '@/app/components/ui/IconButton';
+import LocalDate from '@/app/components/ui/LocalDate';
 
 interface TaleCardProps {
   tale: Tale;
@@ -15,17 +16,10 @@ interface TaleCardProps {
   onDelete?: () => void;
 }
 
-const formatShortDate = (date: string) => {
-  const value = new Date(date);
-  const day = String(value.getDate()).padStart(2, '0');
-  const month = value.toLocaleDateString('en-US', { month: 'short' });
-
-  return `${day}-${month}-${value.getFullYear()}`;
-};
-
 export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
-  const { verified, user } = useSelector((state: RootState) => state.auth);
-  const isAdmin = verified && user?.isAdmin;
+  const isManager = useCurrentUser().canManage(tale);
+  // Only an admin gets such a tale in the list.
+  const hidden = hiddenLabel(tale);
 
   return (
     <motion.div
@@ -33,20 +27,22 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
       className={`
         group relative flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface
         transition-colors duration-300 hover:border-brass/40
-        ${!isAdmin && "select-none"}
+        ${!isManager && "select-none"}
       `}
     >
       <Link
         href={`/tales/${tale._id}`}
-        className="flex flex-1 flex-col p-6 focus:outline-none"
+        className="flex flex-1 flex-col rounded-xl p-6 -outline-offset-2!"
       >
         <span className="text-[11px] tracking-[0.14em] text-muted">
-          {formatShortDate(tale.createdAt)}
+          <LocalDate date={tale.createdAt} />
+          {hidden && <span className="ml-3 text-brass">{hidden}</span>}
         </span>
 
-        <h3 className="mt-3 font-display text-2xl leading-snug text-ink transition-colors duration-200 group-hover:text-brass">
+        <h2 className="mt-3 font-display text-2xl leading-snug text-ink transition-colors duration-200 group-hover:text-brass">
           {tale.title}
-        </h3>
+        </h2>
+        {tale.author && <p className="mt-2 truncate text-xs text-muted">By {tale.author}</p>}
 
         <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
           {tale.description}
@@ -64,8 +60,8 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
         </div>
       </Link>
 
-      {isAdmin && (onEdit || onDelete) && (
-        <div className="absolute right-2 top-2 flex items-center gap-1 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+      {isManager && (onEdit || onDelete) && (
+        <div className="absolute right-2 top-2 flex items-center gap-1 transition-opacity duration-200 [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           {onEdit && (
             <CustomTooltip title="Edit Tale" placement="top" arrow>
               <IconButton

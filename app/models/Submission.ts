@@ -1,4 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { submissionLimits } from '../utils/submissionRules';
+import { dropStaleModel } from '../lib/staleModel';
 
 export type SubmissionKind = 'tale' | 'raw' | 'charm';
 export type SubmissionStatus = 'pending' | 'approved' | 'rejected';
@@ -31,24 +33,24 @@ const SubmissionSchema: Schema = new Schema(
       type: String,
       required: [true, 'Author name is required'],
       trim: true,
-      maxlength: 120,
+      maxlength: submissionLimits.authorName,
     },
     authorEmail: {
       type: String,
       required: [true, 'Email is required'],
       trim: true,
       lowercase: true,
-      maxlength: 200,
+      maxlength: submissionLimits.authorEmail,
     },
     title: {
       type: String,
       trim: true,
-      maxlength: 200,
+      maxlength: submissionLimits.title,
     },
     description: {
       type: String,
       trim: true,
-      maxlength: 2000,
+      maxlength: submissionLimits.description,
     },
     content: {
       type: String,
@@ -94,6 +96,8 @@ SubmissionSchema.index({ status: 1, createdAt: -1 });
 
 // One-piece-a-day rule lookup by sender
 SubmissionSchema.index({ authorEmail: 1, createdAt: -1 });
+
+dropStaleModel('Submission');
 
 export default mongoose.models.Submission ||
   mongoose.model<ISubmission>('Submission', SubmissionSchema);

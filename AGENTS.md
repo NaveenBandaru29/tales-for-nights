@@ -49,9 +49,9 @@ Both are expected in `.env.local`. The app is not fully runnable locally without
 - State/data: Redux Toolkit (currently only an auth slice in `app/store`) and TanStack Query v5 with devtools
 - Rich text: Tiptap with many extensions, including `mui-tiptap`
 - Backend/data: custom Next.js API routes + Mongoose/MongoDB; model caching in `app/lib/mongodb.ts`
-- Auth: JWT helpers in `app/lib/jwt.ts`, token persisted in `localStorage`, Redux rehydrated via `/api/auth/me`
+- Auth: JWT helpers in `app/lib/jwt.ts`, the token lives only in the httpOnly `token` cookie, never in `localStorage` or a response body; Redux rehydrated via `/api/auth/me`
 - Root layout provider order in `app/layout.tsx`: Redux → TanStack Query → Theme → Auth
-- Admin route protection runs in `proxy.ts`: it reads the `token` cookie, checks `isAdmin`, and redirects to `/`. Each admin API route checks the Bearer token on its own
+- Page protection runs in `proxy.ts`: it reads the `token` cookie, sends guests to `/login` and members away from admin pages to `/dashboard`. Each API route checks the account in MongoDB on its own through `getActiveUser` (`app/lib/session.ts`)
 - Vercel Speed Insights is used in the root layout
 
 ## Multi-AI handover and continuity
@@ -127,6 +127,7 @@ For frontend and user-facing work:
 - Avoid arbitrary visual changes.
 - Ensure new functionality feels like a natural part of the app.
 - Do not introduce inconsistent patterns because a different AI prefers them.
+- Show every date to people as `DD-MMM-YYYY`, such as `23-Dec-2026`. Use `formatDate` (`app/utils/helpers.ts`) for date and time, and `DateField` (`app/components/ui/DateField.tsx`) for date inputs. Dates are stored and sent to the API as before.
 
 ## Code quality and testing
 

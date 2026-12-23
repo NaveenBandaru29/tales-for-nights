@@ -5,7 +5,8 @@ import Tale from '@/app/models/Tale';
 import Raw from '@/app/models/Raw';
 import Charm from '@/app/models/Charm';
 import connectToDatabase from '@/app/lib/mongodb';
-import { isAdmin } from '@/app/lib/jwt';
+import { readJsonObject } from '@/app/lib/request';
+import { getActiveUser } from '@/app/lib/session';
 import { notifyAuthorOfReview } from '@/app/lib/notifyAuthor';
 import { plainText } from '@/app/utils/plainText';
 
@@ -32,7 +33,8 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!isAdmin(request)) {
+    const admin = await getActiveUser(request);
+    if (!admin?.isAdmin) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -44,7 +46,7 @@ export async function POST(
 
     await connectToDatabase();
 
-    const body = await request.json();
+    const body = (await readJsonObject(request)) ?? {};
     const action = String(body.action || '').trim();
     const reviewNote = String(body.reviewNote || '').trim().slice(0, 1000) || null;
 
@@ -60,7 +62,7 @@ export async function POST(
       const submission = await Submission.findOneAndUpdate(
         { _id: id, status: 'pending' },
         { $set: { status: 'rejected', reviewedAt: new Date(), reviewNote } },
-        { new: true }
+        { returnDocument: 'after' }
       );
 
       if (!submission) {
@@ -117,7 +119,7 @@ export async function POST(
           reviewNote,
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!claimed) {
@@ -130,7 +132,9 @@ export async function POST(
     const shared = {
       content: claimed.content,
       tags: claimed.tags || [],
+      // The guest keeps the credit; the admin who approves owns the piece.
       author: claimed.authorName,
+      authorId: admin.id,
       submissionId: String(claimed._id),
       status,
       publishAt,
@@ -165,7 +169,7 @@ export async function POST(
     const submission = await Submission.findByIdAndUpdate(
       id,
       { $set: { publishedId } },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     notifyAuthorOfReview(

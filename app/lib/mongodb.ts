@@ -3,14 +3,12 @@ import mongoose, { Mongoose } from 'mongoose';
 const MONGODB_URI = process.env.MONGODB_URI;
 
 // 1. Correctly declare the global variable type
-/* eslint-disable no-var */
 declare global {
   var mongoose: {
     conn: Mongoose | null;
     promise: Promise<Mongoose> | null;
   };
 }
-/* eslint-enable no-var */
 
 let cached = global.mongoose;
 
@@ -28,6 +26,8 @@ async function connectToDatabase(): Promise<Mongoose> {
   if (!cached.promise) {
     const opts = {
       bufferCommands: false,
+      // When the database cannot be reached, say so soon. The default is 30 seconds.
+      serverSelectionTimeoutMS: 5000,
     };
 
     if (!MONGODB_URI) {

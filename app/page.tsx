@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import LinkButton from '@/app/components/ui/LinkButton';
 import { Metadata } from 'next';
+import JsonLd from '@/app/components/seo/JsonLd';
+import { pageMetadata, publisher, SITE_NAME, SITE_TITLE, SITE_URL } from '@/app/lib/seo';
 
 const sections = [
   {
@@ -21,19 +23,29 @@ const sections = [
 ];
 
 export const metadata: Metadata = {
-  title: 'Scars - Stories of Love, Loss & Heartache',
-  description: 'Stories of love, loss, and the pain that never really fades. Explore emotional tales that resonate with the heart.',
-  keywords: ['stories', 'tales', 'scars', 'emotional stories', 'love stories', 'heartache'],
-  openGraph: {
-    title: 'Scars - Stories of Love, Loss & Heartache',
-    description: 'Stories of love, loss, and the pain that never really fades.',
-    type: 'website',
-  },
+  ...pageMetadata({
+    title: SITE_TITLE,
+    description:
+      'Read original stories of love, loss and heartache, short romantic lines and raw confessions. A quiet place for sad, emotional reading at night.',
+    path: '/',
+    isFullTitle: true,
+  }),
+  keywords: ['stories', 'tales', 'emotional stories', 'love stories', 'sad stories', 'heartache'],
+};
+
+const website = {
+  '@type': 'WebSite',
+  '@id': `${SITE_URL}/#website`,
+  name: SITE_NAME,
+  url: SITE_URL,
+  inLanguage: 'en',
+  publisher: { '@id': publisher['@id'] },
 };
 
 export default function HomePage() {
   return (
     <div className="flex flex-col">
+      <JsonLd graph={[website, publisher]} />
       <section className="flex min-h-[58vh] flex-col justify-center py-6 sm:py-12">
         <p className="rise eyebrow">Tales for nights</p>
         <h1

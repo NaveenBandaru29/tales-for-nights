@@ -1,4 +1,6 @@
 import type { EditorOptions } from "@tiptap/core";
+import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
+import type { EditorView } from "@tiptap/pm/view";
 import { Blockquote } from "@tiptap/extension-blockquote";
 import { Bold } from "@tiptap/extension-bold";
 import { BulletList } from "@tiptap/extension-bullet-list";
@@ -43,6 +45,23 @@ export type UseExtensionsOptions = {
     placeholder?: string;
 };
 
+// A wide table scrolls sideways on a phone. While reading, the keyboard must be
+// able to reach it. While writing, the cursor already does.
+const TableView = TableImproved.options.View!;
+// The narrowest a column gets on screen. The saved text keeps the library's own 25px.
+const columnMinWidth = 100;
+
+class ReachableTableView extends TableView {
+    constructor(node: ProseMirrorNode, cellMinWidth: number, view: EditorView, attributes?: Record<string, unknown>) {
+        super(node, Math.max(cellMinWidth, columnMinWidth), view, attributes);
+        if (view.editable) return;
+        const wrapper = this.dom as HTMLElement;
+        wrapper.tabIndex = 0;
+        wrapper.setAttribute("role", "region");
+        wrapper.setAttribute("aria-label", "Table");
+    }
+}
+
 const CustomLinkExtension = Link.extend({
     inclusive: false,
 });
@@ -63,6 +82,7 @@ export default function useExtensions({
         return [
             TableImproved.configure({
                 resizable: true,
+                View: ReachableTableView,
             }),
             TableRow,
             TableHeader,
