@@ -11,7 +11,7 @@ import { useGetRawsQuery } from '@/app/hooks/queries/useRawQuery';
 
 export default function RawList() {
   const address = useListAddress();
-  const list = useGetRawsQuery(address.params);
+  const list = useGetRawsQuery(address.params, { keepPrevious: true });
   const { mutateAsync: createRaw } = useCreateRawMutation();
   const { mutateAsync: updateRaw } = useUpdateRawMutation();
   const { mutateAsync: deleteRaw } = useDeleteRawMutation();

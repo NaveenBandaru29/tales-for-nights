@@ -1,15 +1,15 @@
 "use client";
 
-import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useHydrated } from '@/app/hooks/useHydrated';
+import { EASE_SMOOTH_OUT } from '@/app/utils/motion';
 
 const navLinks = [
   { label: "Tales", path: "/tales", show: true },
   { label: "Charm", path: "/charm", show: true },
-  { label: "Venom", path: "/raw", show: true },
+  { label: "Raw", path: "/raw", show: true },
 ];
 
 const NavTags = () => {
@@ -27,9 +27,9 @@ const NavTags = () => {
           <Link
             key={link.path}
             href={link.path}
-            className="relative shrink-0 rounded-full px-4 py-2 text-sm transition-colors duration-200"
+            className="relative shrink-0 rounded-full px-4 py-2 text-sm"
           >
-            <span className={`relative z-10 ${isActive(link.path) ? "text-ink" : "text-muted"}`}>
+            <span className={`relative z-10 t-colors ${isActive(link.path) ? "text-ink" : "text-muted"}`}>
               {link.label}
             </span>
             {/* The ready-made 404 page does not know its address, so the pill waits for the browser. */}
@@ -37,7 +37,7 @@ const NavTags = () => {
               <motion.span
                 layoutId="navtags-active-pill"
                 className="absolute inset-0 rounded-full border border-line bg-surface-2"
-                transition={{ type: "spring", stiffness: 350, damping: 30 }}
+                transition={{ duration: 0.25, ease: EASE_SMOOTH_OUT }}
               />
             )}
           </Link>

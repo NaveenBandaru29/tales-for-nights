@@ -1,4 +1,3 @@
-import React from 'react';
 import { Tooltip, TooltipProps, styled, tooltipClasses } from '@mui/material';
 import { MenuTransition } from './ScaleTransition';
 

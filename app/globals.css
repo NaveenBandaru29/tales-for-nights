@@ -69,6 +69,16 @@
   --shake-distance: 6px;
   --shake-overshoot: 4px;
   --reveal-dur: 400ms;
+  --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --theme-icon-dur: 600ms;
+  --theme-sweep-dur: 700ms;
+}
+
+/* Radius of the circle that brings in the new theme. Registered, so it can animate. */
+@property --sweep-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
 }
 
 /* Base */
@@ -309,7 +319,7 @@ h3 {
   }
 
   .rise {
-    animation: rise 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: rise 500ms var(--ease-smooth-out) both;
   }
 
   /* A button dips under the finger. Its colour comes in faster than it leaves. */
@@ -330,6 +340,42 @@ h3 {
 
   .t-press--icon:active {
     scale: 0.95;
+  }
+
+  /* Something wide moves less, or its edges would jump. */
+  .t-press--wide:active {
+    scale: 0.985;
+  }
+
+  /* Only the colour changes under the mouse. It comes in faster than it leaves. */
+  .t-colors {
+    transition: color, background-color, border-color;
+    transition-duration: var(--press-hover-out);
+    transition-timing-function: ease;
+  }
+
+  .t-colors:hover,
+  .group:hover .t-colors {
+    transition-duration: var(--press-hover-in);
+  }
+
+  /* A card that rises under the mouse. The .group around it stays where it is, so
+     the lower edge does not slip away from the pointer. */
+  .t-lift {
+    transition:
+      translate var(--press-hover-out) var(--ease-smooth-out),
+      scale var(--duration-quick) var(--ease-smooth-out),
+      border-color var(--press-hover-out) ease;
+  }
+
+  @media (hover: hover) {
+    .group:hover > .t-lift {
+      translate: 0 -3px;
+    }
+  }
+
+  .t-lift:has(> a:active) {
+    scale: 0.985;
   }
 
   /* Two icons in one place, one of them hidden. */
@@ -354,6 +400,95 @@ h3 {
     opacity: 1;
     filter: none;
     transform: none;
+  }
+
+  /* The theme button: a sun whose disc grows and is bitten into a crescent while
+     its rays pull in and small stars come out. The `dark` class drives it, so the
+     right shape is there from the first paint. */
+  .theme-icon {
+    color: var(--brass);
+    overflow: visible;
+  }
+
+  .theme-icon * {
+    transform-origin: 12px 12px;
+  }
+
+  .theme-icon__disc,
+  .theme-icon__bite,
+  .theme-icon__rays,
+  .theme-icon__moon {
+    transition: transform var(--theme-icon-dur) var(--ease-bounce);
+  }
+
+  .theme-icon__bite {
+    transform: translate(13px, -11px);
+  }
+
+  .theme-icon__ray,
+  .theme-icon__star {
+    transition:
+      transform calc(var(--theme-icon-dur) * 0.7) var(--ease-bounce),
+      opacity var(--duration-quick) ease-out;
+    transition-delay: calc(var(--i) * 30ms);
+  }
+
+  /* Rays wait for the disc to shrink back before they come out. */
+  .theme-icon__ray {
+    transition-delay: calc(150ms + var(--i) * 30ms);
+  }
+
+  .theme-icon__star {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+
+  .dark .theme-icon__disc {
+    transform: scale(1.8);
+  }
+
+  .dark .theme-icon__bite {
+    transform: none;
+  }
+
+  .dark .theme-icon__moon {
+    transform: rotate(-12deg);
+  }
+
+  .dark .theme-icon__rays {
+    transform: rotate(-60deg);
+  }
+
+  .dark .theme-icon__ray {
+    transform: scale(0.35);
+    opacity: 0;
+    transition-delay: calc(var(--i) * 20ms);
+  }
+
+  .dark .theme-icon__star {
+    transform: none;
+    opacity: 1;
+    transition-delay: calc(260ms + var(--i) * 90ms);
+  }
+
+  @media (hover: hover) {
+    .theme-toggle:hover .theme-icon__rays {
+      transform: rotate(45deg);
+    }
+
+    .dark .theme-toggle:hover .theme-icon__rays {
+      transform: rotate(-60deg);
+    }
+
+    .dark .theme-toggle:hover .theme-icon__moon {
+      transform: rotate(-24deg);
+    }
+
+    .dark .theme-toggle:hover .theme-icon__star {
+      transform: scale(1.25) rotate(45deg);
+    }
   }
 
   /* "This is wrong": one short shake. */
@@ -399,12 +534,77 @@ h3 {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
     transform: none;
   }
+}
+
+/* The theme button: the new theme spreads from the button in a soft circle with a
+   brass glow on its edge. Everything here needs [data-theme-sweep], which
+   ThemeContext sets for this one change, so other view transitions keep their own
+   look. The glow is the brass behind both pictures, seen where the old one thins. */
+[data-theme-sweep]::view-transition {
+  background: var(--brass);
+  /* The page still scrolls during the sweep. ThemeContext passes the clicks on. */
+  pointer-events: none;
+}
+
+[data-theme-sweep]::view-transition-group(root) {
+  animation: theme-sweep var(--theme-sweep-dur) cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+[data-theme-sweep]::view-transition-old(root),
+[data-theme-sweep]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+[data-theme-sweep]::view-transition-old(root) {
+  mask-image: radial-gradient(
+    circle at var(--sweep-x) var(--sweep-y),
+    rgb(0 0 0 / 0.35) var(--sweep-radius),
+    #000 calc(var(--sweep-radius) + 72px)
+  );
+}
+
+[data-theme-sweep]::view-transition-new(root) {
+  mask-image: radial-gradient(
+    circle at var(--sweep-x) var(--sweep-y),
+    #000 calc(var(--sweep-radius) - 28px),
+    transparent var(--sweep-radius)
+  );
+}
+
+/* The button stays above the sweep, so its icon is seen changing from the start. */
+[data-theme-sweep] .theme-toggle {
+  view-transition-name: theme-toggle;
+}
+
+[data-theme-sweep]::view-transition-old(theme-toggle) {
+  display: none;
+}
+
+[data-theme-sweep]::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+@keyframes theme-sweep {
+  from {
+    --sweep-radius: 0px;
+  }
+  to {
+    --sweep-radius: calc(var(--sweep-reach) + 28px);
+  }
+}
+
+/* Colours change together with the theme, not each at its own speed. */
+[data-theme-switching] *:not(.theme-toggle, .theme-toggle *),
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -418,11 +618,18 @@ h3 {
     animation: none;
   }
 
-  .t-press:active {
+  .t-press:active,
+  .t-lift:has(> a:active) {
     scale: none;
   }
 
-  .t-icon-swap .t-icon {
+  .group:hover > .t-lift {
+    translate: none;
+  }
+
+  .t-icon-swap .t-icon,
+  .theme-toggle,
+  .theme-icon * {
     transition: none;
   }
 }

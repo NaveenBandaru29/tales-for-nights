@@ -3,9 +3,15 @@
 import { forwardRef } from 'react';
 import { Fade, type FadeProps } from '@mui/material';
 
-const OPEN_MS = 250;
-const CLOSE_MS = 150;
+export const OPEN_MS = 250;
+export const CLOSE_MS = 150;
 const EASE = 'var(--ease-smooth-out)';
+
+/** The page behind a pop-up takes clicks again as soon as the pop-up starts to close. */
+const letClicksThrough = (node: HTMLElement, through: boolean) => {
+  const popUp = node.closest<HTMLElement>('.MuiModal-root');
+  if (popUp) popUp.style.pointerEvents = through ? 'none' : '';
+};
 
 const reducesMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,6 +40,7 @@ function scaleFrom(from: number) {
             void node.offsetWidth;
           }
           scaleTo(node, 1, OPEN_MS);
+          letClicksThrough(node, false);
           props.onEnter?.(node, isAppearing);
         }}
         onEntered={(node, isAppearing) => {
@@ -43,6 +50,7 @@ function scaleFrom(from: number) {
         }}
         onExit={(node) => {
           scaleTo(node, from, CLOSE_MS);
+          letClicksThrough(node, true);
           props.onExit?.(node);
         }}
         onExited={(node) => {

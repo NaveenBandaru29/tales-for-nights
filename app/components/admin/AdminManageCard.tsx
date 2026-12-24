@@ -43,7 +43,7 @@ const AdminManageCard = ({ kind, item, showAuthor = false, openDeleteModal }: Ad
 	];
 
 	return (
-		<li className="flex items-start gap-3 border-b border-line px-4 py-4 transition-colors last:border-b-0 hover:bg-surface-2/60 sm:items-center sm:gap-6 sm:px-6">
+		<li className="flex items-start gap-3 border-b border-line px-4 py-4 t-colors last:border-b-0 hover:bg-surface-2/60 sm:items-center sm:gap-6 sm:px-6">
 			<div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
 				<div className="min-w-0 flex-1">
 					{isTale ? (

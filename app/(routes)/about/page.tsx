@@ -25,7 +25,7 @@ const sections = [
   },
   {
     href: '/raw',
-    title: 'Venom',
+    title: 'Raw',
     description: 'Unfiltered emotions, bitter truths, and sharp outbursts.',
   },
 ];
@@ -76,7 +76,7 @@ export default function AboutPage() {
           <Link
             key={section.href}
             href={section.href}
-            className="surface group flex flex-col justify-between gap-6 p-5 transition-colors duration-200 hover:bg-surface-2"
+            className="surface group flex flex-col justify-between gap-6 p-5 t-press t-press--wide hover:bg-surface-2"
           >
             <div>
               <h2 className="font-display text-xl text-ink">{section.title}</h2>

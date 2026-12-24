@@ -83,7 +83,7 @@ function UserRow({ user, isSelf, onAction }: UserRowProps) {
   }
 
   return (
-    <li className="flex items-center justify-between gap-4 border-b border-line px-5 py-5 transition-colors last:border-b-0 hover:bg-surface-2/60 sm:px-6">
+    <li className="flex items-center justify-between gap-4 border-b border-line px-5 py-5 t-colors last:border-b-0 hover:bg-surface-2/60 sm:px-6">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="min-w-0 truncate text-xl text-ink">{label}</h2>

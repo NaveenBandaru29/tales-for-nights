@@ -58,7 +58,7 @@ const nextConfig: NextConfig = {
   // API code that is out of date.
   experimental: { turbopackServerFastRefresh: false },
   // Hosts that may load dev resources (HMR, lazy chunks) while developing.
-  allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.37'],
+  allowedDevOrigins: ['localhost', '127.0.0.1', '192.168.1.42'],
 };
 
 export default nextConfig;

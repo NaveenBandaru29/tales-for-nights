@@ -1,9 +1,10 @@
 'use client';
-import React, { createContext, useContext, useSyncExternalStore, ReactNode } from 'react';
+import { createContext, useContext, useRef, useSyncExternalStore, ReactNode } from 'react';
 
 type ThemeContextType = {
     isDarkMode: boolean;
-    toggleDarkMode: () => void;
+    /** `from` is the button that was pressed: the new theme spreads out from it. */
+    toggleDarkMode: (from?: Element) => void;
 };
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -18,13 +19,89 @@ const onThemeChange = (notify: () => void) => {
     return () => observer.disconnect();
 };
 
+// Tells globals.css where the circle of the new theme starts and how far it must
+// grow to reach the farthest corner.
+const placeSweep = (from?: Element) => {
+    const { style } = document.documentElement;
+    const box = from?.getBoundingClientRect();
+    const x = box ? box.left + box.width / 2 : window.innerWidth / 2;
+    const y = box ? box.top + box.height / 2 : 0;
+    const reach = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+    style.setProperty('--sweep-x', `${x}px`);
+    style.setProperty('--sweep-y', `${y}px`);
+    style.setProperty('--sweep-reach', `${Math.ceil(reach)}px`);
+};
+
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const isDarkMode = useSyncExternalStore(onThemeChange, isDark, () => false);
 
-    const toggleDarkMode = () => {
-        const newIsDarkMode = !isDark();
-        document.documentElement.classList.toggle('dark', newIsDarkMode);
+    // The theme asked for last. A sweep changes the class a moment after the click,
+    // so a quick second click cannot rely on the class.
+    const wantedRef = useRef<boolean | null>(null);
+    const switchRef = useRef(0);
+
+    const toggleDarkMode = (from?: Element) => {
+        const root = document.documentElement;
+        const newIsDarkMode = !(wantedRef.current ?? isDark());
+        const id = ++switchRef.current;
+        const isLatest = () => switchRef.current === id;
+
+        wantedRef.current = newIsDarkMode;
         localStorage.setItem('theme', newIsDarkMode ? 'dark' : 'light');
+
+        const apply = () => {
+            root.classList.toggle('dark', newIsDarkMode);
+        };
+        // While this is set, no colour fades on its own (globals.css).
+        const allowFades = () => {
+            if (isLatest()) root.toggleAttribute('data-theme-switching', false);
+        };
+        // While the sweep runs, the browser sends every click to <html>. Give each
+        // one back to what is under the pointer.
+        const catchLostClick = (event: MouseEvent) => {
+            if (!isLatest() || event.target !== root) return;
+            const { clientX: x, clientY: y } = event;
+            const box = from?.getBoundingClientRect();
+            if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+                toggleDarkMode(from);
+                return;
+            }
+            // Anything else ends the sweep first, because the page has no targets until then.
+            const passOn = () => {
+                const target = document.elementFromPoint(x, y);
+                if (!target || target === root) return;
+                target.closest<HTMLElement>('input, textarea, [contenteditable="true"]')?.focus();
+                target.dispatchEvent(new MouseEvent('click', event));
+            };
+            sweep.finished.then(passOn, passOn);
+            sweep.skipTransition();
+        };
+        const finish = () => {
+            window.removeEventListener('click', catchLostClick);
+            if (!isLatest()) return;
+            wantedRef.current = null;
+            root.toggleAttribute('data-theme-sweep', false);
+            allowFades();
+        };
+
+        root.toggleAttribute('data-theme-switching', true);
+
+        // Without support, or with reduced motion, the theme changes at once.
+        const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (isCalm || !document.startViewTransition) {
+            apply();
+            // Two frames: MUI gets its new colours in a render after this one.
+            requestAnimationFrame(() => requestAnimationFrame(finish));
+            return;
+        }
+
+        window.addEventListener('click', catchLostClick);
+        placeSweep(from);
+        root.toggleAttribute('data-theme-sweep', true);
+        const sweep = document.startViewTransition(apply);
+        // `ready` rejects when a second click, or a hidden tab, skips the sweep.
+        sweep.ready.then(allowFades, () => {});
+        sweep.finished.then(finish, finish);
     };
 
     const value = {

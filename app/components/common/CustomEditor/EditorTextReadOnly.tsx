@@ -1,6 +1,5 @@
 import { ThemeProvider, type Theme } from '@mui/material'
 import { RichTextReadOnly } from 'mui-tiptap'
-import React from 'react'
 import { useHydrated } from '@/app/hooks/useHydrated'
 import { textParagraphs } from '@/app/utils/plainText'
 import useExtensions from './useExtensions'

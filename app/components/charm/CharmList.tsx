@@ -11,7 +11,7 @@ import { useGetCharmsQuery } from '@/app/hooks/queries/useCharmQuery';
 
 export default function CharmList() {
   const address = useListAddress();
-  const list = useGetCharmsQuery(address.params);
+  const list = useGetCharmsQuery(address.params, { keepPrevious: true });
   const { mutateAsync: createCharm } = useCreateCharmMutation();
   const { mutateAsync: updateCharm } = useUpdateCharmMutation();
   const { mutateAsync: deleteCharm } = useDeleteCharmMutation();

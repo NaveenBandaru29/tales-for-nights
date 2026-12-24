@@ -71,10 +71,14 @@ const Paginator = ({ count, page, onChange, label, pageHref }: PaginatorProps) =
             borderRadius: '8px',
             // Large enough for a finger, and seven of them still fit a phone.
             ...(isPhone && { minWidth: 40, height: 40, margin: '0 1px' }),
-            transition: 'color 0.2s ease, background-color 0.2s ease',
-            '&:hover': {
-              backgroundColor: 'var(--surface-2)',
-              color: 'var(--ink)',
+            transition: 'color var(--press-hover-out) ease, background-color var(--press-hover-out) ease',
+            // A finger leaves no hover behind on the arrow it touched.
+            '@media (hover: hover)': {
+              '&:hover': {
+                backgroundColor: 'var(--surface-2)',
+                color: 'var(--ink)',
+                transitionDuration: 'var(--press-hover-in)',
+              },
             },
           },
           '& .Mui-focusVisible': {

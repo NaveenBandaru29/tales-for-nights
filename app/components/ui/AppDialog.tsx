@@ -65,8 +65,6 @@ export default function AppDialog({
           sx: { border: '1px solid var(--line)' },
         },
       }}
-      // No second click on a button while the dialog closes.
-      sx={open ? undefined : { pointerEvents: 'none' }}
       fullWidth
       maxWidth={maxWidth}
       fullScreen={fullScreen}

@@ -1,26 +1,40 @@
-import Link from 'next/link';
 import LinkButton from '@/app/components/ui/LinkButton';
 import { Metadata } from 'next';
 import JsonLd from '@/app/components/seo/JsonLd';
+import ChapterProgressRail from '@/app/components/landing/ChapterProgressRail';
+import SmoothScrollProvider from '@/app/components/landing/SmoothScrollProvider';
+import StardustScrollPath from '@/app/components/landing/StardustScrollPath';
+import StorySection from '@/app/components/landing/StorySection';
+import StoryVisual from '@/app/components/landing/StoryVisual';
+import '@/app/components/landing/landing.css';
 import { pageMetadata, publisher, SITE_NAME, SITE_TITLE, SITE_URL } from '@/app/lib/seo';
 
 const sections = [
   {
+    id: 'tales',
     href: '/tales',
     title: 'Tales',
     description: 'Long stories of love, loss, and the pain that never really fades.',
+    visualAlt: 'An open storybook with a small castle, a sailing ship and a ribbon of stardust',
+    visualSide: 'left',
   },
   {
+    id: 'charm',
     href: '/charm',
     title: 'Charm',
     description: 'Short lines to say out loud, written to win a heart.',
+    visualAlt: 'A rose inside a heart of stars, with hanging lanterns around it',
+    visualSide: 'right',
   },
   {
+    id: 'raw',
     href: '/raw',
-    title: 'Venom',
-    description: 'Unfiltered emotions, bitter truths, and sharp outbursts.',
+    title: 'Raw',
+    description: 'Raw confessions written in the quiet hours after midnight.',
+    visualAlt: 'A feather quill writing stardust over clouds where small stars sleep',
+    visualSide: 'left',
   },
-];
+] as const;
 
 export const metadata: Metadata = {
   ...pageMetadata({
@@ -44,59 +58,64 @@ const website = {
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col">
+    <SmoothScrollProvider>
       <JsonLd graph={[website, publisher]} />
-      <section className="flex min-h-[58vh] flex-col justify-center py-6 sm:py-12">
-        <p className="rise eyebrow">Tales for nights</p>
-        <h1
-          className="rise mt-5 max-w-3xl font-display text-5xl leading-[1.02] text-ink sm:text-7xl"
-          style={{ animationDelay: '60ms' }}
-        >
-          Stories for the hours after midnight.
-        </h1>
-        <p
-          className="rise mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
-          style={{ animationDelay: '120ms' }}
-        >
-          A quiet shelf of long tales, raw confessions, and small charms.
-          Nothing loud. Read slowly.
-        </p>
-        <div
-          className="rise mt-9 flex flex-wrap items-center gap-3"
-          style={{ animationDelay: '180ms' }}
-        >
-          <LinkButton href="/tales" variant="primary">
-            Start reading
-          </LinkButton>
-          <LinkButton href="/charm" variant="secondary">
-            Read a charm
-          </LinkButton>
-        </div>
-      </section>
+      <div className="landing">
+        <StardustScrollPath />
 
-      <section className="grid gap-4 border-t border-line pt-8 sm:grid-cols-3 sm:pt-10">
-        {sections.map((section) => (
-          <Link
-            key={section.href}
-            href={section.href}
-            className="surface group flex flex-col justify-between gap-8 p-6 transition-colors duration-200 hover:bg-surface-2"
+        <div className="relative z-10 flex flex-col">
+          <section
+            id="hero"
+            tabIndex={-1}
+            className="grid items-center gap-10 pb-16 pt-6 outline-none! sm:pt-10 md:min-h-[36rem] md:grid-cols-[1fr_1.12fr] md:gap-6 md:pb-28"
           >
             <div>
-              <h2 className="font-display text-2xl text-ink">{section.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">
-                {section.description}
+              <p className="rise eyebrow">Tales for nights</p>
+              <h1
+                className="rise mt-5 font-display text-5xl leading-[1.04] text-ink sm:text-6xl md:text-5xl lg:text-[4.1rem] xl:text-[4.6rem]"
+                style={{ animationDelay: '60ms' }}
+              >
+                Stories for the hours after midnight.
+              </h1>
+              <p
+                className="rise mt-6 max-w-md text-base leading-relaxed text-muted sm:text-lg"
+                style={{ animationDelay: '120ms' }}
+              >
+                A quiet shelf of long tales, raw confessions, and small charms.
+                Nothing loud. Read slowly.
               </p>
+              <div
+                className="rise mt-9 flex flex-wrap items-center gap-3"
+                style={{ animationDelay: '180ms' }}
+              >
+                <LinkButton href="/tales" variant="primary" className="landing-cta">
+                  Start reading
+                </LinkButton>
+                <LinkButton href="/charm" variant="secondary" className="landing-cta">
+                  Read a charm
+                </LinkButton>
+              </div>
             </div>
-            <span className="text-xs uppercase tracking-[0.16em] text-brass">
-              Open
-            </span>
-          </Link>
-        ))}
-      </section>
 
-      <p className="mt-16 font-display text-xl italic text-muted sm:mt-20">
-        I walk, I weep, I write.
-      </p>
-    </div>
+            <div className="hero-visual">
+              <StoryVisual
+                name="hero"
+                alt="A crescent moon in round glasses reads an open book to a crowd of little stars"
+                isFirst
+              />
+            </div>
+          </section>
+
+          {sections.map((section) => (
+            <StorySection key={section.id} {...section} />
+          ))}
+
+          <p className="border-t border-line pt-14 font-display text-2xl italic text-muted">
+            I walk, I weep, I write.
+          </p>
+        </div>
+      </div>
+      <ChapterProgressRail />
+    </SmoothScrollProvider>
   );
 }

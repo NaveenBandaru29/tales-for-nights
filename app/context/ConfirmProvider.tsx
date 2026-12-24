@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CircleCheck } from 'lucide-react';
+import { EASE_SMOOTH_OUT } from '@/app/utils/motion';
 import ConfirmDialog, { type ConfirmActionType } from '@/app/components/ui/ConfirmDialog';
 
 export interface ConfirmOptions {
@@ -125,8 +126,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               aria-live="polite"
               initial={{ opacity: 0, y: 16, scale: 0.97, filter: 'blur(2px)' }}
               animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: 16, scale: 0.97, filter: 'blur(2px)', transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              exit={{ opacity: 0, y: 16, scale: 0.97, filter: 'blur(2px)', transition: { duration: 0.25, ease: EASE_SMOOTH_OUT } }}
+              transition={{ duration: 0.35, ease: EASE_SMOOTH_OUT }}
               className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink shadow-lg shadow-black/10"
             >
               <CircleCheck size={18} className="text-success" />

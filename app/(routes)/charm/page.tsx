@@ -5,7 +5,6 @@ import JsonLd from '@/app/components/seo/JsonLd'
 import { breadcrumbs, listMetadata } from '@/app/lib/seo'
 import { pageListQuery, type PageAddress } from '@/app/utils/listQuery'
 import { Metadata } from 'next'
-import React from 'react'
 
 interface PiecesPageProps {
   searchParams: PageAddress;
@@ -26,15 +25,6 @@ export async function generateMetadata({ searchParams }: PiecesPageProps): Promi
 const CharmPage = ({ searchParams }: PiecesPageProps) => {
   return (
     <div className="relative w-full">
-      {/* <div className='flex gap-4 justify-between items-center mb-2 md:mb-4'>
-        <div className='flex flex-col'>
-          <h1 className="text-3xl font-extrabold tracking-tight dark:text-gray-100">Charm</h1>
-          <p className='text-sm font-mono text-gray-500 dark:text-gray-400 mt-1'>
-            Playful words and sweet nothings — little lines to win her heart.
-          </p>
-        </div>
-        <AudioPlayer source={"/theme.mp3"} />
-      </div> */}
       <JsonLd graph={[breadcrumbs({ name: 'Charm', path: '/charm' })]} />
       <HeaderTitle
         title='Charm'

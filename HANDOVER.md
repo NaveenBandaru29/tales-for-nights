@@ -26,13 +26,56 @@ The next task is accounts, content ownership and a common dashboard. A plan was 
 
 ## Work in progress
 
-### Transitions (23-Dec-2026, not committed)
+### Scroll-driven landing page (24-Dec-2026, not committed)
+
+The spec and two mockups came from the user. New package: `lenis`. Framer Motion does the rest, so GSAP was not added.
+
+- Everything is in `app/components/landing/`: `SmoothScrollProvider` (Lenis in the frame loop of Framer Motion, home page only), `StorySection`, `StoryVisual`, `StardustScrollPath` (shape in `stardustGeometry.ts`), `ChapterProgressRail`, `landing.css`. `app/page.tsx` puts them together.
+- **Artwork:** paths, sizes and lights are in `storyAssets.ts`, files in `public/landing/`. The files are stand-ins: cut from the user's mockups, enlarged twice, background removed, split into layers. The set in use is `public/landing/v2/` (24-Dec-2026): star faces, ship, small figures and houses redrawn, pen hatching and uneven lines added, because the user found the first set AI-looking. The first set was removed on 24-Dec-2026; `ART_FOLDER` in `storyAssets.ts` names the folder in use. Images and .webm/.mp4 work; `.glb` does not, it would need three.js.
+- "Venom" is now "Raw" in the navbar, the phone section tags, the landing page and the footer (user decision, 24-Dec-2026). On the same day the About page card and the browser title of `/raw` changed to Raw as well. The hidden breadcrumb name and the keyword of `/raw` followed later that day.
+- Navbar: only Tales, Charm, Raw, About. Login, Sign up and "Send your words" are behind one person icon next to the theme button; for a signed-in user the account menu also holds Dashboard and Users. The footer keeps its earlier link columns (Read, Site with "Send your words" for guests, Account by role): the user asked for them back on 24-Dec-2026.
+- The theme button (24-Dec-2026): one SVG in `ThemeToggle.tsx` turns from sun to moon, driven by the `dark` class (`.theme-icon` in `globals.css`). The new theme spreads from the button in a soft circle with a brass edge (700 ms, `document.startViewTransition`, only under `[data-theme-sweep]`, which `ThemeContext` sets). Reduced motion: at once. No View Transitions: only the icon moves. Checked in Chrome only.
+- The dots of the trail have no fade on purpose: fading each one cost about 3 ms on every scroll frame.
+- Checked in the running `next dev` with Chrome: 375, 768, 1280 and 1512 px, both themes, reduced motion, rail, menus as guest, member and admin (made-up sign-in), layout shift 0. tsc 0, eslint clean on the changed files. Not checked: production build, 60 fps on a real screen, a real phone, Safari, Firefox.
+
+#### Check of the 24-Dec work (24-Dec-2026, not committed)
+
+Fixed:
+- Clicks made while the new theme spreads (0.7 s) were lost everywhere except on the theme button. `ThemeContext.tsx` now ends the sweep and passes the click on.
+- `ChapterProgressRail.tsx` marked the next chapter on tall windows. It now measures at most 300 px from the top, and marks the last chapter at the end of the page.
+- The rail dots have a larger target between 768 and 1279 px (`landing.css`).
+
+Checked on a copy with made-up data: production build, tsc, 87 flow checks, landing page from 320 to 1920 px, both themes, reduced motion, axe on `/` and `/about`, all 17 pages in `next dev`. The only lint error was the known one in `Meteors.tsx`, a file that is now removed. Not checked: a real phone, Safari, Firefox.
+
+### Lists while they reload, and a clean-up (24-Dec-2026, not committed)
+
+Both asked for by the user.
+
+- Tales, Raw and Charm keep the old list, dimmed to 60 %, while another page or search loads, as Users and the dashboard already did (`keepPrevious` of the list queries). After an edit, a pin or a delete the list stays at full strength and only the changed piece changes. The grey boxes show only when there is nothing to keep: a first load, the step after an empty result, "Try again" without a list.
+- Removed, because nothing used them: `Meteors.tsx`, `TaleEditor.tsx`, `NavChip.tsx`, four icons in `public/Icons/` (HashTag, Next, Pin, Previous), the five starter pictures in `public/` (file, globe, next, vercel, window), `.eslintrc.json` (ESLint reads `eslint.config.mjs`), the package `@types/react-select` (react-select has its own types), the first landing artwork, the dated copies in `graphify-out/`, code that was commented out, unused `React` imports.
+- Packages that no file imports but that must stay, because mui-tiptap, MUI or Tiptap needs them: `@emotion/styled`, `@mui/icons-material`, `date-fns`, `@tiptap/react`, `@tiptap/extension-heading`, `-image`, `-table`. `tailwind.config.js` is in use too (`@config` in `globals.css`).
+- Checked on a copy with made-up data: production build, tsc 0, eslint 0, the lists with slow and failing answers at 1280 and 375 px, all flows, the landing page, 46 page views without a missing file. `next dev`: 6 guest pages open. A dev server that was running during the removal gave 500 on every page and needs a restart. Not checked: a real phone, Safari, Firefox.
+
+### Animations in the whole app (24-Dec-2026, not committed)
+
+Every animation now follows the rules of the Transitions section below. No package was added.
+
+- `app/utils/motion.ts` holds the shared values for framer-motion: `EASE_SMOOTH_OUT`, `PANEL_OPEN` (0.4 s), `PANEL_CLOSE` (0.25 s) and `contentEnter`, the entrance of page content (12 px, 0.4 s, short delay by place). Use them for new motion.
+- New classes in `globals.css`: `t-colors` (hover colours), `t-press--wide` (press of a wide row), `t-lift` (a card that rises under the mouse). Put `t-lift` inside a `group` element: the outer element stays still, so the card does not shake when the mouse is on its lower edge.
+- Side panels (phone menu, review panel) open in 400 ms and close in 250 ms. `ScaleTransition.tsx` lets clicks through to the page as soon as a dialog or menu starts to close.
+- The review panel keeps its text while it closes. Raw and Charm pieces no longer wait for the scroll to appear.
+- The phone menu is rendered in `document.body` (`Navbar.tsx`). Inside the header, whose blur is on when the page is scrolled, the dark layer was only as tall as the header.
+- The Close button of the phone menu has no tooltip on purpose: the tooltip opened outside the screen while the menu slid in, and made the page wider (375 px became up to 770 px).
+- Left as they are: landing page entrances, theme sweep, toasts, spinner, skeleton.
+- Checked on a copy with made-up data: tsc, production build, all flow checks, every animation measured and interrupted at 375 and 1280 px, light and dark, reduced motion, axe on five changed pages, landing page, 7 pages in `next dev`. The test browser crashed twice on the landing page and could not be made to crash again; the cause is not known. Not checked: a real phone, Safari, Firefox.
+
+### Transitions (23-Dec-2026, committed in ca8b929)
 
 Built with the `transitions-dev` skill. No package was added.
 
 - Tokens and the `t-*` classes are in `app/globals.css`: `t-press` (buttons), `t-icon-swap`, `t-shake` (form errors), `t-reveal` (a list that replaces its skeleton). Things open in 250 ms and close in 150 ms.
 - `app/components/ui/ScaleTransition.tsx` replaces `SlideUpTransition.tsx`. `DialogTransition` is used by `AppDialog`; `MenuTransition` by `ActionMenu`, the account menu, the phone editor options and `CustomTooltip`. Use these for a new pop-up.
-- `app/components/ui/IconSwap.tsx` fades two icons in one place: theme button, password eye, theme music.
+- `app/components/ui/IconSwap.tsx` fades two icons in one place: password eye, theme music.
 - "Reduce motion" is followed through `motion.reducedMotion` of each MUI theme and `MotionConfig` in `MuiThemeBridge.tsx`. A new `createTheme` needs the same option.
 - Hover colours of the buttons apply only where the device can hover.
 - Checked on a copy with made-up data: 87 flow checks pass, each transition measured at 375 and 1280 px, light and dark, and with reduced motion; every page opened in `next dev` without a message. Not checked: a real phone, Safari, Firefox.
@@ -419,7 +462,7 @@ Scope: every public page, the admin pages, all API routes, config, assets and th
 
 - [x] Done 23-Dec-2026 for `/tales`, `/tales/[id]`, `/raw` and `/charm`. Was: no page renders its content on the server. Lists and the tale page are client components behind `dynamic()`, so the first paint is a skeleton and the words arrive after two round trips. Fetch the first page of tales in a server component and hydrate TanStack Query with it. Acceptance: the tale list HTML from `curl http://localhost:3000/tales` contains the card titles; compare Speed Insights LCP before and after.
 - [x] Done 23-Dec-2026 with the faster pages. Was: `/tales/[id]` `generateMetadata` makes a second API call to an absolute URL built from `NEXT_PUBLIC_SITE_URL`, so a local dev server asks the production API, and each view costs two API calls. `revalidate: 3600` also keeps an edited title for an hour. Acceptance: metadata comes from the same source as the page, and a hidden piece returns no metadata.
-- [ ] Lists redraw the whole skeleton on every `isFetching` (page change, window focus), which reads as a full reload. Use `placeholderData: keepPreviousData` and a small inline spinner. `RawList` treats `isLoading || isFetching || isRefetching` as one state; standardise on the first load only.
+- [x] Done 24-Dec-2026, see "Lists while they reload, and a clean-up". Was: lists redraw the whole skeleton on every `isFetching` (page change, window focus), which reads as a full reload. Use `placeholderData: keepPreviousData` and a small inline spinner. `RawList` treats `isLoading || isFetching || isRefetching` as one state; standardise on the first load only.
 - [x] Done 23-Dec-2026 (1.9 MB). Was: `public/theme.mp3` is 3.9 MB. Re-encode to about 1 MB (mono, 96 kbps) and keep the lazy load.
 - [ ] `HeaderTitle` defaults `showAudioPlayer` to true, so a new section page gets the player without asking. Pass the flag on every page.
 

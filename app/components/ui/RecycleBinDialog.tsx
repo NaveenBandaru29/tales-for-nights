@@ -64,7 +64,6 @@ export default function RecycleBinDialog<T>({
                   {!locked && (
                     <CustomTooltip title={restoreLabel} placement="top">
                       <IconButton
-                        //< variant="secondary"
                         size="sm"
                         onClick={() => onRestore(item)}
                         disabled={isRestoring}

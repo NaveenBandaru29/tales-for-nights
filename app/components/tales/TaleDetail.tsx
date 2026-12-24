@@ -12,6 +12,7 @@ import { useHydrated } from "@/app/hooks/useHydrated";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { motion } from "framer-motion";
+import { contentEnter } from "@/app/utils/motion";
 import IconButton from '@/app/components/ui/IconButton';
 import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
@@ -98,9 +99,9 @@ export default function TaleDetail({ id }: TaleDetailProps) {
 
       <motion.article
         // Text sent with the page shows at once; the fade is for later visits.
-        initial={hydrated && { opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        variants={contentEnter}
+        initial={hydrated && "hidden"}
+        animate="shown"
         className={`surface overflow-hidden ${!isManager && "select-none"}`}
       >
         <div className="px-5 py-8 sm:px-10 sm:py-12">
@@ -108,7 +109,7 @@ export default function TaleDetail({ id }: TaleDetailProps) {
           {/* Back link */}
           <Link
             href="/tales"
-            className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-muted transition-colors hover:text-ink"
+            className="group inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.16em] text-muted t-colors hover:text-ink"
           >
             <ArrowLeft size={16} className="transition-transform duration-200 group-hover:-translate-x-0.5" />
             All tales
@@ -157,12 +158,12 @@ export default function TaleDetail({ id }: TaleDetailProps) {
             {prevTale?._id ? (
               <Link
                 href={`/tales/${prevTale._id}`}
-                className="group flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 text-left transition-colors hover:bg-surface-2"
+                className="group flex w-full items-center gap-3 rounded-xl border border-line bg-surface p-4 text-left t-press t-press--wide hover:bg-surface-2"
               >
-                <ChevronLeft size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
+                <ChevronLeft size={18} className="shrink-0 text-muted t-colors group-hover:text-brass" />
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[10px] uppercase tracking-[0.16em] text-muted">Previous</span>
-                  <span className="mt-1 truncate text-sm text-ink transition-colors group-hover:text-brass">
+                  <span className="mt-1 truncate text-sm text-ink t-colors group-hover:text-brass">
                     {prevTale.title || "Previous Tale"}
                   </span>
                 </span>
@@ -172,15 +173,15 @@ export default function TaleDetail({ id }: TaleDetailProps) {
             {nextTale?._id ? (
               <Link
                 href={`/tales/${nextTale._id}`}
-                className="group flex w-full items-center justify-end gap-3 rounded-xl border border-line bg-surface p-4 text-right transition-colors hover:bg-surface-2"
+                className="group flex w-full items-center justify-end gap-3 rounded-xl border border-line bg-surface p-4 text-right t-press t-press--wide hover:bg-surface-2"
               >
                 <span className="flex min-w-0 flex-col">
                   <span className="text-[10px] uppercase tracking-[0.16em] text-muted">Next</span>
-                  <span className="mt-1 truncate text-sm text-ink transition-colors group-hover:text-brass">
+                  <span className="mt-1 truncate text-sm text-ink t-colors group-hover:text-brass">
                     {nextTale.title || "Next Tale"}
                   </span>
                 </span>
-                <ChevronRight size={18} className="shrink-0 text-muted transition-colors group-hover:text-brass" />
+                <ChevronRight size={18} className="shrink-0 text-muted t-colors group-hover:text-brass" />
               </Link>
             ) : <div />}
           </div>

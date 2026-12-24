@@ -14,7 +14,7 @@ interface FooterLink {
 const readLinks: FooterLink[] = [
   { label: 'Tales', href: '/tales' },
   { label: 'Charm', href: '/charm' },
-  { label: 'Venom', href: '/raw' },
+  { label: 'Raw', href: '/raw' },
 ];
 
 const siteLinks: FooterLink[] = [
@@ -64,7 +64,7 @@ function FooterColumn({ title, links, currentPath, className }: FooterColumnProp
               <Link
                 href={href}
                 aria-current={isCurrent ? 'page' : undefined}
-                className={`inline-block py-2 text-sm transition-colors duration-200 md:py-1.5 ${isCurrent ? 'text-brass' : 'text-muted hover:text-ink'
+                className={`inline-block py-2 text-sm t-colors md:py-1.5 ${isCurrent ? 'text-brass' : 'text-muted hover:text-ink'
                   }`}
               >
                 {label}

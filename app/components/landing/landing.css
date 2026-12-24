@@ -1,0 +1,401 @@
+/* The landing page. Colours come from the tokens in globals.css. */
+
+.landing {
+  --stardust: #b8863f;
+  --glow-core: rgb(214 160 84 / 0.3);
+  position: relative;
+}
+
+.dark .landing {
+  --stardust: #d9a45f;
+  --glow-core: rgb(232 178 104 / 0.2);
+}
+
+/* Stardust trail */
+
+.stardust {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.stardust svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+.stardust-thread {
+  stroke: var(--stardust);
+  stroke-opacity: 0.22;
+  will-change: transform;
+}
+
+.stardust-glow {
+  fill: url("#stardust-light");
+}
+
+.stardust-dots {
+  stroke: var(--stardust);
+  stroke-linecap: round;
+}
+
+.stardust-star {
+  fill: var(--stardust);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.stardust-mark:not(.is-lit) {
+  opacity: 0;
+}
+
+.stardust-star:not(.is-lit) {
+  transform: scale(0.2);
+}
+
+/* The dots appear at once under the spark. Fading each of them as well would
+   repaint the trail on every frame of a scroll. */
+.stardust-glow {
+  transition: opacity 450ms ease-out;
+}
+
+.stardust-star {
+  transition:
+    opacity 450ms ease-out,
+    transform 450ms var(--ease-smooth-out);
+}
+
+.stardust-tip {
+  position: absolute;
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  background: radial-gradient(circle, var(--stardust) 0 8%, var(--glow-core) 22%, transparent 68%);
+}
+
+/* On phones the trail runs behind the pictures, so it stays in the back. */
+@media (max-width: 767px) {
+  .stardust {
+    opacity: 0.6;
+  }
+}
+
+/* Pictures */
+
+.story-visual {
+  position: relative;
+  width: 100%;
+}
+
+.story-stage,
+.story-layer {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.story-layer {
+  pointer-events: none;
+}
+
+.story-art {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.story-art[data-theme="dark"],
+.dark .story-art[data-theme="light"] {
+  display: none;
+}
+
+.dark .story-art[data-theme="dark"] {
+  display: block;
+}
+
+.story-glow {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, var(--glow-core), transparent 68%);
+  pointer-events: none;
+  animation: story-breathe 5s ease-in-out infinite;
+}
+
+.story-float {
+  animation: story-float 6s ease-in-out infinite;
+}
+
+[data-story="tales"] .story-float {
+  animation-duration: 6.6s;
+}
+
+[data-story="charm"] .story-float {
+  animation-duration: 7s;
+}
+
+[data-story="raw"] .story-float {
+  animation-duration: 5.6s;
+}
+
+.story-layer[data-drift] {
+  animation: story-drift 4.6s ease-in-out infinite;
+}
+
+.story-layer[data-drift="b"] {
+  animation-delay: -2.3s;
+}
+
+@keyframes story-float {
+  0%,
+  100% {
+    transform: translateY(4px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes story-drift {
+  0%,
+  100% {
+    transform: translateY(1.5px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes story-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.hero-visual {
+  animation: hero-visual 1s var(--ease-smooth-out) 120ms both;
+}
+
+@keyframes hero-visual {
+  from {
+    opacity: 0;
+    transform: translate(24px, 36px) scale(0.95);
+  }
+}
+
+/* Cards and buttons: a small lift. The shadow only fades, it is never redrawn. */
+
+.story-card {
+  position: relative;
+  display: block;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background-color: var(--surface);
+  transition:
+    transform 400ms var(--ease-smooth-out),
+    border-color 300ms ease,
+    background-color 300ms ease;
+}
+
+.dark .story-card {
+  background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+}
+
+.story-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 22px 44px -22px color-mix(in srgb, var(--brass) 55%, transparent);
+  opacity: 0;
+  transition: opacity 400ms ease;
+}
+
+.story-card-arrow {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition:
+    opacity 250ms ease,
+    transform 400ms var(--ease-smooth-out);
+}
+
+.story-card:focus-visible .story-card-arrow {
+  opacity: 1;
+  transform: none;
+}
+
+.landing .landing-cta {
+  position: relative;
+  transition-property: scale, translate, background-color, border-color, color, opacity;
+}
+
+@media (hover: hover) {
+  .story-card:hover {
+    transform: translateY(-4px);
+    border-color: color-mix(in srgb, var(--brass) 60%, var(--line));
+  }
+
+  .story-card:hover::after,
+  .story-card:hover .story-card-arrow {
+    opacity: 1;
+  }
+
+  .story-card:hover .story-card-arrow {
+    transform: none;
+  }
+
+  .landing .landing-cta:hover {
+    translate: 0 -2px;
+    border-color: color-mix(in srgb, var(--brass) 70%, var(--ink));
+  }
+
+  /* Fills the gap that the lift leaves below. Without it the lower edge slips away
+     from the mouse, and the card falls and rises again and again. */
+  .story-card:hover::before,
+  .landing .landing-cta:hover::before {
+    content: "";
+    position: absolute;
+    inset: 100% 0 -5px;
+  }
+}
+
+@media (min-width: 768px) {
+  .story-card {
+    padding: 2rem 2.25rem;
+  }
+}
+
+/* Chapter rail. Between 768 and 1279 px only the dots fit beside the page, and
+   the name shows next to the dot under the pointer or the keyboard focus. */
+
+.chapter-rail {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .chapter-rail {
+    position: fixed;
+    right: 2px;
+    top: 50%;
+    z-index: 30;
+    display: block;
+    translate: 0 -50%;
+  }
+}
+
+.chapter-rail li {
+  position: relative;
+}
+
+.chapter-rail li + li::before {
+  content: "";
+  position: absolute;
+  right: 9.5px;
+  bottom: calc(50% + 9px);
+  width: 1px;
+  height: 38px;
+  background-color: color-mix(in srgb, var(--brass) 35%, var(--line));
+}
+
+.chapter-rail a {
+  display: flex;
+  height: 56px;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-inline: 5px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  transition: color 300ms ease;
+}
+
+.chapter-rail a:hover,
+.chapter-rail a[aria-current] {
+  color: var(--brass);
+}
+
+.chapter-rail-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--brass) 32%, var(--paper));
+  transform: scale(0.8);
+  transition:
+    transform 400ms var(--ease-smooth-out),
+    background-color 300ms ease;
+}
+
+.chapter-rail a[aria-current] .chapter-rail-dot {
+  background-color: var(--brass);
+  transform: scale(1.1);
+}
+
+@media (max-width: 1279px) {
+  .chapter-rail-label {
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background-color: var(--surface);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+  }
+
+  .chapter-rail a {
+    pointer-events: none;
+  }
+
+  .chapter-rail-dot {
+    position: relative;
+    pointer-events: auto;
+  }
+
+  /* Room for a finger around the small dot. */
+  .chapter-rail-dot::before {
+    content: "";
+    position: absolute;
+    inset: -22px -10px;
+  }
+
+  .chapter-rail a:hover .chapter-rail-label,
+  .chapter-rail a:focus-visible .chapter-rail-label {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-float,
+  .story-layer[data-drift],
+  .hero-visual {
+    animation: none;
+  }
+
+  .story-glow {
+    animation: none;
+    opacity: 0.7;
+  }
+
+  .stardust-mark,
+  .story-card,
+  .story-card-arrow,
+  .chapter-rail-dot {
+    transition: none;
+  }
+
+  .story-card:hover {
+    transform: none;
+  }
+
+  .landing .landing-cta:hover {
+    translate: none;
+  }
+}

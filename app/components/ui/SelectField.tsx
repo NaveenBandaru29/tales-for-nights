@@ -1,4 +1,3 @@
-import React from 'react';
 import CreatableSelect from "react-select/creatable";
 import type { MultiValue, StylesConfig } from 'react-select';
 

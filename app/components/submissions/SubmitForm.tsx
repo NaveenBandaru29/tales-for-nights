@@ -212,7 +212,7 @@ export default function SubmitForm() {
                 setErrors({});
               }}
               aria-pressed={selected}
-              className={`rounded-[var(--radius-card)] border p-4 text-left transition-colors duration-150 ${
+              className={`rounded-[var(--radius-card)] border p-4 text-left t-press t-press--wide ${
                 selected
                   ? 'border-brass bg-brass-soft'
                   : 'border-line bg-surface hover:border-ink/25'
@@ -323,7 +323,7 @@ export default function SubmitForm() {
                   type="button"
                   onClick={() => toggleTag(tag)}
                   aria-pressed={selected}
-                  className={`min-h-11 rounded-full border px-3.5 py-1.5 text-xs transition-colors sm:min-h-0 sm:px-3 duration-150 ${
+                  className={`min-h-11 rounded-full border px-3.5 py-1.5 text-xs t-press sm:min-h-0 sm:px-3 ${
                     selected
                       ? 'border-brass bg-brass-soft text-brass'
                       : 'border-line bg-surface-2 text-muted hover:text-ink'

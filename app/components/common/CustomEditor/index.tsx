@@ -205,7 +205,6 @@ const CustomEditor = ({
 
                 <TabPanel value={tabIndex} index={1}>
                     <EditorTextReadOnly content={content} />
-                    {/* <EditorTextReadOnly content={content} /> Read-only rendered HTML */}
                 </TabPanel>
             </Box>
         </ThemeProvider>

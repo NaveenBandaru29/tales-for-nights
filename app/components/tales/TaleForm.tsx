@@ -150,7 +150,6 @@ export default function TaleForm({ id, isEdit = false }: TaleFormProps) {
       return;
     }
     const taleData = { ...formData, tags: selectedTags.map(tag => tag.label) }
-    // console.log(taleData)
     try {
       if (isEdit && id) {
         await updateTale({ id, taleData });

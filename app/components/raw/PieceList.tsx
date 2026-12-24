@@ -26,7 +26,13 @@ const words = {
 interface PieceListProps {
   identifier: 'RAW' | 'CHARM';
   /** The query for the page in `address`. */
-  list: { data?: PaginatedResponse; isFetching: boolean; error: unknown; refetch: () => unknown };
+  list: {
+    data?: PaginatedResponse;
+    isFetching: boolean;
+    isPlaceholderData: boolean;
+    error: unknown;
+    refetch: () => unknown;
+  };
   address: ReturnType<typeof useListAddress>;
   onCreate: (data: RawFormData) => Promise<unknown>;
   onUpdate: (id: string, data: RawFormData) => Promise<unknown>;
@@ -53,6 +59,8 @@ export default function PieceList({
   const pieces = list.data?.data ?? [];
   const totalPages = list.data?.pagination?.pages || 1;
   const { params, show, stepBackTo, pageHref } = address;
+  // The old pieces stay while new ones load. Grey boxes are only for when there is nothing to keep.
+  const isWaiting = list.isFetching && (!list.data || Boolean(list.error) || (list.isPlaceholderData && pieces.length === 0));
 
   // An old address, or deleting the last piece of the last page, can point past the end.
   const isPastEnd = Boolean(list.data) && !list.isFetching && params.page > totalPages;
@@ -124,7 +132,7 @@ export default function PieceList({
         </>
       )}
 
-      {list.isFetching ? (
+      {isWaiting ? (
         <RawListSkeleton count={3} />
       ) : list.error ? (
         <LoadError title={`Failed to load ${many}.`} onRetry={list.refetch} />
@@ -135,14 +143,18 @@ export default function PieceList({
             : `No ${manyTitle} available`}
         </div>
       ) : (
-        <div className="flex w-full flex-col gap-4">
-          {pieces.map((piece) => {
+        <div
+          aria-busy={list.isPlaceholderData}
+          className={`flex w-full flex-col gap-4 transition-opacity ${list.isPlaceholderData ? 'opacity-60' : ''}`}
+        >
+          {pieces.map((piece, index) => {
             const manageable = canManage(piece);
             return (
               <RawItem
                 key={piece._id}
                 raw={piece}
                 canManage={manageable}
+                place={index}
                 onEdit={manageable ? () => openForm(piece) : undefined}
                 onDelete={manageable ? () => handleDelete(piece) : undefined}
                 onPin={isAdmin ? () => handlePin(piece) : undefined}

@@ -7,6 +7,7 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import type { DateView, FieldRef } from '@mui/x-date-pickers/models';
 import { fromDateText, toDateText } from '@/app/utils/dateText';
 import FormField, { fieldAria, type FieldNote } from './FormField';
+import { CLOSE_MS, OPEN_MS } from './ScaleTransition';
 
 interface DateFieldProps extends FieldNote {
   id: string;
@@ -27,6 +28,9 @@ const paperSx = {
   backgroundColor: 'var(--surface)',
   backgroundImage: 'none',
 };
+
+// As fast as the other pop-ups.
+const transition = { timeout: { enter: OPEN_MS, exit: CLOSE_MS } };
 
 const incomplete = 'incomplete';
 
@@ -87,6 +91,8 @@ export default function DateField({
           localeText={{ fieldMonthPlaceholder: () => 'MMM' }}
           views={openTo === 'year' ? ['year', 'month', 'day'] : undefined}
           slotProps={{
+            desktopTransition: transition,
+            mobileTransition: transition,
             field: { clearable: true, fieldRef, onKeyUp: reportHalfTyped, onBlur: reportHalfTyped },
             desktopPaper: { sx: paperSx },
             mobilePaper: { sx: paperSx },

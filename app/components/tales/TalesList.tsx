@@ -17,34 +17,15 @@ import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useHydrated } from '@/app/hooks/useHydrated';
 import { useListAddress } from '@/app/hooks/useListAddress';
 import { useConfirm } from '@/app/context/ConfirmProvider';
-
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const cardItemVariants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.4,
-      ease: 'easeOut' as const,
-    },
-  },
-};
+import { contentEnter } from '@/app/utils/motion';
 
 export default function TalesList() {
   const { params: searchParams, show, stepBackTo, pageHref } = useListAddress();
-  const { data, isLoading, error, isFetching, refetch } = useGetAllTalesQuery(searchParams);
+  const { data, error, isFetching, isPlaceholderData, refetch } = useGetAllTalesQuery(searchParams, { keepPrevious: true });
   const tales = data?.data || [];
   const totalPages = data?.pagination?.pages || 1;
+  // The old tales stay while new ones load. Grey boxes are only for when there is nothing to keep.
+  const isWaiting = isFetching && (!data || Boolean(error) || (isPlaceholderData && tales.length === 0));
   const { mutateAsync: deleteTale } = useDeleteTaleMutation();
   const router = useRouter();
   const { user, canManage } = useCurrentUser();
@@ -97,14 +78,15 @@ export default function TalesList() {
         )}
       </div>
 
-      {isLoading || isFetching ? (
+      {isWaiting ? (
         <TalesListSkeleton count={6} />
       ) : error ? (
         <LoadError title="Failed to load tales." onRetry={refetch} />
       ) : tales.length === 0 ? (
         <motion.div
-          initial={{ opacity: 0, scale: 0.98 }}
-          animate={{ opacity: 1, scale: 1 }}
+          variants={contentEnter}
+          initial={hydrated && 'hidden'}
+          animate="shown"
           className="rounded-xl border border-dashed border-line px-6 py-20 text-center"
         >
           <BookOpen size={36} className="mx-auto text-muted" />
@@ -119,17 +101,18 @@ export default function TalesList() {
           )}
         </motion.div>
       ) : (
-        <motion.div
-          variants={containerVariants}
-          // Cards sent with the page show at once; the fade is for later pages.
-          initial={hydrated && 'hidden'}
-          animate="visible"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        <div
+          aria-busy={isPlaceholderData}
+          className={`grid grid-cols-1 gap-6 transition-opacity sm:grid-cols-2 lg:grid-cols-3 ${isPlaceholderData ? 'opacity-60' : ''}`}
         >
-          {tales.map((tale: Tale) => (
+          {tales.map((tale: Tale, index: number) => (
             <motion.div
               key={tale._id}
-              variants={cardItemVariants}
+              custom={index}
+              variants={contentEnter}
+              // Cards sent with the page show at once; the fade is for later pages.
+              initial={hydrated && 'hidden'}
+              animate="shown"
               className="relative h-full"
             >
               <TaleCard
@@ -139,7 +122,7 @@ export default function TalesList() {
               />
             </motion.div>
           ))}
-        </motion.div>
+        </div>
       )}
 
       {tales.length > 0 && totalPages > 1 && (

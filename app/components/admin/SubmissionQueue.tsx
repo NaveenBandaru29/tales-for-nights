@@ -22,6 +22,7 @@ import { TextAreaField } from '@/app/components/ui/TextField';
 import IconButton from '@/app/components/ui/IconButton';
 import { useNotify } from '@/app/context/ConfirmProvider';
 import { useReviewSubmissionMutation } from '@/app/hooks/mutations/useSubmissionMutation';
+import { PANEL_CLOSE, PANEL_OPEN } from '@/app/utils/motion';
 
 const kindLabels: Record<Submission['kind'], string> = {
   tale: 'Tale',
@@ -76,7 +77,7 @@ function SubmissionCard({
   const preview = submission.description || plainText(submission.content);
 
   return (
-    <li className="border-b border-line last:border-b-0 transition-colors hover:bg-surface-2/50">
+    <li className="border-b border-line last:border-b-0 t-colors hover:bg-surface-2/50">
       <div className="px-5 py-5 sm:px-6">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -266,18 +267,24 @@ function ReviewActions({
 }
 
 function SubmissionDrawer({
+  open,
   submission,
   onClose,
 }: {
+  open: boolean;
   submission: Submission | null;
   onClose: () => void;
 }) {
   return (
     <Drawer
       anchor="right"
-      open={Boolean(submission)}
+      open={open}
       onClose={onClose}
+      transitionDuration={{ enter: PANEL_OPEN * 1000, exit: PANEL_CLOSE * 1000 }}
+      // The page takes clicks again as soon as the panel starts to close.
+      sx={open ? undefined : { pointerEvents: 'none' }}
       slotProps={{
+        transition: { easing: 'var(--ease-smooth-out)' },
         paper: {
           role: 'dialog',
           'aria-label': 'Read and review',
@@ -356,6 +363,8 @@ function SubmissionDrawer({
 export default function SubmissionQueue() {
   const verified = useSelector((state: RootState) => state.auth.verified);
   const [page, setPage] = useState(1);
+  const [isReading, setIsReading] = useState(false);
+  // Kept while the panel closes, so it does not go blank on the way out.
   const [selected, setSelected] = useState<Submission | null>(null);
 
   const { data, isLoading, isError, refetch } = useGetSubmissionsQuery({ page, limit: 10 }, verified);
@@ -395,12 +404,15 @@ export default function SubmissionQueue() {
         {(pagination?.total ?? submissions.length) === 1 ? 'piece' : 'pieces'} waiting
       </p>
 
-      <ul className="overflow-hidden rounded-xl border border-line bg-surface">
+      <ul className="t-reveal overflow-hidden rounded-xl border border-line bg-surface">
         {submissions.map((submission) => (
           <SubmissionCard
             key={submission._id}
             submission={submission}
-            onRead={() => setSelected(submission)}
+            onRead={() => {
+              setSelected(submission);
+              setIsReading(true);
+            }}
           />
         ))}
       </ul>
@@ -431,7 +443,7 @@ export default function SubmissionQueue() {
         </div>
       )}
 
-      <SubmissionDrawer submission={selected} onClose={() => setSelected(null)} />
+      <SubmissionDrawer open={isReading} submission={selected} onClose={() => setIsReading(false)} />
     </section>
   );
 }

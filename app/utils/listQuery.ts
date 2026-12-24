@@ -8,7 +8,7 @@ export interface ListQuery {
 }
 
 /**
- * What an address such as `/tales?q=rain&page=2` asks for. The Tales, Venom and
+ * What an address such as `/tales?q=rain&page=2` asks for. The Tales, Raw and
  * Charm pages fill this query on the server and their lists read it, so both use this.
  */
 export const listQuery = (read: (name: string) => string | null | undefined): ListQuery => ({

@@ -7,15 +7,6 @@ import connectToDatabase from '@/app/lib/mongodb';
 import Raw from '@/app/models/Raw';
 import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
-// import dbConnect from '@/lib/dbConnect';
-// import Raw from '@/models/Raw';
-// import { verifyToken, isAdmin } from '@/lib/auth';
-
-// interface RouteParams {
-//   params: {
-//     id: string;
-//   };
-// }
 
 // GET - Get a single RAW by ID
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {

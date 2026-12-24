@@ -7,6 +7,7 @@ import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { Pencil, Trash2, Pin } from 'lucide-react';
 import { motion } from "framer-motion";
+import { contentEnter } from "@/app/utils/motion";
 import LocalDate from '@/app/components/ui/LocalDate';
 import IconButton from '@/app/components/ui/IconButton';
 import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
@@ -15,12 +16,14 @@ interface RawItemProps {
   raw: Raw;
   /** The reader is the owner or an admin. */
   canManage: boolean;
+  /** Its place in the list, from 0. */
+  place: number;
   onEdit?: () => void,
   onDelete?: () => void
   onPin?: () => void,
 }
 
-export default function RawItem({ raw, canManage, onDelete, onEdit, onPin }: RawItemProps) {
+export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin }: RawItemProps) {
   const hydrated = useHydrated();
   // Only an admin gets such a piece in the list.
   const hidden = hiddenLabel(raw);
@@ -28,11 +31,11 @@ export default function RawItem({ raw, canManage, onDelete, onEdit, onPin }: Raw
   return (
     <motion.article
       // Text sent with the page shows at once; the fade is for pieces that come later.
-      initial={hydrated && { opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-50px" }}
-      transition={{ duration: 0.3, ease: "easeInOut" }}
-      className={`group relative w-full rounded-xl border border-line bg-surface p-6 transition-colors duration-300 hover:border-brass/40 sm:p-8 ${!canManage && "select-none"}`}
+      custom={place}
+      variants={contentEnter}
+      initial={hydrated && "hidden"}
+      animate="shown"
+      className={`group relative w-full rounded-xl border border-line bg-surface p-6 t-colors hover:border-brass/40 sm:p-8 ${!canManage && "select-none"}`}
     >
       {/* On phones the buttons are wider than the side gap, so the words start below them. */}
       <div className={`min-w-0 pr-16 ${canManage ? "pt-9 sm:pt-0" : ""}`}>
@@ -64,7 +67,7 @@ export default function RawItem({ raw, canManage, onDelete, onEdit, onPin }: Raw
       </div>
 
       {canManage && (
-        <div className="absolute right-3 top-3 flex items-center gap-1 transition-opacity duration-200 [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
+        <div className="absolute right-3 top-3 flex items-center gap-1 transition-opacity duration-(--press-hover-out) group-hover:duration-(--press-hover-in) [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
           {onEdit && (
             <CustomTooltip title="Edit" placement="top" arrow>
               <IconButton
