@@ -19,9 +19,9 @@ const LinkedEditForm = dynamic(() => import('./LinkedEditForm'), { ssr: false })
 
 // `name` is for the middle of a sentence, `title` for its start.
 const words = {
-  RAW: { name: 'RAW', title: 'RAW', many: 'RAWs', manyTitle: 'RAWs', add: 'Add Raw' },
-  CHARM: { name: 'charm', title: 'Charm', many: 'charms', manyTitle: 'Charms', add: 'Add Charm' },
-};
+  RAW: { kind: 'raw', name: 'RAW', title: 'RAW', many: 'RAWs', manyTitle: 'RAWs', add: 'Add Raw' },
+  CHARM: { kind: 'charm', name: 'charm', title: 'Charm', many: 'charms', manyTitle: 'Charms', add: 'Add Charm' },
+} as const;
 
 interface PieceListProps {
   identifier: 'RAW' | 'CHARM';
@@ -48,14 +48,14 @@ export default function PieceList({
   onUpdate,
   onDelete,
 }: PieceListProps) {
-  const { user, isAdmin, canManage } = useCurrentUser();
+  const { user, isChecking, isAdmin, canManage, mayManage } = useCurrentUser();
   const confirm = useConfirm();
   const topRef = useRef<HTMLDivElement>(null);
   const [formOpen, setFormOpen] = useState(false);
   // Kept while the dialog closes, so its title does not change on the way out.
   const [editing, setEditing] = useState<Raw | null>(null);
 
-  const { name, title, many, manyTitle, add } = words[identifier];
+  const { kind, name, title, many, manyTitle, add } = words[identifier];
   const pieces = list.data?.data ?? [];
   const totalPages = list.data?.pagination?.pages || 1;
   const { params, show, stepBackTo, pageHref } = address;
@@ -109,8 +109,9 @@ export default function PieceList({
     <div ref={topRef} className="mx-auto w-full scroll-mt-28">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBar placeholder="Search by words, tag or author..." initialQuery={params.query} onSearch={handleSearch} />
-        {user && (
-          <Button onClick={() => openForm(null)} variant="primary">
+        {/* It keeps its place during the sign-in check, so the list does not jump under a finger. */}
+        {(user || isChecking) && (
+          <Button onClick={() => openForm(null)} variant="primary" className={user ? '' : 'invisible'}>
             <Plus size={18} />
             {add}
           </Button>
@@ -152,8 +153,10 @@ export default function PieceList({
             return (
               <RawItem
                 key={piece._id}
+                kind={kind}
                 raw={piece}
                 canManage={manageable}
+                keepsRoom={mayManage(piece)}
                 place={index}
                 onEdit={manageable ? () => openForm(piece) : undefined}
                 onDelete={manageable ? () => handleDelete(piece) : undefined}

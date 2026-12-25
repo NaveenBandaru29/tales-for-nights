@@ -4,7 +4,7 @@ import AppDialog from './AppDialog';
 import Button from './Button';
 import { RecycleBinSkeleton } from './Loader';
 import IconButton from './IconButton';
-import { RotateCcw } from 'lucide-react';
+import { RestoreIcon } from './MotionIcons';
 import CustomTooltip from './CustomTooltip';
 
 interface RecycleBinDialogProps<T> {
@@ -68,7 +68,7 @@ export default function RecycleBinDialog<T>({
                         onClick={() => onRestore(item)}
                         disabled={isRestoring}
                       >
-                        <RotateCcw size={18} className="text-muted" />
+                        <RestoreIcon className="text-muted" />
                       </IconButton>
                     </CustomTooltip>
                   )}

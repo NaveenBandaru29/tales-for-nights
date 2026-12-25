@@ -13,9 +13,9 @@ import {
 import useExtensions from "./useExtensions";
 import EditorMenuControls from "./EditorMenuControls";
 import dynamic from "next/dynamic";
-import { Loader } from "../../ui/Loader";
+import { TextSkeleton } from "../../ui/Loader";
 import { useTheme } from "@/app/context/ThemeContext";
-const EditorTextReadOnly = dynamic(() => import("./EditorTextReadOnly"), { ssr: false, loading: () => <Loader loadingText="Loading..." /> })
+const EditorTextReadOnly = dynamic(() => import("./EditorTextReadOnly"), { ssr: false, loading: () => <TextSkeleton /> })
 
 //
 // ---------- TabPanel Component ----------

@@ -1,7 +1,7 @@
 import { ThemeProvider, type Theme } from '@mui/material'
 import { RichTextReadOnly } from 'mui-tiptap'
 import { useHydrated } from '@/app/hooks/useHydrated'
-import { textParagraphs } from '@/app/utils/plainText'
+import FirstText from './FirstText'
 import useExtensions from './useExtensions'
 
 // The only icon in here is the link beside a heading. The library gives it no name.
@@ -29,14 +29,12 @@ const RichText = ({ content }: { content: string }) => {
 }
 
 // The editor cannot run on the server. Until it can start in the browser, the
-// same words show as plain paragraphs, so a reader does not wait for scripts.
+// same text shows as plain HTML, so a reader does not wait for scripts.
 const EditorTextReadOnly = ({ content }: { content: string }) => {
     const hydrated = useHydrated()
     return (
         <div className="prose dark:prose-invert max-w-none">
-            {hydrated ? <RichText content={content} /> : textParagraphs(content).map((text, index) => (
-                <p key={index} data-blank={!text || undefined} className="whitespace-pre-line">{text || <br />}</p>
-            ))}
+            {hydrated ? <RichText content={content} /> : <FirstText content={content} />}
         </div>
     )
 }

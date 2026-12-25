@@ -14,7 +14,7 @@ import { ListItemIcon, Menu, MenuItem } from "@mui/material";
 import IconButton from "@/app/components/ui/IconButton";
 import { MenuTransition } from "../ui/ScaleTransition";
 import LinkButton from "@/app/components/ui/LinkButton";
-import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown, Feather, LogIn, Settings, UserRound, UserRoundPlus, Users, type LucideIcon } from "lucide-react";
+import { X, Menu as MenuIcon, LayoutDashboard, ChevronDown, Settings, Users, type LucideIcon } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
 import CustomTooltip from "@/app/components/ui/CustomTooltip";
 import { AnimatePresence, motion } from "framer-motion";
@@ -34,11 +34,7 @@ interface AccountLink {
 }
 
 // An account publishes straight to the site, so the send page is for guests.
-const guestLinks: AccountLink[] = [
-	{ label: "Login", path: "/login", Icon: LogIn },
-	{ label: "Sign up", path: "/signup", Icon: UserRoundPlus },
-	{ label: "Send your words", path: "/submit", Icon: Feather },
-];
+const sendLink = { label: "Send your words", path: "/submit" };
 
 const accountItemStyle = {
 	gap: 1.5,
@@ -72,6 +68,9 @@ export default function Navbar() {
 	const isSignedIn = hydrated && verified;
 	// A saved user may still be waiting for its check, so do not offer Login yet.
 	const isGuest = hydrated && !verified && !isAuthenticated;
+	// Before the browser takes over, keep the room of the guest links. A saved user
+	// gets the room of the account button while the check runs.
+	const hasAccountRoom = hydrated && (verified || isAuthenticated);
 	const displayName = user?.name || user?.username || "Reader";
 	const userInitial = displayName.trim().charAt(0).toUpperCase() || "?";
 	const role = user?.isAdmin ? "Admin" : "Member";
@@ -123,12 +122,10 @@ export default function Navbar() {
 			...(user?.isAdmin ? [{ label: "Users", path: "/users", Icon: Users }] : []),
 			{ label: "Account settings", path: "/account", Icon: Settings },
 		]
-		: guestLinks;
+		: [];
+	const sectionLinks = hasAccountRoom ? navLinks : [...navLinks, sendLink];
 	// On phones, Login and Sign up are buttons at the bottom of the menu.
-	const sideBarLinks = [
-		...navLinks,
-		...accountLinks.filter(({ path }) => path !== "/login" && path !== "/signup" && (isSignedIn || isGuest)),
-	];
+	const sideBarLinks = [...navLinks, ...(isGuest ? [sendLink] : []), ...accountLinks];
 
 	const opening = { duration: PANEL_OPEN, ease: EASE_SMOOTH_OUT };
 	const closing = { duration: PANEL_CLOSE, ease: EASE_SMOOTH_OUT };
@@ -174,12 +171,12 @@ export default function Navbar() {
 
 				{/* Desktop section links */}
 				<nav className="hidden items-center md:flex lg:gap-1" aria-label="Sections">
-					{navLinks.map((link) => (
+					{sectionLinks.map((link) => (
 						<Link
 							key={link.path}
 							href={link.path}
 							className={`whitespace-nowrap rounded-lg px-2.5 py-2 text-sm lg:px-3 t-colors ${isActive(link.path) ? "text-brass" : "text-muted hover:text-ink"
-								}`}
+								} ${link === sendLink && !isGuest ? "invisible" : ""}`}
 						>
 							{link.label}
 						</Link>
@@ -190,24 +187,16 @@ export default function Navbar() {
 				<div className="hidden items-center gap-2 md:flex">
 					<ThemeToggle />
 
-					{/* One quiet button for everything about the account. Until the account is
-					    known, it only holds its place. */}
-					<div className={isSignedIn || isGuest ? undefined : "invisible"}>
-						{!isSignedIn && (
-							<CustomTooltip describeChild title={userMenuAnchor ? '' : 'Login or sign up'}>
-								<IconButton
-									onClick={(e) => setUserMenuAnchor(e.currentTarget)}
-									aria-label="Account"
-									aria-haspopup="menu"
-									aria-expanded={Boolean(userMenuAnchor)}
-									variant="ghost"
-								>
-									<UserRound size={18} />
-								</IconButton>
-							</CustomTooltip>
-						)}
+					{/* Until the account is known, these only hold their place. */}
+					{!hasAccountRoom && (
+						<div className={`flex items-center gap-2 ${isGuest ? "" : "invisible"}`}>
+							<LinkButton href="/login" variant="ghost" size="sm">Login</LinkButton>
+							<LinkButton href="/signup" variant="primary" size="sm">Sign up</LinkButton>
+						</div>
+					)}
 
-						{isSignedIn && (
+					{hasAccountRoom && (
+						<div className={isSignedIn ? undefined : "invisible"}>
 							<CustomTooltip describeChild title={userMenuAnchor ? '' : 'Account menu'}>
 								<button
 									type="button"
@@ -228,59 +217,59 @@ export default function Navbar() {
 									/>
 								</button>
 							</CustomTooltip>
-						)}
 
-						<Menu
-							anchorEl={userMenuAnchor}
-							open={Boolean(userMenuAnchor)}
-							onClose={() => setUserMenuAnchor(null)}
-							slots={{ transition: MenuTransition }}
-							anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-							transformOrigin={{ vertical: "top", horizontal: "right" }}
-							slotProps={{
-								paper: {
-									sx: {
-										mt: 1,
-										minWidth: 240,
-										border: "1px solid var(--line)",
-										borderRadius: "12px",
-										backgroundColor: "var(--surface)",
-										backgroundImage: "none",
-										boxShadow: "0 16px 40px -12px rgba(0,0,0,0.35)",
+							<Menu
+								anchorEl={userMenuAnchor}
+								open={Boolean(userMenuAnchor)}
+								onClose={() => setUserMenuAnchor(null)}
+								slots={{ transition: MenuTransition }}
+								anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+								transformOrigin={{ vertical: "top", horizontal: "right" }}
+								slotProps={{
+									paper: {
+										sx: {
+											mt: 1,
+											minWidth: 240,
+											border: "1px solid var(--line)",
+											borderRadius: "12px",
+											backgroundColor: "var(--surface)",
+											backgroundImage: "none",
+											boxShadow: "0 16px 40px -12px rgba(0,0,0,0.35)",
+										},
 									},
-								},
-							}}
-						>
-							{/* A menu renders a <ul>, so the header is a <li>. */}
-							{isSignedIn && (
-								<li className="flex items-center gap-3 border-b border-line px-3.5 pb-3 pt-2">
-									<UserAvatar initial={userInitial} size="md" />
-									<div className="flex min-w-0 flex-col">
-										<span className="truncate text-sm font-medium text-ink">{displayName}</span>
-										<span className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">
-											{role}
-										</span>
-									</div>
-								</li>
-							)}
-							{accountLinks.map(({ label, path, Icon }) => (
-								<MenuItem
-									key={path}
-									component={Link}
-									href={path}
-									selected={isActive(path)}
-									onClick={() => setUserMenuAnchor(null)}
-									sx={accountItemStyle}
-								>
-									<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
-										<Icon size={18} />
-									</ListItemIcon>
-									{label}
-								</MenuItem>
-							))}
-							{isSignedIn && <LogoutButton variant="menu-item" onDone={() => setUserMenuAnchor(null)} />}
-						</Menu>
-					</div>
+								}}
+							>
+								{/* A menu renders a <ul>, so the header is a <li>. */}
+								{isSignedIn && (
+									<li className="flex items-center gap-3 border-b border-line px-3.5 pb-3 pt-2">
+										<UserAvatar initial={userInitial} size="md" />
+										<div className="flex min-w-0 flex-col">
+											<span className="truncate text-sm font-medium text-ink">{displayName}</span>
+											<span className="mt-1 text-[10px] uppercase tracking-[0.16em] text-muted">
+												{role}
+											</span>
+										</div>
+									</li>
+								)}
+								{accountLinks.map(({ label, path, Icon }) => (
+									<MenuItem
+										key={path}
+										component={Link}
+										href={path}
+										selected={isActive(path)}
+										onClick={() => setUserMenuAnchor(null)}
+										sx={accountItemStyle}
+									>
+										<ListItemIcon sx={{ minWidth: 0, color: "inherit" }}>
+											<Icon size={18} />
+										</ListItemIcon>
+										{label}
+									</MenuItem>
+								))}
+								{isSignedIn && <LogoutButton variant="menu-item" onDone={() => setUserMenuAnchor(null)} />}
+							</Menu>
+						</div>
+					)}
 				</div>
 
 				{/* Mobile menu toggle & theme toggle */}

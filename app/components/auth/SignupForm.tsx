@@ -8,6 +8,7 @@ import { useRegisterMutation } from '@/app/hooks/mutations/useAuthMutation';
 import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { checkSignup, firstBirthDate, type SignupValues } from '@/app/utils/signupRules';
 import { toDateText } from '@/app/utils/dateText';
+import { currentReturnPath, withReturnPath } from '@/app/utils/returnPath';
 import { focusFirstError } from '@/app/utils/focusFirstError';
 import Button from '../ui/Button';
 import DateField from '../ui/DateField';
@@ -37,7 +38,7 @@ export default function SignupForm() {
 
   // Someone who is already signed in has no use for this page.
   useEffect(() => {
-    if (user) router.replace('/dashboard');
+    if (user) router.replace(currentReturnPath() ?? '/dashboard');
   }, [user, router]);
 
   const handleChange = (name: keyof FormValues, value: string) => {
@@ -70,7 +71,7 @@ export default function SignupForm() {
 
     try {
       await register(values);
-      router.push('/login?registered=1');
+      router.push(withReturnPath('/login?registered=1', currentReturnPath()));
     } catch (error) {
       setServerError(error instanceof Error ? error.message : 'Could not create the account.');
     }

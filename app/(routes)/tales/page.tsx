@@ -4,11 +4,12 @@ import { connection } from 'next/server';
 import { dehydrate, HydrationBoundary, QueryClient } from '@tanstack/react-query';
 import JsonLd from '@/app/components/seo/JsonLd';
 import HeaderTitle from '@/app/components/common/HeaderTitle';
+import { SignedInHintProvider } from '@/app/context/SignedInHint';
 import TalesList from '@/app/components/tales/TalesList';
 import TalesRecycleBin from '@/app/components/tales/TalesRecycleBin';
 import { TalesListSkeleton } from '@/app/components/ui/Loader';
 import { breadcrumbs, listMetadata, SITE_URL } from '@/app/lib/seo';
-import { getPageUser } from '@/app/lib/session';
+import { getPageUser, getSignedInHint } from '@/app/lib/session';
 import { getTalesPage } from '@/app/lib/tales';
 import type { PaginatedResponse, Tale } from '@/app/types';
 import { hiddenLabel } from '@/app/utils/hiddenLabel';
@@ -68,9 +69,9 @@ async function FirstTales({ searchParams }: TalesPageProps) {
   );
 }
 
-export default function TalesPage({ searchParams }: TalesPageProps) {
+export default async function TalesPage({ searchParams }: TalesPageProps) {
   return (
-    <>
+    <SignedInHintProvider value={await getSignedInHint()}>
       <JsonLd graph={[breadcrumbs({ name: 'Tales', path: '/tales' })]} />
       <HeaderTitle
         title="Tales"
@@ -80,6 +81,6 @@ export default function TalesPage({ searchParams }: TalesPageProps) {
       <Suspense fallback={<TalesListSkeleton count={6} />}>
         <FirstTales searchParams={searchParams} />
       </Suspense>
-    </>
+    </SignedInHintProvider>
   );
 }

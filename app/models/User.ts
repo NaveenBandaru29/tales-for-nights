@@ -52,6 +52,7 @@ export interface IUser extends Document {
   dateOfBirth: Date | null;
   isActive: boolean;
   tokenVersion: number;
+  responsesSeenAt: Date | null;
   usernameKey?: string;
   emailKey?: string;
   comparePassword(candidatePassword: string): Promise<boolean>;
@@ -70,6 +71,8 @@ const UserSchema: Schema = new Schema(
     isActive: { type: Boolean, default: true },
     // A bump makes every token issued before it invalid.
     tokenVersion: { type: Number, default: 0 },
+    // When they last opened "Reader responses" on the dashboard. Later ones are new.
+    responsesSeenAt: { type: Date, default: null },
     // Lowercase copies for login and uniqueness. They have no default, so the
     // sparse index skips accounts without one.
     usernameKey: { type: String, unique: true, sparse: true },

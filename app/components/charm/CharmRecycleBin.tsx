@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useGetDeletedCharmsQuery } from '@/app/hooks/queries/useCharmQuery';
 import { useRestoreCharmMutation } from '@/app/hooks/mutations/useCharmMutation';
 import { Charm } from '@/app/types/Charm';
-import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
+import { RecycleIcon } from '@/app/components/ui/MotionIcons';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
 import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useConfirm } from '@/app/context/ConfirmProvider';
@@ -14,7 +14,7 @@ import { restoreLock } from '@/app/utils/restoreLock';
 import EditorTextReadOnly from '../common/CustomEditor/EditorTextReadOnly';
 
 export default function CharmRecycleBin() {
-  const { user } = useCurrentUser();
+  const { user, isChecking } = useCurrentUser();
 
   const [recycleOpen, setRecycleOpen] = useState(false);
   const { data: deletedCharms = [], isFetching: isFetchingDeleted } = useGetDeletedCharmsQuery(
@@ -23,7 +23,7 @@ export default function CharmRecycleBin() {
   const { mutateAsync: restoreCharm, isPending: isRestoring } = useRestoreCharmMutation();
   const confirm = useConfirm();
 
-  if (!user) return null;
+  if (!user && !isChecking) return null;
 
   // Restore asks for confirmation first.
   const handleRestore = async (charm: Charm) => {
@@ -39,8 +39,8 @@ export default function CharmRecycleBin() {
   return (
     <>
       <CustomTooltip title="Recycle bin">
-        <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm">
-          <Recycle size={18} />
+        <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm" className={user ? '' : 'invisible'}>
+          <RecycleIcon />
         </IconButton>
       </CustomTooltip>
 
@@ -58,7 +58,7 @@ export default function CharmRecycleBin() {
         )}
         onRestore={handleRestore}
         isRestoring={isRestoring}
-        lockedNote={(charm) => restoreLock(user, charm)}
+        lockedNote={(charm) => user && restoreLock(user, charm)}
       />
     </>
   );

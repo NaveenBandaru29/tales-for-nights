@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function UsersPage() {
   return (
     <AuthGuard requireAdmin fallback={<AdminListPageSkeleton withSearch />}>
-      <div className="mx-auto max-w-5xl pb-16 pt-10">
+      <div className="mx-auto max-w-5xl">
         <header className="mb-10 border-b border-line pb-7">
           <p className="eyebrow">Admin</p>
           <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Users</h1>

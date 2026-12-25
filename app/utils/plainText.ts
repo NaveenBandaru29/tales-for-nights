@@ -1,7 +1,20 @@
+/**
+ * Replace what `pattern` finds up to the last `end`. A pattern that starts with "<"
+ * looks for its end from every "<". After the last end that search always fails, and
+ * a long text made of "<" would keep the server busy for half a minute.
+ */
+export function replaceUpTo(html: string, end: string, pattern: RegExp, by: string) {
+  const last = html.lastIndexOf(end);
+  if (last < 0) return html;
+  const stop = last + end.length;
+  return html.slice(0, stop).replace(pattern, by) + html.slice(stop);
+}
+
+const replaceTags = (html: string, by: string) => replaceUpTo(html, '>', /<[^>]*>/g, by);
+
 // Turn editor HTML into one line of plain text.
 export const plainText = (html: string) =>
-  html
-    .replace(/<[^>]*>/g, ' ')
+  replaceTags(html, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -25,9 +38,11 @@ export const textParagraphs = (html: string) =>
     .split(/<\/(?:p|h[1-6]|pre)>/)
     .slice(0, -1)
     .map((block) =>
-      block
-        .replace(/<br[^>]*>/g, '\n')
-        .replace(/<[^>]*>/g, '')
+      replaceTags(replaceUpTo(block, '>', /<br[^>]*>/g, '\n'), '')
         .replace(/&(?:nbsp|lt|gt|quot|#39|amp);/g, (entity) => ENTITIES[entity])
         .trim()
     );
+
+/** The words of a piece as a reader sees them, without the empty lines. */
+export const readableText = (html: string) =>
+  textParagraphs(html).filter(Boolean).join('\n') || plainText(html);

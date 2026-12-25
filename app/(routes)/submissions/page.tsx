@@ -15,7 +15,7 @@ export default function ReviewQueuePage() {
   return (
     <AuthGuard requireAdmin fallback={<AdminListPageSkeleton />}>
       <div className="h-full">
-        <div className="mx-auto max-w-5xl pb-16 pt-10">
+        <div className="mx-auto max-w-5xl">
           <header className="mb-10 border-b border-line pb-7">
             <p className="eyebrow">Admin</p>
             <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl">

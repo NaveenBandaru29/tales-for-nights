@@ -28,7 +28,7 @@ export default function TalesList() {
   const isWaiting = isFetching && (!data || Boolean(error) || (isPlaceholderData && tales.length === 0));
   const { mutateAsync: deleteTale } = useDeleteTaleMutation();
   const router = useRouter();
-  const { user, canManage } = useCurrentUser();
+  const { user, isChecking, canManage } = useCurrentUser();
 
   const hydrated = useHydrated();
   const confirm = useConfirm();
@@ -70,8 +70,9 @@ export default function TalesList() {
     <div ref={topRef} className="scroll-mt-28">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
         <SearchBar placeholder="Search by title, tag or author..." initialQuery={searchParams.query} onSearch={handleSearch} />
-        {user && (
-          <LinkButton href="/tales/new" variant="primary">
+        {/* It keeps its place during the sign-in check, so the list does not jump under a finger. */}
+        {(user || isChecking) && (
+          <LinkButton href="/tales/new" variant="primary" className={user ? '' : 'invisible'}>
             <Plus size={18} />
             Add Tale
           </LinkButton>

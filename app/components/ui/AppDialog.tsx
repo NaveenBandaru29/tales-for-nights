@@ -26,6 +26,9 @@ export interface AppDialogProps {
   isBusy?: boolean;
 }
 
+/** The field or button of an open list. A "Show more" button is expanded too, but has no list to close. */
+const OPEN_LIST = '[aria-expanded="true"]:is([role="combobox"], [aria-haspopup])';
+
 /** The one pop-up of the app: title, X to close, and the content below. */
 export default function AppDialog({
   open,
@@ -47,7 +50,7 @@ export default function AppDialog({
     if (isBusy || (reason === 'backdropClick' && !closeOnOutsideClick)) return;
     // An open list inside the dialog uses Escape first.
     const { target } = event as Event;
-    if (target instanceof Element && target.getAttribute('aria-expanded') === 'true') return;
+    if (target instanceof Element && target.matches(OPEN_LIST)) return;
     onClose();
   };
 

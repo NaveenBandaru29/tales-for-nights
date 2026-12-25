@@ -1,4 +1,6 @@
-export interface Charm {
+import type { Reactions } from './index';
+
+export interface Charm extends Partial<Reactions> {
     _id: string;
     content: string;
     pinned: boolean;

@@ -2,6 +2,7 @@ import type { Model } from 'mongoose';
 import Charm, { type ICharm } from '../models/Charm';
 import Raw, { type IRaw } from '../models/Raw';
 import connectToDatabase from './mongodb';
+import { withReactions } from './reactions';
 import type { ActiveUser } from './session';
 import { publicListFilter, searchConditions, visiblePieces } from './visibility';
 
@@ -18,6 +19,7 @@ interface PiecesPageOptions {
 }
 
 async function getPiecesPage<T extends IRaw | ICharm>(
+  kind: 'raw' | 'charm',
   model: Model<T>,
   user: ActiveUser | null,
   { page, limit, mine = false, search = '' }: PiecesPageOptions
@@ -41,14 +43,14 @@ async function getPiecesPage<T extends IRaw | ICharm>(
     model.countDocuments(filter),
   ]);
 
-  const data = await visiblePieces(user, pieces);
+  const data = await withReactions(user, kind, await visiblePieces(user, pieces));
   return { data, pagination: { total, page, limit, pages: Math.ceil(total / limit) } };
 }
 
 /** One page of raws: pinned first, then the newest. */
 export const getRawsPage = (user: ActiveUser | null, options: PiecesPageOptions) =>
-  getPiecesPage(Raw, user, options);
+  getPiecesPage('raw', Raw, user, options);
 
 /** One page of charms: pinned first, then the newest. */
 export const getCharmsPage = (user: ActiveUser | null, options: PiecesPageOptions) =>
-  getPiecesPage(Charm, user, options);
+  getPiecesPage('charm', Charm, user, options);

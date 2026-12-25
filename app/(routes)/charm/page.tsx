@@ -1,5 +1,7 @@
 import CharmRecycleBin from '@/app/components/charm/CharmRecycleBin'
 import HeaderTitle from '@/app/components/common/HeaderTitle'
+import { SignedInHintProvider } from '@/app/context/SignedInHint';
+import { getSignedInHint } from '@/app/lib/session';
 import FirstPieces from '@/app/components/raw/FirstPieces'
 import JsonLd from '@/app/components/seo/JsonLd'
 import { breadcrumbs, listMetadata } from '@/app/lib/seo'
@@ -22,17 +24,19 @@ export async function generateMetadata({ searchParams }: PiecesPageProps): Promi
   };
 }
 
-const CharmPage = ({ searchParams }: PiecesPageProps) => {
+const CharmPage = async ({ searchParams }: PiecesPageProps) => {
   return (
-    <div className="relative w-full">
-      <JsonLd graph={[breadcrumbs({ name: 'Charm', path: '/charm' })]} />
-      <HeaderTitle
-        title='Charm'
-        subTitle='Playful words and sweet nothings — little lines to win her heart.'
-        actions={<CharmRecycleBin />}
-      />
-      <FirstPieces identifier="CHARM" searchParams={searchParams} />
-    </div>
+    <SignedInHintProvider value={await getSignedInHint()}>
+      <div className="relative w-full">
+        <JsonLd graph={[breadcrumbs({ name: 'Charm', path: '/charm' })]} />
+        <HeaderTitle
+          title='Charm'
+          subTitle='Playful words and sweet nothings — little lines to win her heart.'
+          actions={<CharmRecycleBin />}
+        />
+        <FirstPieces identifier="CHARM" searchParams={searchParams} />
+      </div>
+    </SignedInHintProvider>
   )
 }
 

@@ -1,4 +1,4 @@
-import { Backdrop, CircularProgress, Skeleton as MuiSkeleton, SkeletonProps } from '@mui/material';
+import { Skeleton as MuiSkeleton, SkeletonProps } from '@mui/material';
 import React from 'react';
 
 // Skeleton blocks built from the paper tokens so they sit on the page quietly.
@@ -14,15 +14,6 @@ const Skeleton = (props: SkeletonProps) => (
     }}
   />
 );
-
-export const Loader = ({ loadingText }: { loadingText?: string }) => {
-  return (
-    <div className="py-8 text-center">
-      <div className="inline-block h-7 w-7 animate-spin rounded-full border-2 border-line border-t-brass"></div>
-      <p className="mt-3 text-sm text-muted">{loadingText || "Loading..."}</p>
-    </div>
-  );
-};
 
 export const TaleCardSkeleton = () => (
   <div className="flex h-[260px] flex-col justify-between rounded-xl border border-line bg-surface p-6">
@@ -83,23 +74,6 @@ export const TaleDetailSkeleton = () => (
     </div>
   </div>
 );
-
-export const LazyLoader: React.FC = () => {
-  return (
-    <Backdrop
-      sx={{
-        color: '#fff',
-        zIndex: 1300,
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-      open={true}
-    >
-      <CircularProgress color="inherit" />
-    </Backdrop>
-  );
-};
 
 export const RawItemSkeleton = () => (
   <div className="flex w-full flex-col gap-4 rounded-xl border border-line bg-surface p-6 sm:p-8">
@@ -237,6 +211,9 @@ export const ContentListSkeleton = ({ count = 6 }: { count?: number }) => (
 export const DashboardSkeleton = () => (
   <Loading className="mx-auto max-w-5xl pb-16 pt-10">
     <PageHeaderSkeleton />
+    <div className="mb-10">
+      <Block height={56} />
+    </div>
     <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <Block height={44} width={300} />
       <Block height={42} width={130} />
@@ -303,4 +280,62 @@ export const RecycleBinSkeleton = ({ count = 3 }: { count?: number }) => (
   </Loading>
 );
 
-export default LazyLoader;
+const CommentRows = ({ count }: { count: number }) => (
+  <div className="divide-y divide-line">
+    {Array.from({ length: count }).map((_, index) => (
+      <div key={index} className="space-y-1 py-4">
+        <Line width="140px" />
+        <Line width="90%" />
+        <Line width="55%" />
+      </div>
+    ))}
+  </div>
+);
+
+/** Comments or replies on their way. */
+export const CommentsSkeleton = ({ count = 3 }: { count?: number }) => (
+  <Loading>
+    <CommentRows count={count} />
+  </Loading>
+);
+
+/** The pop-up of a piece: its first words, then the comments. */
+export const PieceCommentsSkeleton = () => (
+  <Loading>
+    <div className="mb-5 space-y-1 border-l-2 border-line pl-4">
+      <Line width="85%" size="1.125rem" />
+      <Line width="60%" size="1.125rem" />
+      <Line width="110px" size="0.75rem" />
+    </div>
+    <CommentRows count={3} />
+  </Loading>
+);
+
+/** What readers wrote, on the dashboard. */
+export const ResponsesSkeleton = ({ count = 3 }: { count?: number }) => (
+  <Loading>
+    {Array.from({ length: count }).map((_, index) => (
+      <div key={index} className="space-y-1 border-t border-line px-4 py-4 sm:px-6">
+        <Line width="55%" />
+        <Line width="85%" />
+      </div>
+    ))}
+  </Loading>
+);
+
+/** A few lines of text. */
+export const TextSkeleton = () => (
+  <Loading>
+    <Line width="95%" size="1.05rem" />
+    <Line width="88%" size="1.05rem" />
+    <Line width="60%" size="1.05rem" />
+  </Loading>
+);
+
+/** Any page that has no skeleton of its own. */
+export const PageSkeleton = ({ className }: { className?: string }) => (
+  <Loading className={className}>
+    <PageHeaderSkeleton />
+    <RawListSkeleton count={2} />
+  </Loading>
+);

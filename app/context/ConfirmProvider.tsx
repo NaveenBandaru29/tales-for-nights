@@ -2,8 +2,9 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CircleCheck } from 'lucide-react';
+import { CircleAlert, CircleCheck } from 'lucide-react';
 import { EASE_SMOOTH_OUT } from '@/app/utils/motion';
+import { RestoreIcon, TrashIcon } from '@/app/components/ui/MotionIcons';
 import ConfirmDialog, { type ConfirmActionType } from '@/app/components/ui/ConfirmDialog';
 
 export interface ConfirmOptions {
@@ -22,7 +23,8 @@ export interface ConfirmOptions {
 export type ConfirmFn = (options: ConfirmOptions) => Promise<boolean>;
 
 const ConfirmContext = createContext<ConfirmFn | null>(null);
-const NotifyContext = createContext<((message: string) => void) | null>(null);
+type NotifyTone = 'success' | 'error';
+const NotifyContext = createContext<((message: string, tone?: NotifyTone) => void) | null>(null);
 
 interface DialogState {
   options: ConfirmOptions;
@@ -32,7 +34,15 @@ interface DialogState {
 interface ToastState {
   id: number;
   message: string;
+  tone: NotifyTone;
+  actionType?: ConfirmActionType;
 }
+
+/** A deleted or restored item is gone from the list, so the note about it shows the motion. */
+const TOAST_ICONS: Partial<Record<ConfirmActionType, React.ReactNode>> = {
+  delete: <TrashIcon moves="on" className="text-success" />,
+  restore: <RestoreIcon moves="on" className="text-success" />,
+};
 
 const TOAST_MS = 3200;
 
@@ -44,7 +54,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   const [toast, setToast] = useState<ToastState | null>(null);
   const resolveRef = useRef<((result: boolean) => void) | null>(null);
 
-  const notify = useCallback((message: string) => setToast({ id: Date.now(), message }), []);
+  const notify = useCallback(
+    (message: string, tone: NotifyTone = 'success') => setToast({ id: Date.now(), message, tone }),
+    []
+  );
 
   const confirm = useCallback<ConfirmFn>((options) => {
     // A second request replaces the open dialog, so settle the old one first.
@@ -74,8 +87,8 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
 
     try {
       await dialog.options.onConfirm();
-      const message = dialog.options.successMessage;
-      if (message) notify(message);
+      const { successMessage: message, actionType } = dialog.options;
+      if (message) setToast({ id: Date.now(), message, tone: 'success', actionType });
       close(true);
     } catch (error) {
       console.error('Confirmed action failed:', error);
@@ -86,7 +99,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       setDialog((current) => (current ? { ...current, error: message } : current));
       setIsLoading(false);
     }
-  }, [dialog, isOpen, isLoading, close, notify]);
+  }, [dialog, isOpen, isLoading, close]);
 
   const handleCancel = useCallback(() => {
     if (!isOpen || isLoading) return;
@@ -130,7 +143,13 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
               transition={{ duration: 0.35, ease: EASE_SMOOTH_OUT }}
               className="pointer-events-auto flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm text-ink shadow-lg shadow-black/10"
             >
-              <CircleCheck size={18} className="text-success" />
+              {toast.tone === 'error' ? (
+                <CircleAlert size={18} className="shrink-0 text-danger" />
+              ) : (
+                (toast.actionType && TOAST_ICONS[toast.actionType]) ?? (
+                  <CircleCheck size={18} className="shrink-0 text-success" />
+                )
+              )}
               {toast.message}
             </motion.div>
           )}
@@ -140,7 +159,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Shows the small green note that says an action worked. */
+/** Shows a small note: green when an action worked, red for one that failed without a dialog. */
 export function useNotify() {
   const context = useContext(NotifyContext);
   if (!context) {

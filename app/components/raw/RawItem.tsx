@@ -1,21 +1,28 @@
 "use client";
 
+import { useState } from "react";
 import { Raw } from "@/app/types/Raw";
 import { useHydrated } from "@/app/hooks/useHydrated";
 import { hiddenLabel } from "@/app/utils/hiddenLabel";
 import EditorTextReadOnly from "../common/CustomEditor/EditorTextReadOnly";
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
-import { Pencil, Trash2, Pin } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { motion } from "framer-motion";
 import { contentEnter } from "@/app/utils/motion";
 import LocalDate from '@/app/components/ui/LocalDate';
 import IconButton from '@/app/components/ui/IconButton';
+import CommentsButton from '@/app/components/reactions/CommentsButton';
+import LikeButton from '@/app/components/reactions/LikeButton';
+import { PinIcon, TrashIcon, type IconMove } from '@/app/components/ui/MotionIcons';
 import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
 interface RawItemProps {
+  kind: 'raw' | 'charm';
   raw: Raw;
   /** The reader is the owner or an admin. */
   canManage: boolean;
+  /** The buttons may show after the sign-in check. Their room is there from the start, so nothing moves. */
+  keepsRoom: boolean;
   /** Its place in the list, from 0. */
   place: number;
   onEdit?: () => void,
@@ -23,8 +30,12 @@ interface RawItemProps {
   onPin?: () => void,
 }
 
-export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin }: RawItemProps) {
+export default function RawItem({ kind, raw, canManage, keepsRoom, place, onDelete, onEdit, onPin }: RawItemProps) {
   const hydrated = useHydrated();
+  // The pin moves when it changes, never when the page loads.
+  const pinned = Boolean(raw.pinned);
+  const [pin, setPin] = useState<{ pinned: boolean; moves: IconMove }>({ pinned, moves: null });
+  if (pin.pinned !== pinned) setPin({ pinned, moves: pinned ? "on" : "off" });
   // Only an admin gets such a piece in the list.
   const hidden = hiddenLabel(raw);
 
@@ -38,7 +49,7 @@ export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin
       className={`group relative w-full rounded-xl border border-line bg-surface p-6 t-colors hover:border-brass/40 sm:p-8 ${!canManage && "select-none"}`}
     >
       {/* On phones the buttons are wider than the side gap, so the words start below them. */}
-      <div className={`min-w-0 pr-16 ${canManage ? "pt-9 sm:pt-0" : ""}`}>
+      <div className={`min-w-0 pr-16 ${keepsRoom ? "pt-9 sm:pt-0" : ""}`}>
         <EditorTextReadOnly content={raw.content} />
       </div>
 
@@ -46,7 +57,7 @@ export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin
         <div className="flex flex-wrap items-center gap-1.5">
           {raw.pinned && (
             <span className="chip text-brass">
-              <Pin size={13} />
+              <PinIcon size={13} moves={pin.moves} />
               Pinned
             </span>
           )}
@@ -56,13 +67,21 @@ export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin
             </span>
           ))}
         </div>
-        <div className="flex items-center justify-between gap-3 sm:justify-end">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
           <span className="min-w-0 break-words text-[11px] tracking-[0.14em] text-muted">
-            {raw.author && <span className="mr-3">By {raw.author}</span>}
+            {raw.author && <span className="mr-3 inline-block">By {raw.author}</span>}
             <LocalDate date={raw.createdAt} withTime />
             {hidden && <span className="ml-3 inline-block text-brass">{hidden}</span>}
           </span>
-          <QuoteCardButton content={raw.content} html author={raw.author} fileName="quote-card" />
+          <div className="-ml-2 flex shrink-0 items-center gap-1 sm:ml-0">
+            {!hidden && (
+              <>
+                <LikeButton kind={kind} piece={raw} />
+                <CommentsButton kind={kind} piece={raw} />
+              </>
+            )}
+            <QuoteCardButton content={raw.content} html author={raw.author} fileName="quote-card" className="ml-auto" />
+          </div>
         </div>
       </div>
 
@@ -88,7 +107,7 @@ export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(); }}
                 size="sm" variant="outline-danger"
               >
-                <Trash2 size={16} />
+                <TrashIcon size={16} />
               </IconButton>
             </CustomTooltip>
           )}
@@ -100,7 +119,8 @@ export default function RawItem({ raw, canManage, place, onDelete, onEdit, onPin
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onPin(); }}
                 size="sm" variant={raw.pinned ? "brass" : "outline"}
               >
-                <Pin size={16} />
+                {/* The new key starts the motion again. */}
+                <PinIcon key={String(pin.pinned)} size={16} moves={pin.moves} />
               </IconButton>
             </CustomTooltip>
           )}

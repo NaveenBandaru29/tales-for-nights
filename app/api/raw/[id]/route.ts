@@ -2,6 +2,7 @@
 import { getActiveUser } from '@/app/lib/session';
 import { deletedFields, manageableFilter, signInRequired } from '@/app/lib/ownership';
 import { readPiece } from '@/app/lib/pieceInput';
+import { withReactions } from '@/app/lib/reactions';
 import { readableFilter, visiblePieces } from '@/app/lib/visibility';
 import connectToDatabase from '@/app/lib/mongodb';
 import Raw from '@/app/models/Raw';
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       );
     }
 
-    const [data] = await visiblePieces(user, [raw]);
+    const [data] = await withReactions(user, 'raw', await visiblePieces(user, [raw]));
     return NextResponse.json({ success: true, data });
   } catch (error) {
     console.error('Error fetching RAW:', error);

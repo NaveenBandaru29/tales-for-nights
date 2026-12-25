@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cardText } from '@/app/utils/cardText';
 import { textParagraphs } from '@/app/utils/plainText';
 
 // What search engines and link previews get told about the site.
@@ -17,6 +18,19 @@ export const SHARE_IMAGE = {
   alt: `${SITE_NAME}: stories for the hours after midnight`,
   type: 'image/png',
 };
+
+/**
+ * The picture of a shared tale, with its title on it. The address changes with
+ * each edit, because apps keep the picture of an address for a long time.
+ */
+export const taleImage = ({ _id, title, updatedAt }: { _id: string; title: string; updatedAt: string }) =>
+  cardText(title)
+    ? {
+        ...SHARE_IMAGE,
+        url: `${SITE_URL}/tales/${_id}/preview.png?v=${new Date(updatedAt).getTime() || 0}`,
+        alt: `${title}, a tale on ${SITE_NAME}`,
+      }
+    : SHARE_IMAGE;
 
 /** Google shows about this many letters of a description. */
 const MAX_DESCRIPTION = 160;
@@ -38,6 +52,8 @@ interface PageSeo {
   path: string;
   /** Set for the home page: the title already has the site name. */
   isFullTitle?: boolean;
+  /** The picture of the link, when the page has its own. */
+  image?: typeof SHARE_IMAGE;
   article?: { publishedTime: string; modifiedTime: string; author: string; tags: string[] };
 }
 
@@ -45,7 +61,7 @@ interface PageSeo {
  * Title, description, canonical address and link preview of a public page. A page
  * replaces the whole `openGraph` of the layout, so all of it is written here.
  */
-export function pageMetadata({ title, description, path, isFullTitle, article }: PageSeo): Metadata {
+export function pageMetadata({ title, description, path, isFullTitle, image = SHARE_IMAGE, article }: PageSeo): Metadata {
   const url = `${SITE_URL}${path === '/' ? '' : path}`;
   const shared = {
     siteName: SITE_NAME,
@@ -53,7 +69,7 @@ export function pageMetadata({ title, description, path, isFullTitle, article }:
     url,
     title,
     description,
-    images: [SHARE_IMAGE],
+    images: [image],
   };
 
   return {
@@ -70,7 +86,7 @@ export function pageMetadata({ title, description, path, isFullTitle, article }:
           tags: article.tags,
         }
       : { ...shared, type: 'website' },
-    twitter: { card: 'summary_large_image', title, description, images: [SHARE_IMAGE] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
 

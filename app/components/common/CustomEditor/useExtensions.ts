@@ -49,7 +49,7 @@ export type UseExtensionsOptions = {
 // able to reach it. While writing, the cursor already does.
 const TableView = TableImproved.options.View!;
 // The narrowest a column gets on screen. The saved text keeps the library's own 25px.
-const columnMinWidth = 100;
+export const columnMinWidth = 100;
 
 class ReachableTableView extends TableView {
     constructor(node: ProseMirrorNode, cellMinWidth: number, view: EditorView, attributes?: Record<string, unknown>) {

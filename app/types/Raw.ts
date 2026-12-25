@@ -1,4 +1,6 @@
-export interface Raw {
+import type { Reactions } from './index';
+
+export interface Raw extends Partial<Reactions> {
   _id: string;
   content: string;
   pinned: boolean;

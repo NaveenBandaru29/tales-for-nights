@@ -79,6 +79,13 @@ export async function getPageUser(): Promise<ActiveUser | null> {
   return findActiveUser((await cookies()).get('token')?.value);
 }
 
+/** Who the login cookie names, without asking the database. Only for `SignedInHint`. */
+export async function getSignedInHint(): Promise<Pick<ActiveUser, 'id' | 'isAdmin'> | null> {
+  const token = (await cookies()).get('token')?.value;
+  const payload = token ? verifyToken(token) : null;
+  return payload && { id: payload.userId, isAdmin: payload.isAdmin };
+}
+
 export async function isActiveAdmin(request: NextRequest): Promise<boolean> {
   const user = await getActiveUser(request);
   return user?.isAdmin ?? false;

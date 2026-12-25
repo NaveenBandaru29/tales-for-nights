@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
-import { Download } from "lucide-react";
+import { useEffect, useState } from "react";
 import Button from "./Button";
 import IconButton from "./IconButton";
 import CustomTooltip from "./CustomTooltip";
+import { DownloadIcon } from "./MotionIcons";
 import { downloadQuoteCard, stripHtml } from "@/app/utils/quoteCard";
+
+/** How long the tick stays. */
+const DONE_MS = 1800;
 
 interface QuoteCardButtonProps {
   /** Plain text, or HTML if `html` is set. */
@@ -32,14 +35,21 @@ export default function QuoteCardButton({
   variant = "icon",
   className,
 }: QuoteCardButtonProps) {
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<"idle" | "busy" | "done">("idle");
+  const busy = state === "busy";
+
+  useEffect(() => {
+    if (state !== "done") return;
+    const timer = window.setTimeout(() => setState("idle"), DONE_MS);
+    return () => window.clearTimeout(timer);
+  }, [state]);
 
   const handleDownload = async (event: React.MouseEvent) => {
     event.preventDefault();
     event.stopPropagation();
     if (busy) return;
 
-    setBusy(true);
+    setState("busy");
     try {
       await downloadQuoteCard({
         text: html ? stripHtml(content) : content,
@@ -47,10 +57,10 @@ export default function QuoteCardButton({
         author,
         fileName,
       });
+      setState("done");
     } catch (error) {
       console.error("Failed to create the quote card:", error);
-    } finally {
-      setBusy(false);
+      setState("idle");
     }
   };
 
@@ -63,7 +73,7 @@ export default function QuoteCardButton({
         disabled={busy}
         className={className}
       >
-        <Download size={18} />
+        <DownloadIcon state={state} />
         {busy ? "Preparing…" : "Download quote card"}
       </Button>
     );
@@ -80,7 +90,7 @@ export default function QuoteCardButton({
         variant="outline"
         className={className}
       >
-        <Download size={16} />
+        <DownloadIcon size={16} state={state} />
       </IconButton>
     </CustomTooltip>
   );

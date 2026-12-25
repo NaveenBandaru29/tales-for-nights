@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import Tale from '../models/Tale';
 import connectToDatabase from './mongodb';
+import { withReactions } from './reactions';
 import type { ActiveUser } from './session';
 import { publicListFilter, readableFilter, searchConditions, visiblePieces } from './visibility';
 
@@ -42,7 +43,7 @@ export async function getTalesPage(
     Tale.countDocuments(filter),
   ]);
 
-  const data = await visiblePieces(user, tales);
+  const data = await withReactions(user, 'tale', await visiblePieces(user, tales));
   return { data, pagination: { total, page, limit, pages: Math.ceil(total / limit) } };
 }
 
@@ -54,6 +55,17 @@ export async function taleExists(id: string, isGuest: boolean) {
   return Boolean(
     await Tale.exists({ _id: id, deletedAt: null, ...(isGuest ? readableFilter(null) : {}) })
   );
+}
+
+/** Title and author of a tale that everyone may read, for its preview picture. */
+export async function getTaleForCard(id: string) {
+  if (!mongoose.Types.ObjectId.isValid(id)) return null;
+
+  await connectToDatabase();
+  const tale = await Tale.findOne({ _id: id, deletedAt: null, ...readableFilter(null) })
+    .select('title author authorId submissionId')
+    .lean();
+  return tale && (await visiblePieces(null, [tale]))[0];
 }
 
 /** `[newer, tale, older]`, or null when this user may not read the tale. */
@@ -75,7 +87,7 @@ export async function getTaleWithNeighbours(user: ActiveUser | null, id: string)
     Tale.findOne({ ...visible, createdAt: { $gt: tale.createdAt } })
       .select('title')
       .sort({ createdAt: 1 }),
-    visiblePieces(user, [tale]),
+    visiblePieces(user, [tale]).then((tales) => withReactions(user, 'tale', tales)),
   ]);
 
   return [newer, shown, older];

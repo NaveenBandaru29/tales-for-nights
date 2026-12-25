@@ -35,7 +35,8 @@ const HeaderTitle = ({ title, subTitle, showAudioPlayer = true, actions }: Heade
         </p>
       </div>
       {(actions || showAudioPlayer) && (
-        <div className="shrink-0 flex items-center gap-3">
+        // The player comes later than the page. On phones it is a row of its own, so keep its height free.
+        <div className={`shrink-0 flex items-center gap-3 ${showAudioPlayer ? 'min-h-11 sm:min-h-0' : ''}`}>
           {actions}
           {showAudioPlayer && <AudioPlayer source={"/theme.mp3"} />}
         </div>

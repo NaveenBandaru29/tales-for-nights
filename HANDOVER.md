@@ -33,7 +33,7 @@ The spec and two mockups came from the user. New package: `lenis`. Framer Motion
 - Everything is in `app/components/landing/`: `SmoothScrollProvider` (Lenis in the frame loop of Framer Motion, home page only), `StorySection`, `StoryVisual`, `StardustScrollPath` (shape in `stardustGeometry.ts`), `ChapterProgressRail`, `landing.css`. `app/page.tsx` puts them together.
 - **Artwork:** paths, sizes and lights are in `storyAssets.ts`, files in `public/landing/`. The files are stand-ins: cut from the user's mockups, enlarged twice, background removed, split into layers. The set in use is `public/landing/v2/` (24-Dec-2026): star faces, ship, small figures and houses redrawn, pen hatching and uneven lines added, because the user found the first set AI-looking. The first set was removed on 24-Dec-2026; `ART_FOLDER` in `storyAssets.ts` names the folder in use. Images and .webm/.mp4 work; `.glb` does not, it would need three.js.
 - "Venom" is now "Raw" in the navbar, the phone section tags, the landing page and the footer (user decision, 24-Dec-2026). On the same day the About page card and the browser title of `/raw` changed to Raw as well. The hidden breadcrumb name and the keyword of `/raw` followed later that day.
-- Navbar: only Tales, Charm, Raw, About. Login, Sign up and "Send your words" are behind one person icon next to the theme button; for a signed-in user the account menu also holds Dashboard and Users. The footer keeps its earlier link columns (Read, Site with "Send your words" for guests, Account by role): the user asked for them back on 24-Dec-2026.
+- Navbar: Tales, Charm, Raw, About. On 25-Dec-2026 the user asked for the guest links back outside the pop-up: guests see "Send your words" after About, and Login and Sign up as buttons next to the theme button (on phones all three are in the menu, as before). A signed-in user keeps the account menu with Dashboard, Users (admin) and Account settings. Checked in `next dev` with Chrome at 375, 768, 1024 and 1280 px as guest and made-up member; tsc 0, eslint clean on `Navbar.tsx`; no production build. The footer keeps its earlier link columns (Read, Site with "Send your words" for guests, Account by role): the user asked for them back on 24-Dec-2026.
 - The theme button (24-Dec-2026): one SVG in `ThemeToggle.tsx` turns from sun to moon, driven by the `dark` class (`.theme-icon` in `globals.css`). The new theme spreads from the button in a soft circle with a brass edge (700 ms, `document.startViewTransition`, only under `[data-theme-sweep]`, which `ThemeContext` sets). Reduced motion: at once. No View Transitions: only the icon moves. Checked in Chrome only.
 - The dots of the trail have no fade on purpose: fading each one cost about 3 ms on every scroll frame.
 - Checked in the running `next dev` with Chrome: 375, 768, 1280 and 1512 px, both themes, reduced motion, rail, menus as guest, member and admin (made-up sign-in), layout shift 0. tsc 0, eslint clean on the changed files. Not checked: production build, 60 fps on a real screen, a real phone, Safari, Firefox.
@@ -46,6 +46,40 @@ Fixed:
 - The rail dots have a larger target between 768 and 1279 px (`landing.css`).
 
 Checked on a copy with made-up data: production build, tsc, 87 flow checks, landing page from 320 to 1920 px, both themes, reduced motion, axe on `/` and `/about`, all 17 pages in `next dev`. The only lint error was the known one in `Meteors.tsx`, a file that is now removed. Not checked: a real phone, Safari, Firefox.
+
+### Test in a real browser (24-Dec-2026, not committed)
+
+- Checked with Playwright in visible Chrome, partly in Edge, on a copy with made-up data: likes, comments, replies and Reader responses as guest, reader, writer and admin; login, sign-up, sending, review, writing, users, menu, bins; every page; axe on the new screens at 375 and 1280 px, light and dark. Production build, tsc and eslint pass.
+- Fixed in `app/loading.tsx`: on a slow phone the home page showed the footer first and then jumped (layout shift 0.78, now 0). The loader is one screen high (`min-h-svh`), so the footer waits below the fold.
+- Load pages on a slow connection when you check for jumps. On a fast one this did not show.
+- The same tests, with pinned comments, also ran in Playwright's Firefox 162 and WebKit 27 (the engine of Safari), at 375 and 1280 px. The copy ran on a local `https` address, because WebKit drops the secure login cookie on `http`.
+- `CustomEditor/FirstText.tsx` draws the text that shows before the editor starts, with the editor's own styles: paragraphs, headings, lists, task lists, tables, quotes and code. The height change when the editor takes over is 0 px at 375 and 1280 px in Chrome, Firefox and WebKit. It builds React elements from a short list of tags and never puts HTML on the page; keep it that way. When you add an extension or change the text style of the editor, change it here too.
+- Fixed in `ThemeContext.tsx`: Firefox lost a quick second press on the theme button.
+- Fixed: Raw, Charm and Tales moved down for people who are logged in, when the recycle bin, add and edit buttons appeared after the sign-in check. The three pages now read the login cookie on the server (`getSignedInHint` in `session.ts`) and pass it down with `SignedInHintProvider`. `useCurrentUser` uses it for `isChecking` and `mayManage`, which only keep room for the buttons. The hint is not proof of a login: show a control only for `user`, and check every request in the API as before.
+- Left as it is: in Firefox, the first visit to Raw on a phone moves the later cards by one line (about 30 px) when the web font arrives. Tried without success: a closer stand-in font, `font-display: optional`, and the font inside the CSS (the content security policy blocks it, and with the policy relaxed the move stayed).
+- Not tested: a real phone, Safari itself.
+
+### Install the site like an app (25-Dec-2026, not committed)
+
+Asked for by the user. No package was added.
+
+- `app/manifest.ts` is the web manifest: name "Tales For Nights", label under the icon "TFN", opens `/` in its own window. Next.js links it from every page.
+- Icons in `public/`: `app-icon-192.png`, `app-icon-512.png` and `app-icon-maskable-512.png` (smaller logo, because Android cuts it to a shape). Made from `TFN_LOGO.png` on the light paper colour; the cut-off end of the N is rounded. The iPhone keeps using `app/apple-icon.png`.
+- `app/layout.tsx`: the iPhone status bar is `default`, not `black-translucent`, which would put the fixed menu under the clock in the installed app.
+- No service worker on purpose: installing does not need one, and the app does not work offline.
+- Checked in `next dev` with visible Chrome: `/`, `/tales`, `/login` and `/about` have no manifest or install errors, and all three icons load. Production build, tsc and eslint pass. Not checked: a real install on a phone, the live site.
+
+### Skeletons, screen height, theme colour, frame rates (25-Dec-2026, not committed)
+
+Asked for by the user.
+
+- Skeletons in `ui/Loader.tsx` replace every visible "Loading…" text: `CommentsSkeleton`, `PieceCommentsSkeleton`, `ResponsesSkeleton`, `TextSkeleton` (editor preview) and `PageSkeleton` (`loading.tsx` and the root layout). `Loader` and `LazyLoader` are gone. Buttons that run an action keep their busy words, and screen readers still hear "Loading...".
+- Heights use `svh`, not `vh`. The open phone menu keeps `100dvh`, because it must follow the visible height.
+- `viewport.themeColor` in `app/layout.tsx` colours the bar of a phone browser. It follows the theme of the device, not the button on the page. The other meta tags and the share picture were already there.
+- Theme sweep (`endWhenSlow` in `ThemeContext.tsx`): after two frames slower than 1/24 s the sweep ends and the new theme shows at once.
+- Frame rates, production build, visible Chrome on a laptop, worst 250 ms of each animation: 44 to 60 FPS at 375 and 1280 px for landing scroll, theme switch, like, comments pop-up, phone menu and page changes. With the processor slowed 4 times and touch: landing scroll 56, pop-up about 60. The first run after the browser starts can drop a few frames while the graphics card prepares. Not above 24 everywhere: with the processor slowed 4 times and a mouse, the landing scroll fell to 16, closing the comments to 20, and a page change stops for a moment while the new page is built; WebKit fell to 20 once when it opened the landing page. A slowed laptop is not a phone.
+- Fixed in `AuthProvider.tsx`: leaving or reloading a page while `/api/auth/me` ran cancelled the request, and that signed the person out (Firefox 5 of 8 tries, now 0 of 14; WebKit lost it in every page pass, now in none of 3). A refused or failed check on a page that stays open still signs out.
+- Checked: 86 page and reader checks in each of Chrome, Firefox and WebKit, as guest, member and admin, at 375 and 1280 px; steady lists, pins, theme button; build, tsc and eslint pass.
 
 ### Lists while they reload, and a clean-up (24-Dec-2026, not committed)
 
@@ -68,6 +102,14 @@ Every animation now follows the rules of the Transitions section below. No packa
 - The Close button of the phone menu has no tooltip on purpose: the tooltip opened outside the screen while the menu slid in, and made the page wider (375 px became up to 770 px).
 - Left as they are: landing page entrances, theme sweep, toasts, spinner, skeleton.
 - Checked on a copy with made-up data: tsc, production build, all flow checks, every animation measured and interrupted at 375 and 1280 px, light and dark, reduced motion, axe on five changed pages, landing page, 7 pages in `next dev`. The test browser crashed twice on the landing page and could not be made to crash again; the cause is not known. Not checked: a real phone, Safari, Firefox.
+
+**Pin, delete, restore and download icons (25-Dec-2026, uncommitted).** They are in `app/components/ui/MotionIcons.tsx`, with the shapes of Lucide cut into parts, and move with the `motion-icon` rules in `globals.css`. Use these, not the Lucide ones, for those four actions and the recycle bin.
+
+- Under the mouse a part moves a little: the lid lifts, the pin tilts, the arrow turns or dips. Only over the button itself, not the card.
+- The pop-up that asks plays the icon once as it opens (`ConfirmDialog`). After a delete or restore the note at the bottom plays it again (`ConfirmProvider`), because the item itself is gone from the list.
+- A raw or charm that is pinned or unpinned plays it on the piece. Nothing moves when the page loads.
+- Download: the arrow falls while the card is made, then a tick shows for 1.8 seconds. There is no tick when it fails.
+- All of it is off for readers who ask for less motion; the tick still shows.
 
 ### Transitions (23-Dec-2026, committed in ca8b929)
 
@@ -92,6 +134,7 @@ SEO check and gaps (23-Dec-2026, user request, done, not committed). It replaces
 
 - `app/lib/seo.ts` is the one place for page tags: `pageMetadata` (title, description, canonical, Open Graph, X card) and `listMetadata` (page 2 and up get their own address, a search gets `noindex`). Every new public page uses it. Never put a canonical in `app/layout.tsx`: every page inherited it, so all of them named the home page as their original.
 - A page's `openGraph` replaces the one of the layout, picture included, and Next.js does not add an `opengraph-image` file back to it. So the picture (`public/share-card.png`, 1200x630) is set in `pageMetadata`.
+- Each public tale has its own preview picture (25-Dec-2026, user request, not committed): the moon from the landing art, the title, the author's display name. `app/(routes)/tales/[id]/preview.png/route.tsx` draws it with `next/og`, `taleImage` in `seo.ts` gives the address, which changes with each edit. It always reads as a guest, so a draft, scheduled or deleted tale gets 404. The font (`app/assets/tale-card/`) has Latin letters only: emoji are left out, and a title in another script, such as Telugu, uses `public/share-card.png` (`app/utils/cardText.ts`). Keep `background.png` at few colours: the pictures are about 170 KB, and some WhatsApp previews fail above 300 KB. Checked on a copy with made-up data, build and `next dev`, 12 titles. Not checked: a real link in WhatsApp, which needs the deployed site.
 - Structured data goes through `JsonLd` (`app/components/seo/JsonLd.tsx`): site and publisher on the home page, breadcrumbs on the other pages, a list on `/tales`, `Article` + `ShortStory` on a tale. A draft or scheduled tale gets none, also for an admin.
 - `/raw` and `/charm` keep `q` and `page` in the address like `/tales`. `listQuery` (`app/utils/listQuery.ts`) reads the address on the server and in the browser, `useListAddress` holds it in the lists. They replace `talesQuery` and `PIECES_FIRST_PAGE`; `app/utils/tales.ts` and `app/utils/pieces.ts` are gone.
 - `Paginator` with `pageHref` draws the numbers as links, so a crawler reaches every page. Previous and Next at the end of a tale are links too.
@@ -437,6 +480,149 @@ Code first (schemas with safe defaults and owner rules), then backfill. Before t
 - APIs: all `app/api/tales/*`, `app/api/raw/*`, `app/api/charm/*`, `app/api/submissions/[id]/review/route.ts`; new `app/api/users/route.ts`, `app/api/users/[id]/route.ts`
 - UI: new `/dashboard` page and components, `/submissions`, `/tales/new`, `/tales/edit/[id]`, `/users`, new `/signup`, `app/(routes)/login/page.tsx`, `app/components/auth/LoginForm.tsx`, `app/components/common/Navbar.tsx`, `app/components/tales/*`, `app/components/raw/*`, `app/components/charm/*`, removed `app/admin/*` with redirects, `app/lib/notifyAdmin.ts`, `public/robots.txt` (add `Disallow: /submissions` and `Disallow: /tales/edit`)
 - Data: new `scripts/backfill-ownership.mjs`; `HANDOVER.md`
+
+### Security fixes (24-Dec-2026, not committed)
+
+- `plainText.ts`: tags are removed only up to the last ">" (`replaceUpTo`). Before, a text of 200,000 "<" kept the server busy for 31 s. `FirstText.tsx` uses the same rule, and a table draws at most 200 columns there. A pattern that starts at "<" and looks for ">" needs this rule.
+- `api/submissions`: the length checks run first, before any check that reads the whole text.
+- `returnPath.ts`: the finished path is checked too, because "/.//site" becomes "//site", another site.
+- Checked: 43 checks on the real functions and the real route, 20,000 random texts with the same result as before, tsc and eslint. Not run: a production build, `graphify update .`.
+- `FirstText.tsx` on a dark page gave a hydration mismatch: `/raw` and `/charm` arrive in parts, and by then the MUI theme was already dark, while the server always draws light. Its styles now hold both themes (`appTheme` in `MuiThemeBridge.tsx`) and the `dark` class picks. Only colours differ, so no height changes. Checked by drawing it in both themes and comparing every CSS rule with the old result; not yet seen in a browser.
+
+## Likes and comments — design (24-Dec-2026, second version)
+
+All three parts are built. "Decided" means the user chose it. "Call" means the assistant chose it, and the user can change it.
+
+**Why.** Readers can respond to a piece, and writers see that their words reached someone. (Assistant's reading of the request.)
+
+**Goals.** Likes and comments on tales, raws and charms; the writer finds responses on the dashboard.
+**Not in this build.** Saved shelf, "This line stayed with me", share button, email notices, comment editing, likes on comments, reporting.
+**Must not happen.** A loud site (no follower counts, trending or dislikes); a login name shown to readers; a change to the text or dates of any piece.
+
+### Approaches
+
+Where comments open (the user picked B):
+- A. A page for each raw and charm: a link for each piece, most work.
+- B. A pop-up over the list: readers keep their place, no link to one piece. **Decided.**
+- C. Unfolded inside the list: simplest, moves the other pieces.
+
+Who takes part: anyone likes, members comment. **Decided** over members only (fewer responses) and anyone for both (most spam).
+
+### Behaviour
+
+- **Likes.** Heart and count on tale cards, the tale page, raws and charms. One like per account, or per browser for a guest. A second tap removes it. The count changes at once and goes back if the save fails. (Guest counts are approximate: another browser, or logging in later, can count again.)
+- **Comments.** On a tale: below the story. On a raw or charm: in `AppDialog`, opened from the comment count, with the piece at the top. Everyone can read them. Newest first, 10 at a time with "Show more".
+- **Writing one (call).** Members only, plain text with emojis (emojis **decided**), 1 to 1,000 characters, published at once. An emoji counts as one character, and a comment may be emojis only. Emojis come from the reader's own keyboard; there is no picker. A guest sees "Log in to comment" and returns to the same page after login.
+- **Replies.** Any member can reply to any comment or reply, their own included, on any piece. **Decided**, "like Instagram". Replies sit one level deep under the main comment, oldest first, behind "View N replies". A reply to a reply starts with the name of the person it answers (call).
+- **Pinned comment (24-Dec-2026, uncommitted; the user asked for it, the rules are a call).** The writer on their pieces and the admin on any can pin one main comment per piece. Every reader sees it first, with a "Pinned" label. Pinning another takes its place. Replies cannot be pinned. A pinned comment that is deleted leaves the top.
+- **Deleting (call).** A member deletes their own comments and replies, a writer any on their pieces, the admin any. It asks first.
+  - A member deletes their own main comment that has replies: the words go, "This comment was deleted" stays, and the replies stay, because they are other people's words. The line goes too once no reply is left.
+  - The writer or the admin deletes a main comment: its replies go with it, and the question says so. This clears a bad conversation in one step.
+  - Deleting a reply removes only that reply. An answer to it stays, without the name.
+  - Deleted rows stay in the database, marked deleted, and do not count.
+- **Names (call).** The display name, by the same rule as piece authors. When there is none, or it equals the login name: "A member".
+- **Dashboard.** "Reader responses" lists the latest comments and replies on the user's pieces, and replies to the user's comments on anyone's piece (call: without it, a member never learns of an answer). Each opens the piece's comments. It comes with the number of new comments and likes since they last looked. The user's own likes and comments are not counted as new. In "All content" the admin sees comments on every piece. Piece rows show both counts.
+- **Drafts and deleted pieces (call).** No likes or comments on a draft. A deleted piece hides its comments; restoring it brings them back.
+- **Deactivated accounts (call).** Existing comments stay; the admin can delete them.
+
+### Build notes (calls)
+
+- New collections `Like` and `Comment`, with the kind and id of the piece. Counts are read from them, not stored on pieces, so no piece is changed. `Like` has a unique index on kind, piece and liker, so quick double taps count once.
+- `User` gains `responsesSeenAt` (default null), for the "new" numbers.
+- A guest is a random id in an httpOnly cookie, set on their first like and stored only as a hash.
+- Reuse `readableFilter`/`publicListFilter`, `visiblePieces`, `refuseForeignChange`, `readJsonObject`, `readPaging`, `takeSlot`, `AppDialog`, `useConfirm`, `LoadError`, `LocalDate`.
+- Limits with `takeSlot`: 60 guest likes per IP address an hour; comments and replies together, 10 per account in 10 minutes and 100 a day (call). The same words by the same member in the same place within a minute are refused, so a double tap posts once.
+- Comments are stored and shown as text, never as HTML. Replies from the API never hold account ids or login names of others.
+- The return address after login accepts only paths on this site.
+- MongoDB creates the two collections on first use. No script and no change to old data.
+
+## Likes and comments — build plan (24-Dec-2026, approved: stop after each part)
+
+**Goal.** Build the design above in three parts, each working on its own. **Stack.** What the project has; no new packages.
+
+**Rules for every part.** Read the matching guide in `node_modules/next/dist/docs/` first. Dates as DD-MMM-YYYY. No commit, push or deploy. No write to a real database: tests run the real routes on made-up data in a throwaway copy, written before the code they check. Test scripts stay outside the project, as before. Each part ends with `npx tsc --noEmit`, `npx eslint` on the changed files and `graphify update .`.
+
+**Shared names.** `PieceKind = 'tale' | 'raw' | 'charm'`. Pieces sent to readers gain `likeCount: number`, `liked: boolean`, `commentCount: number`.
+
+### Part 1: Likes (done 24-Dec-2026, uncommitted)
+
+Built as planned, with these differences: `Like` uses `kind:pieceId:liker` as its `_id` in place of a unique index, so the rule holds even before indexes are made. The functions in `app/lib/reactions.ts` are `isPublicPiece(kind, id)`, `currentLiker(user)`, `newGuest()`, `setLike(...)` and `withReactions(user, kind, pieces)`. Nobody can like a draft, the admin included. `useNotify` takes a second value, `'error'`, for a red note. The link of a tale card now covers the whole card and the heart lies above it. 
+
+The heart moves after a tap (asked for on 24-Dec-2026): on a like it bounces with a ring and sparks, on an unlike the filling drops out, and the number slides. The motion is `.like-heart` and `.like-count` in `app/globals.css`, length `--like-dur`. It is off for reduced motion and never plays on page load.
+
+Checked in a separate copy with a throwaway MongoDB 7: 47 route checks on the production build, and a browser pass at 320, 375 and 1440 px, light and dark, with the keyboard and with a failed save. `npx tsc --noEmit` and `npx eslint` on the changed files exit 0. Not run: `graphify update .`, Safari, Firefox, a real phone.
+
+
+- Create `app/models/Like.ts`: `kind`, `pieceId`, `liker` (`u:<account id>` or `g:<hash>`), `createdAt`. Unique index on `kind, pieceId, liker`.
+- Create `app/lib/reactions.ts`: `readablePiece(user, kind, id)` (null for a draft, a deleted or a hidden piece), `likerOf(request, user)`, `withCounts(user, liker, kind, pieces)` (one grouped query for a page of pieces).
+- Create `app/api/reactions/like/route.ts`: `PUT { kind, id, liked: boolean }` returns `{ liked, likeCount }`. It sets a state and does not flip one, so a repeated request is harmless.
+- Create `app/components/reactions/LikeButton.tsx` and `app/hooks/mutations/useLikeMutation.ts`.
+- Change `app/lib/tales.ts`, `app/lib/pieces.ts` (add the counts), the piece types, `TaleCard`, `TaleDetail`, `RawItem`. On `TaleCard` the row sits outside the card's link.
+- Tests: guest and member like and unlike; ten taps at once give 1; a draft or deleted piece gives 404; a wrong id or kind gives 400; another site gives 403; the 61st guest like in an hour gives 429; the piece's `updatedAt` does not change; no liker id in any answer.
+
+### Part 2: Comments and replies (done 24-Dec-2026, uncommitted)
+
+Built as planned, with these differences:
+
+- `isPublicPiece` became `findPublicPiece(kind, id)`, which also gives the owner. `withReactions` adds `commentCount`.
+- Pages continue from an id (`?before=`, `?after=`, answer `next`), so a new comment does not shift them.
+- A comment sent out has `parentId`, `replyTo: { name } | null` and `deletesReplies` (true for the writer and the admin). `name` is null when there is none to show, and the page writes "A member".
+- The form says under which name it posts, with a link to `/account` when there is none. Unsent words stay while the site is open.
+- `?next=` also goes through sign-up. `app/utils/returnPath.ts` accepts only pages of this site.
+- Like and comment changes reach every loaded list through `app/utils/cachedPieces.ts`.
+- On phones the buttons of a raw or charm have their own row, because three buttons no longer fit beside the date.
+- A tale card shows the comment count only when there are comments.
+
+Checked in the separate copy: 99 route checks for comments and the 47 for likes on a production build, 29 browser checks on the development server (guest login and back, draft kept, double tap, replies, every delete text, failed save, 23 comments in pages, 320, 375 and 1440 px, light and dark, bad return addresses). After that build only the row of a raw or charm changed. `npx tsc --noEmit` and `npx eslint` on the changed files exit 0. Not run: `graphify update .`, Safari, Firefox, a real phone.
+
+
+- Create `app/models/Comment.ts`: `kind`, `pieceId`, `authorId`, `text`, `parentId` (the main comment, or null), `replyToId` (the reply it answers, or null), `deletedAt`, `createdAt`. Indexes for a piece's list and for replies.
+- Create `app/utils/commentRules.ts`: `COMMENT_LIMIT = 1000`, `commentLength(text)` (counts an emoji as one, with `Intl.Segmenter`), `cleanComment(text)`. The form and the API both use it. The API also caps the raw size at 16,000, which fits 1,000 of the longest common emojis.
+- Create `app/lib/comments.ts`: list, replies, create, delete; names by the rule in `visibility.ts` (export its `displayName`).
+- Create `app/api/comments/route.ts` (`GET ?kind&id&page`, `POST { kind, id, text, replyTo? }`), `app/api/comments/[id]/route.ts` (`DELETE`), `app/api/comments/[id]/replies/route.ts` (`GET ?page`). Each comment sent out: `_id, text, name, isWriter, replyToName, replyCount, isDeleted, canDelete, createdAt`.
+- Create `app/components/reactions/Comments.tsx` (list, form, replies), `CommentsDialog.tsx` (`AppDialog`, full screen on phones; a click outside does not close it while there is unsent text), and the query and mutation hooks.
+- Change `TaleDetail` (section after the story), `RawItem` (count opens the pop-up), `LoginForm` and `login/page.tsx` (`?next=` for both of their jumps to `/dashboard`; only a path on this site).
+- Tests: a guest reads but gets 401 on writing; emoji-only passes, 1,000 family emojis pass, 1,001 fail, spaces only fail; `<script>` shows as text; a reply to a reply lands under the main comment with the right name; a reply whose `replyTo` is on another piece gives 404; every delete rule in the design, for member, other member, writer and admin; counts after each; limits and the double post; `next=//other.site` goes to the dashboard; no account id or login name in any answer.
+
+### Part 3: Dashboard (done 24-Dec-2026, uncommitted)
+
+Built as planned, with these differences:
+
+- "Reader responses" is one line above the pieces. It says what is new and opens the list. The open state is in the address (`?responses=1`).
+- "Looked" means the list was opened. `GET` sends `asOf`, and `POST { until: asOf }` marks everything up to then as seen, so a comment that arrives in between stays new. The "New" marks and the number stay until the list is closed.
+- Pages continue from an id (`?before=`, answer `next`), as for comments.
+- `reason` is `'reply'` only for an answer given directly to the user. In "All content" the list has no "New" marks: those are about the admin's own pieces.
+- Each response opens `CommentsDialog` over the dashboard, for tales too, with the replies of that comment open.
+- Rows of drafts show no counts.
+
+Issues found in the check of all three parts, and fixed:
+
+- Escape did not close a pop-up while the focus was on "View replies". `AppDialog` now leaves Escape only to open lists and menus.
+- After a reply was sent or cancelled the keyboard lost its place. It goes back to the Reply button.
+- On phones the lists moved down about 44 px when the music button loaded, and again when the sign-in check ended, so a tap could miss. Both now keep their place (`HeaderTitle`, `PieceList`, `TalesList`). For members the list still moves once, at the moment the page becomes usable, because the server HTML has no "Add" button.
+
+Checked in the separate copy, on a production build: 54 route checks for responses, 99 for comments, 47 for likes; in the browser 29 for the dashboard, 29 for comments, 9 for Escape and focus, 6 for the list layout, 18 for the like motion; axe (WCAG A and AA) on 5 pages at 375 px dark and 1280 px light, 0 problems. `npx tsc --noEmit` and `npx eslint` on the changed files exit 0. Not run: `graphify update .`, Safari, Firefox, a real phone, the real database.
+
+**Motion of the comments (24-Dec-2026, uncommitted).** The user asked for the same kind of motion as the heart. No package was added, and all of it is off for readers who ask for less motion.
+
+- `TalkBubble`: with a new comment the speech bubble swells and three dots type in it, with one less it sinks. The number rolls with the `like-count` motion. While the pop-up is open `CommentsButton` holds the number, so both move when the reader can see them. Nothing moves on page load. On the dashboard the bubble plays once when there is something new.
+- `CommentForm`: the paper plane on "Post" flies off on each send. An error shakes (`t-shake`).
+- `rowMotion` in `app/utils/motion.ts`: a new comment, reply or reply form makes its own room, and a deleted one gives it back. Your own new comment glows for a moment (`fresh-glow`).
+- `Unfold` (`app/components/ui`): replies and the "Reader responses" panel open in 250 ms and close in 150 ms. Closed content is `inert`.
+
+Checked on a production build: 61 checks of this motion (1280 px light, 375 px dark, reduced motion), and all the checks above again, with the same results.
+
+**Pinned comment (24-Dec-2026, uncommitted).** `pinnedAt` on `Comment`; the latest one counts, so two pins at the same moment still show one. No data change is needed for older comments. `PATCH /api/comments/:id { pinned }` answers 404 to anyone who may not pin. The pinned one leads page 1 of `GET /api/comments` and comes again on the later page where it has its place; `loadedComments` shows it once. Comments sent out gain `isPinned` and `canPin`. Pin and Unpin ask first, like the pin on a raw. Checked on a production build: 54 route checks, 42 in the browser (1280, 375 and 320 px, reduced motion, writer, admin, member, guest), and all the earlier checks again.
+
+
+- Add `responsesSeenAt` (default null) to `app/models/User.ts`.
+- Create `app/api/responses/route.ts`: `GET ?page&all` (`all` for the admin only) returns the responses with `reason: 'piece' | 'reply'`, plus `newComments` and `newLikes`; `POST` marks them seen.
+- Create `app/components/dashboard/ReaderResponses.tsx`. Change `Dashboard.tsx`, and `AdminManageCard.tsx` for both counts.
+- Tests: a writer sees only their own pieces and replies to them; own likes and comments are never new; one comment that is both on my piece and a reply to me shows once; a deleted comment or piece leaves the list; a member asking for `all` gets 403; the numbers go to zero after a look.
+
+### Last check of everything
+
+`npm run build`, then the built app in a browser with made-up data: light and dark, 375 px and 1440 px, keyboard only, reduced motion; a slow or failed save of a like and a comment (the typed words stay). Then update this file and report, with the pages to open.
 
 ## Full audit — 13-Dec-2026
 

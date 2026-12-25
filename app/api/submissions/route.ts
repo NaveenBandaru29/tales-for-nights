@@ -92,6 +92,23 @@ export async function POST(request: NextRequest) {
       : [];
     const rightsAccepted = body.rightsAccepted === true;
 
+    // First, because the checks below read the whole text.
+    const lengths: [string, string, number][] = [
+      ['name', authorName, submissionLimits.authorName],
+      ['email', authorEmail, submissionLimits.authorEmail],
+      ['title', title, submissionLimits.title],
+      ['overview', description, submissionLimits.description],
+      ['piece', rawContent, pieceLimits.content],
+      ...tags.map((tag): [string, string, number] => ['tag', tag, pieceLimits.tag]),
+    ];
+    const tooLong = lengths.find(([, text, limit]) => text.length > limit);
+    if (tooLong) {
+      return NextResponse.json(
+        { success: false, error: `Your ${tooLong[0]} is too long. Use up to ${tooLong[2]} characters.` },
+        { status: 400 }
+      );
+    }
+
     if (!KINDS.includes(kind)) {
       return NextResponse.json(
         { success: false, error: 'Choose tale, raw or charm.' },
@@ -124,22 +141,6 @@ export async function POST(request: NextRequest) {
 
     if (!title && kind !== 'charm') {
       return NextResponse.json({ success: false, error: 'A title is required.' }, { status: 400 });
-    }
-
-    const lengths: [string, string, number][] = [
-      ['name', authorName, submissionLimits.authorName],
-      ['email', authorEmail, submissionLimits.authorEmail],
-      ['title', title, submissionLimits.title],
-      ['overview', description, submissionLimits.description],
-      ['piece', rawContent, pieceLimits.content],
-      ...tags.map((tag): [string, string, number] => ['tag', tag, pieceLimits.tag]),
-    ];
-    const tooLong = lengths.find(([, text, limit]) => text.length > limit);
-    if (tooLong) {
-      return NextResponse.json(
-        { success: false, error: `Your ${tooLong[0]} is too long. Use up to ${tooLong[2]} characters.` },
-        { status: 400 }
-      );
     }
 
     await connectToDatabase();

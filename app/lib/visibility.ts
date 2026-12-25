@@ -71,8 +71,8 @@ export async function searchConditions(search: string, fields: string[]): Promis
   ];
 }
 
-/** Display names by account id. */
-async function getDisplayNames(pieces: OwnedPiece[]) {
+/** Display names by account id. Accounts without a name to show are left out. */
+export async function getDisplayNames(pieces: OwnedPiece[]) {
   const ids = new Set(
     pieces.filter((piece) => piece.authorId && !piece.submissionId).map((piece) => String(piece.authorId))
   );

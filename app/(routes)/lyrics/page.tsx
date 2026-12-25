@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 const LyricsPage = () => {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center">
+    <div className="flex min-h-[50svh] items-center justify-center">
       <h1 className="font-sans! text-sm uppercase tracking-[0.18em]! text-muted">
         Lyrics are being written
       </h1>

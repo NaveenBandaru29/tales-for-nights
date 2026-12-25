@@ -3,16 +3,16 @@
 import { useState } from 'react';
 import { useGetDeletedTalesQuery } from '@/app/hooks/queries/useTalesQuery';
 import { useRestoreTaleMutation } from '@/app/hooks/mutations/useTalesMutation';
-import { Recycle } from 'lucide-react';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
+import { RecycleIcon } from '@/app/components/ui/MotionIcons';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
 import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import { useConfirm } from '@/app/context/ConfirmProvider';
 import { restoreLock } from '@/app/utils/restoreLock';
 
 export default function TalesRecycleBin() {
-  const { user } = useCurrentUser();
+  const { user, isChecking } = useCurrentUser();
 
 
 
@@ -25,7 +25,7 @@ export default function TalesRecycleBin() {
   const { mutateAsync: restoreTale, isPending: isRestoring } = useRestoreTaleMutation();
   const confirm = useConfirm();
 
-  if (!user) return null;
+  if (!user && !isChecking) return null;
 
   // Restore asks for confirmation first.
   const handleRestore = async (tale: { _id: string; title?: string }) => {
@@ -43,8 +43,8 @@ export default function TalesRecycleBin() {
   return (
     <>
       <CustomTooltip title="Recycle bin">
-        <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm">
-          <Recycle size={18} />
+        <IconButton onClick={() => setRecycleOpen(true)} aria-label="Recycle bin" size="sm" className={user ? '' : 'invisible'}>
+          <RecycleIcon />
         </IconButton>
       </CustomTooltip>
 
@@ -65,7 +65,7 @@ export default function TalesRecycleBin() {
         )}
         onRestore={handleRestore}
         isRestoring={isRestoring}
-        lockedNote={(tale) => restoreLock(user, tale)}
+        lockedNote={(tale) => user && restoreLock(user, tale)}
       />
     </>
   );

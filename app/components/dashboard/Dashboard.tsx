@@ -16,6 +16,7 @@ import type { ManagedKind } from '@/app/components/admin/AdminManageCard';
 import TalesRecycleBin from '@/app/components/tales/TalesRecycleBin';
 import RawRecycleBin from '@/app/components/raw/RawRecycleBin';
 import CharmRecycleBin from '@/app/components/charm/CharmRecycleBin';
+import ReaderResponses from '@/app/components/dashboard/ReaderResponses';
 import Button from '@/app/components/ui/Button';
 import LinkButton from '@/app/components/ui/LinkButton';
 
@@ -32,6 +33,8 @@ interface View {
   kind: ManagedKind;
   page: number;
   search: string;
+  /** "Reader responses" is open. */
+  responses: boolean;
 }
 
 /** What the dashboard shows. It is in the address, so Back and reload keep it. */
@@ -41,20 +44,22 @@ function useDashboardView() {
   const page = Math.max(1, parseInt(params.get('page') || '', 10) || 1);
   const all = params.get('view') === 'all';
   const search = params.get('q') ?? '';
+  const responses = params.get('responses') === '1';
 
   /** Changes only what is given. Anything but a new page starts from page 1. */
   const show = useCallback((change: Partial<View>) => {
-    const next = { all, kind, search, page: 1, ...change };
+    const next = { all, kind, search, responses, page: 1, ...change };
     const query = new URLSearchParams();
     if (next.all) query.set('view', 'all');
     if (next.kind !== 'tale') query.set('type', next.kind);
     if (next.search) query.set('q', next.search);
     if (next.page > 1) query.set('page', String(next.page));
+    if (next.responses) query.set('responses', '1');
     const text = query.toString();
     window.history.replaceState(null, '', text ? `?${text}` : window.location.pathname);
-  }, [all, kind, search]);
+  }, [all, kind, search, responses]);
 
-  return { all, kind, page, search, show };
+  return { all, kind, page, search, responses, show };
 }
 
 const tabsSx = {
@@ -160,7 +165,7 @@ function Content({ mine, kind, page, search, onShow }: ContentProps) {
 // confirmed.
 export default function Dashboard() {
   const { user, isAdmin } = useCurrentUser();
-  const { all, kind, page, search, show } = useDashboardView();
+  const { all, kind, page, search, responses, show } = useDashboardView();
   const mine = !(isAdmin && all);
 
   // Count of pieces waiting in the review queue, for the header badge.
@@ -168,7 +173,7 @@ export default function Dashboard() {
   const pendingCount = pendingSubmissions?.pagination?.total ?? 0;
 
   return (
-    <div className="mx-auto max-w-5xl pb-16 pt-10">
+    <div className="mx-auto max-w-5xl">
       <header className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           <p className="eyebrow truncate">{user?.name || user?.username}</p>
@@ -216,6 +221,8 @@ export default function Dashboard() {
           </Button>
         </div>
       )}
+
+      <ReaderResponses all={!mine} open={responses} onToggle={() => show({ page, responses: !responses })} />
 
       {/* The key keeps the rows of one view from showing while the other loads. */}
       <Content key={String(mine)} mine={mine} kind={kind} page={page} search={search} onShow={show} />

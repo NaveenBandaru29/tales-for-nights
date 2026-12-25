@@ -5,8 +5,11 @@ import { Tale } from '../../types';
 import { hiddenLabel } from '@/app/utils/hiddenLabel';
 import { useCurrentUser } from '@/app/hooks/useCurrentUser';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import IconButton from '@/app/components/ui/IconButton';
+import CommentCount, { commentCountClass, commentCountLabel } from '@/app/components/reactions/CommentCount';
+import LikeButton from '@/app/components/reactions/LikeButton';
+import { TrashIcon } from '@/app/components/ui/MotionIcons';
 import LocalDate from '@/app/components/ui/LocalDate';
 
 interface TaleCardProps {
@@ -31,7 +34,8 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
       >
         <Link
           href={`/tales/${tale._id}`}
-          className="flex flex-1 flex-col rounded-xl p-6 -outline-offset-2!"
+          // The link covers the whole card. The buttons lie above it.
+          className="flex flex-1 flex-col rounded-xl p-6 -outline-offset-2! before:absolute before:inset-0"
         >
           <span className="text-[11px] tracking-[0.14em] text-muted">
             <LocalDate date={tale.createdAt} />
@@ -46,8 +50,10 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
           <p className="mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-muted">
             {tale.description}
           </p>
+        </Link>
 
-          <div className="mt-6 flex flex-wrap items-center gap-1.5 border-t border-line pt-4">
+        <div className="mx-6 flex items-center justify-between gap-3 border-t border-line py-3">
+          <div className="flex flex-wrap items-center gap-1.5">
             {tale.tags?.slice(0, 3).map((tagLabel: string, index: number) => (
               <span className="chip" key={tagLabel + index}>
                 {tagLabel}
@@ -57,7 +63,21 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
               <span className="text-[11px] text-muted">+{tale.tags.length - 3}</span>
             )}
           </div>
-        </Link>
+          {!hidden && (
+            <div className="relative -mr-2 flex shrink-0">
+              <LikeButton kind="tale" piece={tale} />
+              {Boolean(tale.commentCount) && (
+                <Link
+                  href={`/tales/${tale._id}#comments`}
+                  aria-label={commentCountLabel(tale.commentCount)}
+                  className={commentCountClass}
+                >
+                  <CommentCount count={tale.commentCount} />
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
 
         {isManager && (onEdit || onDelete) && (
           <div className="absolute right-2 top-2 flex items-center gap-1 transition-opacity duration-(--press-hover-out) group-hover:duration-(--press-hover-in) [@media(hover:hover)]:sm:opacity-0 sm:group-hover:opacity-100 sm:focus-within:opacity-100">
@@ -82,7 +102,7 @@ export default function TaleCard({ tale, onEdit, onDelete }: TaleCardProps) {
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); onDelete(); }}
                   size="sm" variant="outline-danger"
                 >
-                  <Trash2 size={16} />
+                  <TrashIcon size={16} />
                 </IconButton>
               </CustomTooltip>
             )}

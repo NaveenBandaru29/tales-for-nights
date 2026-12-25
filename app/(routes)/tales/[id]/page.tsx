@@ -13,9 +13,9 @@ import {
   clipHtml,
   pageMetadata,
   publisher,
-  SHARE_IMAGE,
   SITE_NAME,
   SITE_URL,
+  taleImage,
 } from '@/app/lib/seo';
 import { getPageUser } from '@/app/lib/session';
 import { getTaleWithNeighbours } from '@/app/lib/tales';
@@ -66,6 +66,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: tale.title,
       description: describe(tale),
       path: `/tales/${tale._id}`,
+      // Readers cannot see a hidden tale, and its picture is not drawn either.
+      image: hiddenLabel(tale) ? undefined : taleImage(tale),
       article: { publishedTime: tale.createdAt, modifiedTime: tale.updatedAt, author, tags },
     }),
     keywords: tags,
@@ -85,7 +87,7 @@ function taleGraph(tale: Tale) {
       url,
       headline: tale.title,
       description: describe(tale),
-      image: SHARE_IMAGE.url,
+      image: taleImage(tale).url,
       datePublished: tale.createdAt,
       dateModified: tale.updatedAt,
       author: tale.author ? { '@type': 'Person', name: tale.author } : { '@id': publisher['@id'] },

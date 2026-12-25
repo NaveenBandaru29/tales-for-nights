@@ -14,6 +14,10 @@ import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import { motion } from "framer-motion";
 import { contentEnter } from "@/app/utils/motion";
 import IconButton from '@/app/components/ui/IconButton';
+import CommentCount, { commentCountClass, commentCountLabel } from '@/app/components/reactions/CommentCount';
+import Comments, { COMMENTS_ID } from '@/app/components/reactions/Comments';
+import LikeButton from '@/app/components/reactions/LikeButton';
+import { hiddenLabel } from '@/app/utils/hiddenLabel';
 import QuoteCardButton from '@/app/components/ui/QuoteCardButton';
 
 interface TaleDetailProps {
@@ -153,8 +157,18 @@ export default function TaleDetail({ id }: TaleDetailProps) {
             <EditorTextReadOnly content={tale.content} />
           </div>
 
+          {/* A draft takes no likes and no comments. */}
+          {!hiddenLabel(tale) && (
+            <div className="mt-10 flex">
+              <LikeButton kind="tale" piece={tale} className="-ml-2" />
+              <a href={`#${COMMENTS_ID}`} aria-label={commentCountLabel(tale.commentCount)} className={commentCountClass}>
+                <CommentCount key={tale._id} count={tale.commentCount} />
+              </a>
+            </div>
+          )}
+
           {/* Previous / Next */}
-          <div className="mt-14 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2">
+          <div className="mt-10 grid grid-cols-1 gap-3 border-t border-line pt-8 sm:grid-cols-2">
             {prevTale?._id ? (
               <Link
                 href={`/tales/${prevTale._id}`}
@@ -215,6 +229,13 @@ export default function TaleDetail({ id }: TaleDetailProps) {
           </div>
         </footer>
       </motion.article>
+
+      {!hiddenLabel(tale) && (
+        <section id={COMMENTS_ID} aria-labelledby="comments-title" className="surface mt-8 scroll-mt-28 px-5 py-8 sm:px-10">
+          <h2 id="comments-title" className="mb-5 font-display text-2xl text-ink">Comments</h2>
+          <Comments key={tale._id} kind="tale" pieceId={tale._id} />
+        </section>
+      )}
     </div>
   );
 }

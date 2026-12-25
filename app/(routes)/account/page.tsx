@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto max-w-5xl pb-16 pt-10">
+    <div className="mx-auto max-w-5xl">
       <header className="mb-10 border-b border-line pb-7">
         <p className="eyebrow">Account</p>
         <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">Account settings</h1>

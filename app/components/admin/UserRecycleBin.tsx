@@ -1,11 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { Recycle } from 'lucide-react';
 import { useGetDeactivatedUsersQuery } from '@/app/hooks/queries/useUsersQuery';
 import { ManagedUser } from '@/app/types';
 import CustomTooltip from '@/app/components/ui/CustomTooltip';
 import IconButton from '@/app/components/ui/IconButton';
+import { RecycleIcon } from '@/app/components/ui/MotionIcons';
 import RecycleBinDialog from '@/app/components/ui/RecycleBinDialog';
 
 interface UserRecycleBinProps {
@@ -24,7 +24,7 @@ export default function UserRecycleBin({ onReactivate, isReactivating }: UserRec
     <>
       <CustomTooltip title="Recycle bin">
         <IconButton onClick={() => setOpen(true)} aria-label="Recycle bin" size="sm">
-          <Recycle size={18} />
+          <RecycleIcon />
         </IconButton>
       </CustomTooltip>
 

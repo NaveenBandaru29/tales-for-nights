@@ -5,7 +5,7 @@ import type { Metadata, Viewport } from 'next';
 import Navbar from './components/common/Navbar';
 import Footer from './components/ui/Footer';
 import { Suspense } from 'react';
-import { LazyLoader } from './components/ui/Loader';
+import { PageSkeleton } from './components/ui/Loader';
 import dynamic from 'next/dynamic';
 import { ThemeProvider } from './context/ThemeContext';
 import EmotionRegistry from './context/EmotionRegistry';
@@ -36,6 +36,11 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  // The bar of a phone browser gets the colour of the page (`--paper`).
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f4f1e9' },
+    { media: '(prefers-color-scheme: dark)', color: '#0e0d0b' },
+  ],
 };
 
 // No canonical address here: every page would inherit it and name the home page as
@@ -86,7 +91,8 @@ export const metadata: Metadata = {
   other: {
     'mobile-web-app-capable': 'yes',
     'apple-mobile-web-app-capable': 'yes',
-    'apple-mobile-web-app-status-bar-style': 'black-translucent',
+    // `black-translucent` would put the page under the clock of an iPhone once installed.
+    'apple-mobile-web-app-status-bar-style': 'default',
   },
 };
 
@@ -106,16 +112,16 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${outfit.variable} ${displaySerif.variable} min-h-screen bg-paper font-sans text-ink antialiased transition-colors duration-300`}>
+      <body className={`${outfit.variable} ${displaySerif.variable} min-h-svh bg-paper font-sans text-ink antialiased transition-colors duration-300`}>
         <EmotionRegistry>
-          <Suspense fallback={<LazyLoader />}>
+          <Suspense fallback={<PageSkeleton className="mx-auto w-full max-w-6xl px-4 pt-24 sm:px-6 sm:pt-28" />}>
             <ReduxProvider>
               <TanstackProvider>
                 <ThemeProvider>
                   <MuiThemeBridge>
                     <AuthProvider>
                       <ConfirmProvider>
-                        <div className="flex min-h-screen flex-col">
+                        <div className="flex min-h-svh flex-col">
                           <a
                             href="#content"
                             className="btn-primary sr-only rounded-lg px-4 py-2 text-sm focus:not-sr-only focus:fixed! focus:left-4 focus:top-4 focus:z-[60] focus:px-4! focus:py-2!"

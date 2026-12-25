@@ -32,6 +32,28 @@ const placeSweep = (from?: Element) => {
     style.setProperty('--sweep-reach', `${Math.ceil(reach)}px`);
 };
 
+// A slow phone cannot draw the whole page twice for every frame. After two frames
+// that took longer than 1/24 of a second, the new theme shows at once.
+const endWhenSlow = (sweep: ViewTransition) => {
+    let isOver = false;
+    const stop = () => {
+        isOver = true;
+    };
+    sweep.finished.then(stop, stop);
+
+    let last = performance.now();
+    let lateFrames = 0;
+    const check = () => {
+        if (isOver) return;
+        const now = performance.now();
+        if (now - last > 1000 / 24) lateFrames += 1;
+        last = now;
+        if (lateFrames === 2) sweep.skipTransition();
+        else requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+};
+
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     const isDarkMode = useSyncExternalStore(onThemeChange, isDark, () => false);
 
@@ -57,15 +79,17 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
             if (isLatest()) root.toggleAttribute('data-theme-switching', false);
         };
         // While the sweep runs, the browser sends every click to <html>. Give each
-        // one back to what is under the pointer.
+        // one back to what is under the pointer. Firefox only misses the button, and
+        // sends its clicks to the box around it.
         const catchLostClick = (event: MouseEvent) => {
-            if (!isLatest() || event.target !== root) return;
+            if (!isLatest() || from?.contains(event.target as Node)) return;
             const { clientX: x, clientY: y } = event;
             const box = from?.getBoundingClientRect();
             if (box && x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
                 toggleDarkMode(from);
                 return;
             }
+            if (event.target !== root) return;
             // Anything else ends the sweep first, because the page has no targets until then.
             const passOn = () => {
                 const target = document.elementFromPoint(x, y);
@@ -100,7 +124,10 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
         root.toggleAttribute('data-theme-sweep', true);
         const sweep = document.startViewTransition(apply);
         // `ready` rejects when a second click, or a hidden tab, skips the sweep.
-        sweep.ready.then(allowFades, () => {});
+        sweep.ready.then(() => {
+            allowFades();
+            endWhenSlow(sweep);
+        }, () => {});
         sweep.finished.then(finish, finish);
     };
 

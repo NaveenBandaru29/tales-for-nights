@@ -69,6 +69,11 @@
   --shake-distance: 6px;
   --shake-overshoot: 4px;
   --reveal-dur: 400ms;
+  --like-dur: 450ms;
+  --talk-dur: 500ms;
+  --send-dur: 600ms;
+  --icon-dur: 600ms;
+  --glow-dur: 1600ms;
   --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
   --theme-icon-dur: 600ms;
   --theme-sweep-dur: 700ms;
@@ -402,6 +407,262 @@ h3 {
     transform: none;
   }
 
+  /* The like button. On a like the heart fills with a bounce while a ring and small
+     sparks fly out. On an unlike the filling drops away and the line shakes its head.
+     It moves only after a tap: [data-moves]. */
+  .like-heart {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+
+  .like-heart > * {
+    grid-area: 1 / 1;
+  }
+
+  .like-heart[data-liked="true"] .like-heart__line,
+  .like-heart[data-liked="false"] .like-heart__fill {
+    opacity: 0;
+  }
+
+  .like-heart__ring,
+  .like-heart__spark {
+    border-radius: 9999px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .like-heart__ring {
+    position: absolute;
+    inset: -8px;
+    border: 2px solid var(--brass);
+  }
+
+  .like-heart__spark {
+    width: 4px;
+    height: 4px;
+    background: var(--brass);
+  }
+
+  .like-heart[data-moves="true"][data-liked="true"] .like-heart__fill {
+    animation: like-fill var(--like-dur) ease-out;
+  }
+
+  .like-heart[data-moves="true"] .like-heart__ring {
+    animation: like-ring var(--like-dur) var(--ease-smooth-out);
+  }
+
+  .like-heart[data-moves="true"] .like-heart__spark {
+    animation: like-spark calc(var(--like-dur) * 1.2) var(--ease-smooth-out) 80ms;
+  }
+
+  .like-heart[data-moves="true"][data-liked="false"] .like-heart__fill {
+    animation: like-drop calc(var(--like-dur) * 0.6) ease-in;
+  }
+
+  .like-heart[data-moves="true"][data-liked="false"] .like-heart__line {
+    animation: like-shake calc(var(--like-dur) * 0.8) ease-out;
+  }
+
+  /* The new number comes from below on a like and from above on an unlike. The number of
+     comments moves the same way. */
+  .like-count[data-moves="true"] {
+    --from: 8px;
+    display: inline-block;
+    animation: like-count var(--duration-fast) var(--ease-smooth-out);
+  }
+
+  .like-count[data-moves="true"][data-liked="false"] {
+    --from: -8px;
+  }
+
+  /* The speech bubble. With a new comment it swells while three dots type in it, with one
+     less it sinks back. Under the mouse the dots show, as an invitation to write. */
+  .talk-bubble {
+    overflow: visible;
+  }
+
+  .talk-bubble__shape {
+    /* The tail of the bubble stays where it is. */
+    transform-origin: 3px 21px;
+  }
+
+  .talk-bubble__dot {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    transform: translateY(2px) scale(0.4);
+    transition:
+      opacity var(--duration-quick) ease-out,
+      transform var(--duration-fast) var(--ease-bounce);
+  }
+
+  @media (hover: hover) {
+    .talk-button:hover .talk-bubble__dot {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(var(--i) * 60ms);
+    }
+  }
+
+  .talk-bubble[data-moves="up"] .talk-bubble__shape {
+    animation: talk-swell var(--talk-dur) ease-out;
+  }
+
+  .talk-bubble[data-moves="up"] .talk-bubble__dot {
+    animation: talk-type calc(var(--talk-dur) * 1.4) ease-out calc(120ms + var(--i) * 110ms) backwards;
+  }
+
+  .talk-bubble[data-moves="down"] .talk-bubble__shape {
+    animation: talk-sink calc(var(--talk-dur) * 0.7) ease-out;
+  }
+
+  /* The paper plane on "Post": it flies off, and the next one comes in from below. */
+  .send-plane[data-flies="true"] {
+    animation: send-fly var(--send-dur) ease-in;
+  }
+
+  /* The pin of a comment you have just pinned falls into place. */
+  .pin-drop {
+    transform-origin: 50% 100%;
+    animation: pin-drop var(--talk-dur) ease-out backwards;
+  }
+
+  /* The icons of pin, delete, restore and download. Under the mouse a part of them moves a
+     little, to show what the button does. When it is done they play in full: [data-moves]. */
+  .motion-icon {
+    overflow: visible;
+  }
+
+  .motion-icon__part {
+    /* Turns and scales are about the middle of the icon, unless said below. */
+    transform-origin: 12px 12px;
+    transition: transform var(--duration-fast) var(--ease-smooth-out);
+  }
+
+  .motion-icon[data-icon="pin"] .motion-icon__part {
+    transform-origin: 12px 22px;
+  }
+
+  .motion-icon[data-icon="trash"] .motion-icon__part {
+    transform-origin: 20px 6px;
+  }
+
+  .motion-icon__body {
+    transform-origin: 12px 22px;
+  }
+
+  .motion-icon__tick {
+    opacity: 0;
+    stroke-dasharray: 1;
+  }
+
+  @media (hover: hover) {
+    :is(button, [role="menuitem"]):hover > .motion-icon,
+    [role="menuitem"]:hover .motion-icon {
+      &[data-icon="pin"] .motion-icon__part {
+        transform: rotate(-14deg);
+      }
+
+      &[data-icon="trash"] .motion-icon__part {
+        transform: translateY(-1.5px) rotate(14deg);
+      }
+
+      &[data-icon="restore"] .motion-icon__part {
+        transform: rotate(-40deg);
+      }
+
+      &[data-icon="recycle"] .motion-icon__part {
+        transform: rotate(120deg);
+        transition-duration: var(--like-dur);
+      }
+
+      &[data-icon="download"] .motion-icon__part {
+        transform: translateY(2px);
+      }
+    }
+  }
+
+  /* It waits for the pop-up that asked to fade. */
+  .motion-icon[data-icon="pin"][data-moves="on"] .motion-icon__part {
+    animation: pin-drop var(--talk-dur) ease-out var(--duration-quick) backwards;
+  }
+
+  .motion-icon[data-icon="pin"][data-moves="off"] .motion-icon__part {
+    animation: pin-out var(--talk-dur) ease-out var(--duration-quick);
+  }
+
+  .motion-icon[data-icon="trash"][data-moves="on"] .motion-icon__part {
+    animation: trash-lid var(--icon-dur) ease-out var(--duration-quick);
+  }
+
+  .motion-icon[data-icon="trash"][data-moves="on"] .motion-icon__body {
+    animation: trash-body var(--icon-dur) ease-out var(--duration-quick);
+  }
+
+  .motion-icon[data-icon="restore"][data-moves="on"] .motion-icon__part {
+    animation: restore-turn var(--icon-dur) var(--ease-smooth-out) var(--duration-quick);
+  }
+
+  .motion-icon[data-icon="download"][data-moves="busy"] .motion-icon__part {
+    animation: download-fall var(--icon-dur) ease-in infinite;
+  }
+
+  .motion-icon[data-icon="download"][data-moves="done"] {
+    color: var(--brass);
+  }
+
+  .motion-icon[data-icon="download"][data-moves="done"] .motion-icon__part {
+    opacity: 0;
+    animation: download-land calc(var(--icon-dur) * 0.5) ease-in;
+  }
+
+  .motion-icon[data-icon="download"][data-moves="done"] .motion-icon__tick {
+    opacity: 1;
+    animation: download-tick calc(var(--icon-dur) * 0.6) var(--ease-smooth-out) calc(var(--icon-dur) * 0.4) backwards;
+  }
+
+  /* Your own new comment, for a moment. */
+  .fresh-glow {
+    border-radius: var(--radius-field);
+    animation: fresh-glow var(--glow-dur) ease-out;
+  }
+
+  /* Content that opens in place. The row grows from nothing to the height of what is in it. */
+  .t-unfold {
+    display: grid;
+    grid-template-rows: 0fr;
+    grid-template-columns: minmax(0, 1fr);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--duration-quick) var(--ease-smooth-out),
+      opacity var(--duration-quick) var(--ease-smooth-out),
+      visibility 0s var(--duration-quick);
+  }
+
+  .t-unfold[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition-duration: var(--duration-fast), var(--duration-fast), 0s;
+    transition-delay: 0s;
+  }
+
+  .t-unfold__inner {
+    min-height: 0;
+    overflow: hidden;
+    /* Room at the sides for focus rings and the glow of a new comment. */
+    margin-inline: -8px;
+    padding-inline: 8px;
+  }
+
+  /* Once it is open, nothing cuts the focus rings inside. */
+  .t-unfold[data-open="true"] > .t-unfold__inner {
+    overflow: visible;
+    animation: t-unfold-clip var(--duration-fast);
+  }
+
   /* The theme button: a sun whose disc grows and is bitten into a crescent while
      its rays pull in and small stars come out. The `dark` class drives it, so the
      right shape is there from the first paint. */
@@ -499,6 +760,283 @@ h3 {
   /* A list that takes the place of its grey stand-in. */
   .t-reveal {
     animation: t-reveal var(--reveal-dur) ease-in-out;
+  }
+}
+
+@keyframes like-fill {
+  0% {
+    transform: scale(0);
+  }
+  45% {
+    transform: scale(1.35);
+  }
+  70% {
+    transform: scale(0.9);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes like-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes like-spark {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--turn)) translateY(-7px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn)) translateY(-20px) scale(0.3);
+  }
+}
+
+@keyframes like-drop {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.6);
+  }
+}
+
+@keyframes like-shake {
+  0% {
+    transform: scale(0.85);
+  }
+  30% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes talk-swell {
+  0% {
+    transform: scale(0.7) rotate(-8deg);
+    stroke: var(--brass);
+  }
+  45% {
+    transform: scale(1.22) rotate(3deg);
+    stroke: var(--brass);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes talk-type {
+  0% {
+    opacity: 0;
+    transform: translateY(2px) scale(0.4);
+    fill: var(--brass);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-2.5px);
+    fill: var(--brass);
+  }
+  45%,
+  75% {
+    opacity: 1;
+    transform: none;
+    fill: var(--brass);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes talk-sink {
+  0% {
+    transform: scale(1.1);
+  }
+  45% {
+    transform: scale(0.84) rotate(-6deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes send-fly {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-2px, 2px);
+  }
+  45% {
+    opacity: 0;
+    transform: translate(12px, -12px) scale(0.8);
+  }
+  46% {
+    opacity: 0;
+    transform: translate(-9px, 9px) scale(0.8);
+    animation-timing-function: var(--ease-smooth-out);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes pin-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(18deg) scale(1.3);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(1.5px);
+  }
+  70% {
+    transform: rotate(-10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes pin-out {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-5px) rotate(16deg);
+  }
+  60% {
+    transform: translateY(-3px) rotate(-10deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes trash-lid {
+  0% {
+    transform: none;
+  }
+  35%,
+  50% {
+    transform: translateY(-3px) rotate(28deg);
+  }
+  70% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes trash-body {
+  0%,
+  62% {
+    transform: none;
+  }
+  74% {
+    transform: scale(1.08, 0.9);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes restore-turn {
+  0% {
+    transform: none;
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes download-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  35%,
+  60% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@keyframes download-land {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(5px) scale(0.7);
+  }
+}
+
+@keyframes download-tick {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fresh-glow {
+  0%,
+  30% {
+    background-color: var(--brass-soft);
+    box-shadow: 0 0 0 8px var(--brass-soft);
+  }
+  100% {
+    background-color: transparent;
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@keyframes t-unfold-clip {
+  from,
+  to {
+    overflow: hidden;
+  }
+}
+
+@keyframes like-count {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from));
   }
 }
 
@@ -618,6 +1156,27 @@ h3 {
     animation: none;
   }
 
+  .like-heart *,
+  .like-count[data-moves],
+  .talk-bubble *,
+  .send-plane,
+  .pin-drop,
+  .motion-icon *,
+  .fresh-glow,
+  .t-unfold > * {
+    animation: none !important;
+  }
+
+  .t-unfold,
+  .talk-bubble__dot,
+  .motion-icon__part {
+    transition: none !important;
+  }
+
+  .motion-icon__part {
+    transform: none !important;
+  }
+
   .t-press:active,
   .t-lift:has(> a:active) {
     scale: none;
@@ -683,6 +1242,14 @@ h3 {
 
 .prose :where(hr):not(:where([class~="not-prose"] *)) {
   border-color: var(--line);
+}
+
+/* The text that shows until the editor starts (FirstText) breaks its lines like
+   the editor does. A different height would move the page under a finger. */
+.first-text {
+  font-feature-settings: "liga" 0;
+  overflow-wrap: break-word;
+  white-space: break-spaces;
 }
 
 /* A small gap between the paragraphs of a tale. An empty line that a writer left

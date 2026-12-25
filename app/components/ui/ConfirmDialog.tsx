@@ -2,17 +2,14 @@
 
 import {
   Archive,
-  Trash2,
   CircleAlert,
   CircleHelp,
-  Pin,
   CircleMinus,
-  RotateCcw,
   ArchiveRestore,
-  type LucideIcon,
 } from 'lucide-react';
 import AppDialog from './AppDialog';
 import Button from './Button';
+import { PinIcon, RestoreIcon, TrashIcon } from './MotionIcons';
 
 export type ConfirmActionType =
   | 'delete'
@@ -31,7 +28,8 @@ interface ActionPreset {
   description: string;
   confirmText: string;
   tone: ConfirmTone;
-  Icon: LucideIcon;
+  /** The pin, the bin and the arrow move once as the pop-up opens. */
+  icon: React.ReactNode;
 }
 
 // One place for words, icon and colour of each action. Add a new action type
@@ -42,56 +40,56 @@ const PRESETS: Record<ConfirmActionType, ActionPreset> = {
     description: 'It will move to the recycle bin. You can restore it later.',
     confirmText: 'Delete',
     tone: 'danger',
-    Icon: Trash2,
+    icon: <TrashIcon size={22} moves="on" />,
   },
   remove: {
     title: 'Remove this item?',
     description: 'It will be taken off this list.',
     confirmText: 'Remove',
     tone: 'danger',
-    Icon: CircleMinus,
+    icon: <CircleMinus size={22} />,
   },
   restore: {
     title: 'Restore this item?',
     description: 'It will return to the active list.',
     confirmText: 'Restore',
     tone: 'success',
-    Icon: RotateCcw,
+    icon: <RestoreIcon size={22} moves="on" />,
   },
   pin: {
     title: 'Pin this item?',
     description: 'Pinned items sit at the top of the list.',
     confirmText: 'Pin',
     tone: 'info',
-    Icon: Pin,
+    icon: <PinIcon size={22} moves="on" />,
   },
   unpin: {
     title: 'Remove this pin?',
     description: 'The item goes back to its usual place in the list.',
     confirmText: 'Unpin',
     tone: 'neutral',
-    Icon: Pin,
+    icon: <PinIcon size={22} moves="off" />,
   },
   archive: {
     title: 'Archive this item?',
     description: 'It will move to the archive. You can unarchive it later.',
     confirmText: 'Archive',
     tone: 'info',
-    Icon: Archive,
+    icon: <Archive size={22} />,
   },
   unarchive: {
     title: 'Unarchive this item?',
     description: 'It will return to the active list.',
     confirmText: 'Unarchive',
     tone: 'success',
-    Icon: ArchiveRestore,
+    icon: <ArchiveRestore size={22} />,
   },
   custom: {
     title: 'Are you sure?',
     description: 'Please confirm this action.',
     confirmText: 'Confirm',
     tone: 'neutral',
-    Icon: CircleHelp,
+    icon: <CircleHelp size={22} />,
   },
 };
 
@@ -132,7 +130,6 @@ export default function ConfirmDialog({
   errorMessage,
 }: ConfirmDialogProps) {
   const preset = PRESETS[actionType] ?? PRESETS.custom;
-  const Icon = preset.Icon;
   const tone = preset.tone;
   const showError = Boolean(errorMessage) && !isLoading;
 
@@ -150,7 +147,7 @@ export default function ConfirmDialog({
           className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${TONE_ICON[tone]}`}
           aria-hidden="true"
         >
-          <Icon size={22} />
+          {preset.icon}
         </span>
       }
     >

@@ -10,7 +10,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
   }, [error]);
 
   return (
-    <div className="mx-auto flex min-h-[75vh] w-full max-w-md flex-col justify-center px-4 text-center">
+    <div className="mx-auto flex min-h-[75svh] w-full max-w-md flex-col justify-center px-4 text-center">
       <p className="eyebrow">Something broke</p>
       <h1 className="mt-3 text-4xl leading-tight text-ink sm:text-5xl">This page did not load</h1>
       <p className="mt-4 text-sm text-muted">It is not your fault. Try again, or come back in a while.</p>

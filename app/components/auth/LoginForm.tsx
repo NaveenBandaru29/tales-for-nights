@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { setUser } from '@/app/store/slices/authSlice';
 import { Backdrop, CircularProgress } from '@mui/material';
 import Button from '../ui/Button';
+import { currentReturnPath, safeReturnPath, withReturnPath } from '@/app/utils/returnPath';
 import PasswordField from '../ui/PasswordField';
 import TextField from '../ui/TextField';
 
@@ -19,7 +20,8 @@ export default function LoginForm() {
   const [failures, setFailures] = useState(0);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
-  const justRegistered = useSearchParams().get('registered') === '1';
+  const address = useSearchParams();
+  const justRegistered = address.get('registered') === '1';
   const dispatch = useDispatch();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -32,7 +34,7 @@ export default function LoginForm() {
           const { user } = response;
           localStorage.setItem("user", JSON.stringify(user));
           dispatch(setUser(user));
-          router.push('/dashboard');
+          router.push(currentReturnPath() ?? '/dashboard');
           setError("");
         }
       },
@@ -54,7 +56,7 @@ export default function LoginForm() {
           role="status"
           className="mb-6 rounded-lg border border-success/30 bg-success/10 px-4 py-3 text-center text-sm text-success"
         >
-          Your account is ready. Sign in to start writing.
+          Your account is ready. Sign in to continue.
         </div>
       )}
 
@@ -109,7 +111,7 @@ export default function LoginForm() {
 
       <p className="mt-6 text-center text-sm text-muted">
         New here?{' '}
-        <Link href="/signup" className="text-brass underline underline-offset-4">
+        <Link href={withReturnPath('/signup', safeReturnPath(address.get('next')))} className="text-brass underline underline-offset-4">
           Create an account
         </Link>
       </p>

@@ -11,6 +11,22 @@ interface AuthProviderProps {
   children: React.ReactNode;
 }
 
+// Leaving or reloading the page cancels a check that still runs. That says nothing
+// about the session, so it must not sign the person out. This listens from the start
+// of the script, because a page can be left before React runs its effects.
+let isLeaving = false;
+if (typeof window !== 'undefined') {
+  const onLeave = () => {
+    isLeaving = true;
+  };
+  window.addEventListener('beforeunload', onLeave);
+  window.addEventListener('pagehide', onLeave);
+  // The Back button can bring this same page back.
+  window.addEventListener('pageshow', () => {
+    isLeaving = false;
+  });
+}
+
 export default function AuthProvider({ children }: AuthProviderProps) {
   const dispatch = useDispatch();
   const store = useStore<RootState>();
@@ -28,7 +44,8 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         } else {
           dispatch(logout());
         }
-      } catch {
+      } catch (error) {
+        if (isLeaving && axios.isAxiosError(error) && !error.response) return;
         // The check failed: the session is over, the server errored, or the
         // network is down. Clear the session so the guard redirects instead of
         // waiting forever, and the UI never shows actions the API refuses.
