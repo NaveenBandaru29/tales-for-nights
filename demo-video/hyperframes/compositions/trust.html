@@ -1,0 +1,26 @@
+<template>
+<style>@font-face{font-family:'Instrument Serif';src:url(assets/fonts/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2)}
+@font-face{font-family:'Outfit';font-weight:100 900;src:url(assets/fonts/c0680f1bdb3a2e90-s.p.1gsd1jahc5dg_.woff2)}
+#root{position:absolute;inset:0;overflow:hidden;background:#0E0D0B;color:#F3EEE3;font-family:'Instrument Serif',serif}
+.w{display:inline-block;white-space:pre}.sans{font-family:Outfit,sans-serif}
+.art{position:absolute;left:0;top:0;width:100%;height:100%}
+#art{position:absolute;left:0;top:-34px;width:1920px;height:1146px}
+#head{position:absolute;left:560px;top:250px;width:1000px;font-size:138px;line-height:1;letter-spacing:-.015em}
+.row{position:absolute;left:566px;width:830px;height:104px;font:400 42px/104px Outfit,sans-serif;color:#F3EEE3}
+.row i{position:absolute;left:0;top:0;width:100%;height:2px;background:#3A342A;transform-origin:0 50%}</style>
+<div id="root" data-composition-id="trust" data-width="1920" data-height="1080">
+<div id="trust-scene" class="clip" data-start="0" data-duration="12.5" style="position:absolute;inset:0">
+<div id="art" data-layout-allow-overflow><img class="art lamp" src="assets/art/charm-lanterns-dark.webp" style="clip-path:inset(7.33% 82.50% 55.50% 8.12%);transform-origin:12.8% 7.3%"><img class="art lamp" src="assets/art/charm-lanterns-dark.webp" style="clip-path:inset(48.17% 74.06% 6.81% 12.50%);transform-origin:19.2% 48.2%"><img class="art lamp" src="assets/art/charm-lanterns-dark.webp" style="clip-path:inset(3.14% 15.31% 64.40% 76.25%);transform-origin:80.5% 3.1%"><img class="art lamp" src="assets/art/charm-lanterns-dark.webp" style="clip-path:inset(6.81% 7.81% 50.26% 84.84%);transform-origin:88.5% 6.8%"></div><div id="head"><span class="w hd" data-t="1.8">Built </span><span class="w hd" data-t="2.08">to </span><span class="w hd" data-t="2.24">be </span><span class="w hd" data-t="2.34">trusted. </span></div><div class="row" data-t="3.5" style="top:470px"><i></i><span>Hashed passwords</span></div><div class="row" data-t="4.68" style="top:574px"><i></i><span>Protected sessions</span></div><div class="row" data-t="6.2" style="top:678px"><i></i><span>Limited sign-in attempts</span></div><div class="row" data-t="7.95" style="top:782px"><i></i><span>Every permission checked on the server</span></div>
+</div></div>
+<script src="assets/gsap.min.js"></script>
+<script>
+(()=>{const q=s=>document.querySelectorAll('[data-composition-id="trust"] '+s);const tl=gsap.timeline({paused:true});
+const at=(s,from,to,t)=>tl.fromTo(q(s),from,to,t);
+q('.lamp').forEach((e,i)=>{tl.fromTo(e,{opacity:0},{opacity:.2,duration:1,ease:'power1.out'},.15+i*.12)});
+q('.hd').forEach(e=>tl.fromTo(e,{opacity:0,y:40},{opacity:1,y:0,duration:.6,ease:'power3.out'},+e.dataset.t-.1));
+q('.row').forEach((r,i)=>{const t=+r.dataset.t,l=q('.lamp')[i];tl.fromTo(r.children[0],{scaleX:0},{scaleX:1,duration:.7,ease:'power3.out'},t-.1);tl.fromTo(r.children[1],{opacity:0,y:18},{opacity:1,y:0,duration:.5,ease:'power3.out'},t);
+tl.to(l,{opacity:1,duration:.18,ease:'power2.out'},t);tl.fromTo(l,{rotation:0},{rotation:i%2?-3:3,duration:.7,ease:'power2.out'},t);tl.to(l,{rotation:i%2?1.6:-1.6,duration:1.1,ease:'sine.inOut'},t+.7);tl.to(l,{rotation:0,duration:1.2,ease:'sine.inOut'},t+1.8)});
+tl.fromTo(q('#art'),{scale:1.05},{scale:1,duration:12,ease:'sine.out'},0);
+tl.set({},{},12.5);window.__timelines=window.__timelines||{};window.__timelines['trust']=tl})();
+</script>
+</template>

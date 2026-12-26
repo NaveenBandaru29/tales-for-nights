@@ -1,0 +1,29 @@
+<template>
+<style>@font-face{font-family:'Instrument Serif';src:url(assets/fonts/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2)}
+@font-face{font-family:'Outfit';font-weight:100 900;src:url(assets/fonts/c0680f1bdb3a2e90-s.p.1gsd1jahc5dg_.woff2)}
+#root{position:absolute;inset:0;overflow:hidden;background:#0E0D0B;color:#F3EEE3;font-family:'Instrument Serif',serif}
+.w{display:inline-block;white-space:pre}.sans{font-family:Outfit,sans-serif}
+.art{position:absolute;left:0;top:0;width:100%;height:100%}
+.line{position:absolute;left:200px;top:404px;width:1500px;font-size:132px;line-height:1.08;letter-spacing:-.01em}
+.loud{position:absolute;font-weight:800;line-height:1;letter-spacing:-.02em;white-space:nowrap;color:#E9E9EC}
+#noise{position:absolute;inset:0;opacity:0;background:#1a1a1d}#cut{position:absolute;inset:0;background:#0E0D0B;opacity:0}
+#lamp{position:absolute;left:206px;top:330px;width:14px;height:14px;border-radius:50%;background:#D9A45F}</style>
+<div id="root" data-composition-id="opening" data-width="1920" data-height="1080">
+<div id="opening-scene" class="clip" data-start="0" data-duration="9" style="position:absolute;inset:0">
+<div id="lamp"></div><div class="line" id="one"><span class="w say" data-t="1.2">Some </span><span class="w say" data-t="1.68">things </span><span class="w say" data-t="1.98">can </span><span class="w say" data-t="2.16">only </span><span class="w say" data-t="2.52">be </span><span class="w say" data-t="2.7">said </span><br><span class="w say" data-t="2.96">after </span><span class="w say" data-t="3.34">midnight. </span></div>
+<div id="noise" data-layout-allow-overlap><div class="loud sans" data-t="5.35" style="left:90px;top:40px;font-size:190px">NEW</div><div class="loud sans" data-t="5.72" style="left:560px;top:64px;font-size:150px">LIVE NOW</div><div class="loud sans" data-t="6.0" style="left:1318px;top:92px;font-size:104px">TRENDING</div><div class="loud sans" data-t="6.24" style="left:96px;top:270px;font-size:164px">DON’T MISS THIS</div><div class="loud sans" data-t="6.46" style="left:1420px;top:290px;font-size:132px">SHARE</div><div class="loud sans" data-t="6.64" style="left:90px;top:480px;font-size:140px">WATCH NEXT</div><div class="loud sans" data-t="6.8" style="left:1070px;top:470px;font-size:156px">ONE MORE</div><div class="loud sans" data-t="6.95" style="left:96px;top:650px;font-size:210px">BREAKING</div><div class="loud sans" data-t="7.08" style="left:1262px;top:664px;font-size:82px">YOU MAY LIKE</div><div class="loud sans" data-t="7.2" style="left:1262px;top:760px;font-size:112px">SCROLL</div><div class="loud sans" data-t="7.3" style="left:96px;top:880px;font-size:168px">LAST CHANCE</div><div class="loud sans" data-t="7.38" style="left:1340px;top:892px;font-size:142px">SWIPE</div></div><div id="cut"></div>
+</div></div>
+<script src="assets/gsap.min.js"></script>
+<script>
+(()=>{const q=s=>document.querySelectorAll('[data-composition-id="opening"] '+s);const tl=gsap.timeline({paused:true});
+const at=(s,from,to,t)=>tl.fromTo(q(s),from,to,t);
+q('.say').forEach(e=>tl.fromTo(e,{opacity:0,y:26},{opacity:1,y:0,duration:.55,ease:'power3.out'},+e.dataset.t-.08));
+at('#lamp',{scale:0,opacity:0},{scale:1,opacity:1,duration:.9,ease:'power2.out'},.25);
+tl.to(q('#one'),{opacity:0,duration:.3,ease:'power2.in'},4.95);tl.to(q('#lamp'),{opacity:.0,duration:.25},5.05);
+tl.set(q('#noise'),{opacity:1},5.35);
+q('.loud').forEach((e,i)=>tl.fromTo(e,{opacity:0,scale:1.25},{opacity:1,scale:1,duration:.12,ease:'power4.out'},+e.dataset.t));
+tl.fromTo(q('#noise'),{scale:1},{scale:1.06,duration:2.9,ease:'power1.in'},5.35);
+tl.set(q('#cut'),{opacity:1},8.25);
+tl.set({},{},9);window.__timelines=window.__timelines||{};window.__timelines['opening']=tl})();
+</script>
+</template>

@@ -1,0 +1,30 @@
+{
+  "voice": "af_heart",
+  "lines": [
+    { "id": "01a", "scene": "hook", "text": "Some things can only be said after midnight." },
+    { "id": "01b", "scene": "hook", "text": "But most of the internet was built to be loud." },
+    { "id": "02a", "scene": "reveal", "text": "Tales for Nights is a quiet home for stories." },
+    { "id": "02b", "scene": "reveal", "text": "One place to read them, to write them, and to run the whole publication." },
+    { "id": "03a", "scene": "home", "text": "It opens like a picture book. Scroll, and every chapter leads to a different shelf." },
+    { "id": "04a", "scene": "library", "text": "Tales are the long stories. Search a title, a tag or an author, and the shelf answers while you type." },
+    { "id": "05a", "scene": "reader", "text": "Open one, and everything else steps back. Just the words, set for slow reading." },
+    { "id": "05b", "scene": "theme", "text": "Dark for the night. Light for the morning after." },
+    { "id": "06a", "scene": "short", "text": "Not every feeling needs a page. Charms are short lines to say out loud. Raws are the confessions you usually keep." },
+    { "id": "06b", "scene": "quote", "text": "And any line can leave as a quote card, ready to share." },
+    { "id": "07a", "scene": "talk", "text": "Readers can answer. With a like. With a comment. With a reply." },
+    { "id": "07b", "scene": "talk", "text": "And the writer can pin the one that matters most." },
+    { "id": "08a", "scene": "write", "text": "Writing starts with a free account, and one clean page." },
+    { "id": "08b", "scene": "write", "text": "Tag it. Format it. Preview it. Then press publish, and the tale is live." },
+    { "id": "09a", "scene": "dashboard", "text": "Every writer gets a dashboard. Their work, their numbers, and every new response, in one view." },
+    { "id": "09b", "scene": "bin", "text": "Deleted something by mistake? The recycle bin gives it back." },
+    { "id": "10a", "scene": "guest", "text": "And you do not need an account to be heard. Anyone can send in their words." },
+    { "id": "11a", "scene": "queue", "text": "For editors, every submission waits in one review queue." },
+    { "id": "11b", "scene": "queue", "text": "Read it in full. Publish it now, schedule it for a date, or decline it with a note." },
+    { "id": "12a", "scene": "admin", "text": "Administrators see all the content, and every account. Open the details, remove access, and give it back whenever you choose." },
+    { "id": "13a", "scene": "trust", "text": "Underneath, it is built to be trusted. Hashed passwords. Protected sessions. Limited sign-in attempts. And every permission, checked on the server." },
+    { "id": "14a", "scene": "phone", "text": "It fits in your hand, and installs like an app. And every tale you share carries its own cover." },
+    { "id": "15a", "scene": "close", "text": "Every night, someone has something to say." },
+    { "id": "15b", "scene": "close", "text": "Give it a place to stay." },
+    { "id": "15c", "scene": "close", "text": "Tales for Nights." }
+  ]
+}

@@ -1,0 +1,4 @@
+// Two sample readers answer the tale that was published in the film, so the dashboard has something new to show.
+const {BASE}=require('./lib.cjs');const fs=require('fs');
+(async()=>{const list=(await(await fetch(BASE+'/api/tales?limit=20')).json()).data;const id=list.find(t=>/Clockmaker/.test(t.title))._id;
+for(const[who,path,body]of[['ISHA','/api/reactions/like',{kind:'tale',id,liked:true}],['ISHA','/api/comments',{kind:'tale',id,text:'I stopped at the smallest clock too.'}]]){const c=JSON.parse(fs.readFileSync(`${__dirname}/../.cache/${who}.json`)).cookies.map(c=>c.name+'='+c.value).join('; ');const r=await fetch(BASE+path,{method:path.includes('like')?'PUT':'POST',headers:{cookie:c,'content-type':'application/json',origin:BASE},body:JSON.stringify(body)});console.log(path,r.status,(await r.text()).slice(0,120))}})()

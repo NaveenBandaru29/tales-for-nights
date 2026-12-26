@@ -1,0 +1,10 @@
+node_modules/
+.claude/
+.cache/
+.hyperframes/
+.tools/
+*.log
+public/
+build/
+.agents/
+footage/*.mp4

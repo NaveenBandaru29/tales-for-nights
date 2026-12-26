@@ -1,0 +1,33 @@
+<template>
+<style>@font-face{font-family:'Instrument Serif';src:url(assets/fonts/d902bc2bfdd0a4cb-s.p.1g73gv09-xcb6.woff2)}
+@font-face{font-family:'Outfit';font-weight:100 900;src:url(assets/fonts/c0680f1bdb3a2e90-s.p.1gsd1jahc5dg_.woff2)}
+#root{position:absolute;inset:0;overflow:hidden;background:#0E0D0B;color:#F3EEE3;font-family:'Instrument Serif',serif}
+.w{display:inline-block;white-space:pre}.sans{font-family:Outfit,sans-serif}
+.art{position:absolute;left:0;top:0;width:100%;height:100%}
+#stage{position:absolute;left:931.5px;top:273px;width:855px;height:532.5px;transform-origin:50% 50%}
+#name{position:absolute;left:0;right:0;top:784px;text-align:center;font-size:190px;line-height:1;letter-spacing:-.015em;white-space:nowrap}
+.verb{position:absolute;left:132px;font-size:176px;line-height:1;letter-spacing:-.015em}
+.sub{position:absolute;left:140px;font-size:32px;color:#A49D8E;letter-spacing:.01em}#dim{position:absolute;inset:0;background:#0E0D0B}</style>
+<div id="root" data-composition-id="reveal" data-width="1920" data-height="1080">
+<div id="reveal-scene" class="clip" data-start="0" data-duration="11" style="position:absolute;inset:0">
+<div id="stage" data-layout-allow-overflow><img class="art" id="r-base" src="assets/art/hero-base-dark.webp"><img class="art" id="r-stars-b" src="assets/art/hero-stars-b-dark.webp"><img class="art" id="r-stars-a" src="assets/art/hero-stars-a-dark.webp"><img class="art" id="r-moon" src="assets/art/hero-moon-dark.webp"></div><div id="dim"></div>
+<div id="name"><span class="w nm" data-t="0">Tales </span><span class="w nm" data-t="0">for </span><span class="w nm" data-t="0">Nights </span></div>
+<div class="verb" id="v1" style="top:236px">Read.</div><div class="verb" id="v2" style="top:448px">Write.</div><div class="verb" id="v3" style="top:660px">Run it all.</div>
+</div></div>
+<script src="assets/gsap.min.js"></script>
+<script>
+(()=>{const q=s=>document.querySelectorAll('[data-composition-id="reveal"] '+s);const tl=gsap.timeline({paused:true});
+const at=(s,from,to,t)=>tl.fromTo(q(s),from,to,t);
+tl.fromTo(q('#dim'),{opacity:1},{opacity:0,duration:1.1,ease:'power2.out'},.02);
+tl.fromTo(q('#stage'),{x:-399,y:-150,scale:1.72},{x:-399,y:-172,scale:1.42,duration:4.6,ease:'power2.out'},0);
+tl.fromTo(q('#r-moon'),{y:190,rotation:-7},{y:0,rotation:0,duration:2.6,ease:'power3.out'},0);
+tl.fromTo(q('#r-stars-a'),{y:-120},{y:0,duration:3.2,ease:'power3.out'},0);
+tl.fromTo(q('#r-stars-b'),{y:-210},{y:0,duration:3.6,ease:'power3.out'},0);
+q('.nm').forEach((e,i)=>tl.fromTo(e,{opacity:0,y:60},{opacity:1,y:0,duration:.8,ease:'power3.out'},1.0+i*.3));
+tl.to(q('#name'),{opacity:0,y:-34,duration:.4,ease:'power2.in'},4.65);
+tl.to(q('#stage'),{x:0,y:0,scale:1,duration:1.5,ease:'power3.inOut'},4.7);
+[['#v1',6.12],['#v2',7.02],['#v3',8.24]].forEach(([s,t])=>tl.fromTo(q(s),{opacity:0,x:-40},{opacity:1,x:0,duration:.6,ease:'power3.out'},t));
+[['#v1',9.95],['#v2',10.02],['#v3',10.09]].forEach(([s,t])=>tl.to(q(s),{opacity:0,x:-30,duration:.35,ease:'power2.in'},t));
+tl.set({},{},11);window.__timelines=window.__timelines||{};window.__timelines['reveal']=tl})();
+</script>
+</template>
