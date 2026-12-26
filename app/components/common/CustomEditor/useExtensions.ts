@@ -1,4 +1,4 @@
-import type { EditorOptions } from "@tiptap/core";
+import { isValidCSSStyleValue, type EditorOptions } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import type { EditorView } from "@tiptap/pm/view";
 import { Blockquote } from "@tiptap/extension-blockquote";
@@ -40,9 +40,12 @@ import {
     LinkBubbleMenuHandler,
     TableImproved,
 } from "mui-tiptap";
+import { readableColor } from "@/app/utils/readableColor";
 
 export type UseExtensionsOptions = {
     placeholder?: string;
+    /** Text to read, not to write. Colors then follow the theme of the reader. */
+    isReading?: boolean;
 };
 
 // A wide table scrolls sideways on a phone. While reading, the keyboard must be
@@ -75,8 +78,24 @@ const CustomSuperscript = Superscript.extend({
     excludes: "subscript",
 });
 
+// Only for reading. While writing, the text that is saved comes from this same markup.
+const ReadableColor = Color.extend({
+    addGlobalAttributes() {
+        return (this.parent?.() ?? []).map((group) => ({
+            ...group,
+            attributes: {
+                color: {
+                    ...group.attributes.color,
+                    renderHTML: ({ color }) => (isValidCSSStyleValue(color) ? { style: `color: ${readableColor(color)}` } : {}),
+                },
+            },
+        }));
+    },
+});
+
 export default function useExtensions({
     placeholder,
+    isReading = false,
 }: UseExtensionsOptions = {}): EditorOptions["extensions"] {
     return useMemo(() => {
         return [
@@ -119,7 +138,7 @@ export default function useExtensions({
                 defaultAlignment:"left"
             }),
             TextStyle,
-            Color,
+            isReading ? ReadableColor : Color,
             FontFamily,
             FontSize,
             Highlight.configure({ multicolor: true }),
@@ -134,5 +153,5 @@ export default function useExtensions({
             }),
             History,
         ];
-    }, [placeholder]);
+    }, [placeholder, isReading]);
 }

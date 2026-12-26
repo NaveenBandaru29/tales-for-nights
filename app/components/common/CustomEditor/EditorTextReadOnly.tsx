@@ -14,7 +14,7 @@ const withLinkName = (theme: Theme): Theme => ({
 })
 
 const RichText = ({ content }: { content: string }) => {
-    const extensions = useExtensions()
+    const extensions = useExtensions({ isReading: true })
     return (
         <ThemeProvider theme={withLinkName}>
             <RichTextReadOnly

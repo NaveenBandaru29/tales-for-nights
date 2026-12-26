@@ -3,6 +3,7 @@ import { styled, type CSSObject } from '@mui/material/styles'
 import { getEditorStyles } from 'mui-tiptap'
 import { appTheme } from '@/app/context/MuiThemeBridge'
 import { replaceUpTo } from '@/app/utils/plainText'
+import { readableColor } from '@/app/utils/readableColor'
 import { columnMinWidth } from './useExtensions'
 
 /**
@@ -81,7 +82,7 @@ const styleOf = (tag: Tag) => {
     for (const rule of decode(attribute(tag, 'style') ?? '').split(';')) {
         const [name, value] = rule.split(':')
         const key = STYLES[name.trim().toLowerCase()]
-        if (key && value) style[key] = value.trim()
+        if (key && value) style[key] = key === 'color' ? readableColor(value.trim()) : value.trim()
     }
     return style as CSSProperties
 }

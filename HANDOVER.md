@@ -26,6 +26,21 @@ The next task is accounts, content ownership and a common dashboard. A plan was 
 
 ## Work in progress
 
+### Product showcase film (26-Dec-2026, not committed)
+
+- `demo-video/` holds the source of a 2:57 narrated film of the app. It is separate from the app: it has its own `package.json`, and `eslint.config.mjs` now ignores it. Start with `demo-video/README.md` and `demo-video/STORYBOARD.md`. The finished film is `~/Documents/tfn_assets/TALES-FOR-NIGHTS-PRODUCT-SHOWCASE.mp4`.
+- The test database `bhanu` holds sample content for the film: 13 users, 8 tales, 6 raws, 9 charms, 13 comments, 519 likes and 5 submissions. `demo-video/sample-data/manifest.json` lists it. `node --env-file=../.env.local sample-data/seed.mjs --remove`, run inside `demo-video/`, takes all of it out.
+- `/lyrics` is unfinished and "Make admin" is switched off in the UI, so the film shows neither.
+
+### Scroll place of a tale, and readable writer colours (26-Dec-2026, not committed)
+
+Asked for by the user, after both showed up while the site was recorded.
+
+- A tale opened at the old scroll place, with its title out of view, when the reader came from a scrolled list or from the Next link. The loading page was shorter than the old scroll place, the browser moved the scroll up by itself, and Next.js took the top for visible and did not scroll. `TaleDetailSkeleton` (`Loader.tsx`) is now at least one screen high, as `app/loading.tsx` already was. Keep a loading page that tall.
+- Colours that a writer picked could not be read in one of the themes, such as dark blue on dark. `readableColor` (`app/utils/readableColor.ts`) keeps the hue and limits the lightness with `--text-l-min` and `--text-l-max` in `globals.css`. It is used only where pieces are read (`FirstText`, and `useExtensions` with `isReading`). The editor and the saved text keep the picked colour. Words on a highlight are left as they are.
+- Checked on a production build of a copy, with the test database read only, in Brave: scroll from 7 kinds of links at 1920 px, 3 scroll places at 375 px, Back to the list, contrast of all coloured words in Raw and one tale in both themes (4.6 or more), eslint. The type check of the build passes. `npx tsc` alone reports old files in `.next/dev/types` about the removed `/admin` pages. Not checked: Firefox, Safari, a real phone.
+- Seen, not changed: a coloured word that is also bold can show in the normal text colour, because the bold style sets its own colour.
+
 ### Scroll-driven landing page (24-Dec-2026, not committed)
 
 The spec and two mockups came from the user. New package: `lenis`. Framer Motion does the rest, so GSAP was not added.

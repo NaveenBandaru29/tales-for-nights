@@ -19,6 +19,9 @@
   --danger: #b23a2f;
   --success: #2c7351;
   --info: #336699;
+  /* How light a colour that a writer picked may be on this theme (readableColor). */
+  --text-l-min: 0;
+  --text-l-max: 0.52;
 }
 
 .dark {
@@ -33,6 +36,8 @@
   --danger: #e06a5d;
   --success: #7fc7a3;
   --info: #8fb8e0;
+  --text-l-min: 0.68;
+  --text-l-max: 1;
 }
 
 @theme {
@@ -1242,6 +1247,12 @@ h3 {
 
 .prose :where(hr):not(:where([class~="not-prose"] *)) {
   border-color: var(--line);
+}
+
+/* On a highlight a writer picked both colours for each other, so keep the words as they are. */
+.prose :is(mark, span:has(mark)) {
+  --text-l-min: 0;
+  --text-l-max: 1;
 }
 
 /* The text that shows until the editor starts (FirstText) breaks its lines like

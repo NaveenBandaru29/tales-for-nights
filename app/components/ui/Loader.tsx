@@ -44,8 +44,11 @@ export const TalesListSkeleton = ({ count = 6 }: { count?: number }) => (
   </div>
 );
 
+// At least one screen high, like `app/loading.tsx`. On a shorter page the browser
+// moves the scroll up by itself, Next.js then takes the top for visible and does
+// not scroll there, and the tale opens at the old scroll place.
 export const TaleDetailSkeleton = () => (
-  <div className="mx-auto w-full max-w-3xl">
+  <div className="mx-auto min-h-svh w-full max-w-3xl">
     <div className="surface space-y-8 px-5 py-8 sm:px-10 sm:py-12">
       <div className="space-y-4 border-b border-line pb-8">
         <Skeleton animation="wave" variant="text" sx={{ fontSize: '0.8rem', width: '140px', borderRadius: '4px' }} />
